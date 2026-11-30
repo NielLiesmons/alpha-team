@@ -29,14 +29,14 @@
 	<button
 		bind:this={btn}
 		type="button"
-		class="notif-filter-btn"
+		class="chrome-btn"
 		class:on={active || open}
 		aria-label={label}
 		aria-expanded={open}
 		aria-haspopup="listbox"
 		onclick={() => (open = !open)}
 	>
-		<svg class="notif-filter-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+		<svg class="chrome-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<path
 				d="M2.5 4h11M4.5 8h7M6.5 12h3"
 				stroke="currentColor"
@@ -88,59 +88,60 @@
 		flex-shrink: 0;
 	}
 
-	.notif-filter-btn {
-		width: 28px;
-		height: 28px;
+	/* Match UiShell list filter + ChromeActionButton desktop glass rounded square */
+	.chrome-btn {
+		width: var(--chrome-desk, 1.75rem);
+		height: var(--chrome-desk, 1.75rem);
 		margin: 0;
 		padding: 0;
-		border: 0;
-		border-radius: 999px;
 		display: grid;
 		place-items: center;
-		background: var(--fg-8);
+		border: 1px solid transparent;
+		border-radius: var(--chrome-radius-desk, 0.625rem);
+		background:
+			linear-gradient(var(--glass), var(--glass)) padding-box,
+			var(--glass-shine) border-box;
 		color: var(--fg-66);
 		cursor: pointer;
 		box-sizing: border-box;
+		backdrop-filter: blur(var(--glass-blur));
+		-webkit-backdrop-filter: blur(var(--glass-blur));
 		-webkit-tap-highlight-color: transparent;
-		transition:
-			transform 0.15s ease,
-			color 0.15s ease,
-			background 0.15s ease;
+		transition: transform 0.15s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
 	}
 
-	.notif-filter-btn:hover,
-	.notif-filter-btn.on,
-	.notif-filter-btn[aria-expanded='true'] {
+	.chrome-btn:hover,
+	.chrome-btn.on,
+	.chrome-btn[aria-expanded='true'] {
 		transform: scale(1.06);
-		color: var(--fg);
 	}
 
-	.notif-filter-btn:active {
+	.chrome-btn:active {
 		transform: scale(0.96);
 	}
 
-	.notif-filter-ico {
+	.chrome-ico {
 		display: block;
-		width: 16px;
-		height: 16px;
+		width: var(--chrome-icon-desk, 1rem);
+		height: var(--chrome-icon-desk, 1rem);
 	}
 
 	@media (max-width: 767px) {
-		.notif-filter-btn {
-			width: 44px;
-			height: 44px;
-			border: 1px solid transparent;
-			background:
-				linear-gradient(var(--glass), var(--glass)) padding-box,
-				var(--glass-shine) border-box;
-			backdrop-filter: blur(var(--glass-blur));
-			-webkit-backdrop-filter: blur(var(--glass-blur));
+		.chrome-btn {
+			width: var(--chrome-mobile, 2.75rem);
+			height: var(--chrome-mobile, 2.75rem);
+			border-radius: 9999px;
 		}
 
-		/* Match UiShell / Tasks list chrome-ico on mobile */
-		.notif-filter-ico {
-			width: 22px;
-			height: 22px;
+		.chrome-btn:hover,
+		.chrome-btn.on,
+		.chrome-btn[aria-expanded='true'] {
+			transform: scale(1.04);
+		}
+
+		.chrome-ico {
+			width: var(--chrome-icon-md, 1.25rem);
+			height: var(--chrome-icon-md, 1.25rem);
 		}
 	}
 </style>
