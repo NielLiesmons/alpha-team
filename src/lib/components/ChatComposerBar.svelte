@@ -1783,13 +1783,6 @@
 		overflow: visible;
 	}
 
-	.composer-quote-wrap {
-		padding: 0.5rem 0.5rem 0;
-		box-sizing: border-box;
-		position: relative;
-		z-index: 2;
-	}
-
 	/* Shared expand slot (attach tabs XOR media stage) — sits in the composer family. */
 	.composer-expand {
 		position: relative;
@@ -1802,67 +1795,6 @@
 	/* Edge-to-edge rule between expand content and the message row (no L/R inset). */
 	.composer-body.expand-rule {
 		border-top: 1px solid var(--fg-8);
-	}
-
-	.composer-quote {
-		display: flex;
-		align-items: stretch;
-		min-width: 0;
-		width: 100%;
-		border-radius: 0.5rem;
-		overflow: hidden;
-		background: color-mix(in srgb, var(--fg) 8%, transparent);
-	}
-
-	.composer-quote-bar {
-		width: 2.8px;
-		flex-shrink: 0;
-		align-self: stretch;
-	}
-
-	.composer-quote-body {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 1px;
-		padding: 0.25rem 0.5rem 0.3125rem;
-	}
-
-	.composer-quote-name {
-		font-size: 0.8125rem;
-		font-weight: 700;
-		line-height: 1.35;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.composer-quote-text {
-		font-size: 0.8125rem;
-		line-height: 1.35;
-		color: var(--fg-66);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.composer-quote-clear {
-		flex-shrink: 0;
-		align-self: flex-start;
-		width: var(--chrome-desk, 1.75rem);
-		height: var(--chrome-desk, 1.75rem);
-		display: grid;
-		place-items: center;
-		margin: 0.125rem 0.125rem 0 0;
-		padding: 0;
-		border: 0;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--fg-33);
-		font-size: 1.125rem;
-		line-height: 1;
-		cursor: pointer;
 	}
 
 	.composer-body {

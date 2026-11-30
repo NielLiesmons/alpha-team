@@ -105,6 +105,9 @@
 	.composer-pill {
 		/* Fixed equal radii — never a full pill (multi-line drafts look broken with 9999). */
 		--composer-radius: 23.5px;
+		/* Concentric quote inset matches .composer-quote-wrap padding on every side. */
+		--composer-quote-inset: 0.5rem;
+		--composer-quote-radius: calc(var(--composer-radius) - var(--composer-quote-inset));
 		/* Match Team ChatComposerBar control box (pad + 1.25rem lh); inherits if set. */
 		--composer-control-h: calc(0.375rem + 1.25rem + 0.4375rem);
 		--composer-row-pad-y: 0.4375rem;
@@ -152,11 +155,74 @@
 		mask-composite: exclude;
 	}
 
-	.composer-quote-wrap {
-		padding: 0.5rem 0.5rem 0;
+	.composer-quote-wrap,
+	.composer-pill :global(.composer-quote-wrap) {
+		padding: var(--composer-quote-inset) var(--composer-quote-inset) 0;
 		box-sizing: border-box;
 		position: relative;
 		z-index: 2;
+	}
+
+	.composer-pill :global(.composer-quote) {
+		display: flex;
+		align-items: stretch;
+		min-width: 0;
+		width: 100%;
+		border-radius: var(--composer-quote-radius);
+		overflow: hidden;
+		background: color-mix(in srgb, var(--fg, var(--ink)) 8%, transparent);
+	}
+
+	.composer-pill :global(.composer-quote-bar) {
+		width: 2.8px;
+		flex-shrink: 0;
+		align-self: stretch;
+	}
+
+	.composer-pill :global(.composer-quote-body) {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		padding: 0.25rem 0.5rem 0.3125rem;
+	}
+
+	.composer-pill :global(.composer-quote-name) {
+		font-size: 0.8125rem;
+		font-weight: 700;
+		line-height: 1.35;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.composer-pill :global(.composer-quote-text) {
+		font-size: 0.8125rem;
+		line-height: 1.35;
+		color: var(--fg-66, var(--ink66));
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.composer-pill :global(.composer-quote-clear) {
+		flex-shrink: 0;
+		align-self: flex-start;
+		width: var(--chrome-desk, 1.75rem);
+		height: var(--chrome-desk, 1.75rem);
+		display: grid;
+		place-items: center;
+		margin: 0.125rem 0.125rem 0 0;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--fg-33, var(--ink33));
+		font-size: 1.125rem;
+		line-height: 1;
+		cursor: pointer;
+		transform: translate(3px, -3px);
 	}
 
 	.composer-row {
