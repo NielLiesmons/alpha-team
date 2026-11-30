@@ -48,7 +48,7 @@ export default defineConfig({
 			workbox: {
 				// App shell only — never intercept Drive API / cross-origin traffic.
 				/* Query busts stale importScripts after pages seed + immutable adopt. */
-				importScripts: ['/push-sw.js?v=15'],
+				importScripts: ['/push-sw.js?v=16'],
 				/*
 				 * Do NOT use navigateFallback → createHandlerBoundToURL (cache-only).
 				 * After rsync deploys, that served stale HTML pointing at deleted hashed
@@ -74,7 +74,7 @@ export default defineConfig({
 				/*
 				 * Never precache HTML shells. Precache matches before runtime routes, so
 				 * caching `/` / `chat` / … reintroduced cache-only navigations and blanked
-				 * PWAs after deploy. Pages use NetworkFirst (alpha-pages-v11) instead.
+				 * PWAs after deploy. Pages use NetworkFirst (alpha-pages-v13) instead.
 				 */
 				globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff,woff2,webmanifest}'],
 				/* Kit appends prerendered HTML globs — ignore so SPA shells stay out of precache. */
@@ -98,7 +98,7 @@ export default defineConfig({
 							!url.pathname.endsWith('/sw.js'),
 						handler: 'NetworkFirst',
 						options: {
-							cacheName: 'alpha-pages-v12',
+							cacheName: 'alpha-pages-v13',
 							/* 0.35s — local-first: prefer cached shell quickly; was 1s. */
 							networkTimeoutSeconds: 0.35,
 							expiration: {
@@ -107,6 +107,35 @@ export default defineConfig({
 							},
 							cacheableResponse: { statuses: [200] },
 							plugins: [
+								{
+									/** Reject poisoned v11-era /mail→/chat HTML cached under the wrong key. */
+									cacheWillUpdate: async ({ request, response }) => {
+										if (!response || response.status !== 200) return null;
+										if (!request?.url || !response.url) return response;
+										try {
+											const reqPath = new URL(request.url).pathname;
+											const resPath = new URL(response.url).pathname;
+											if (reqPath === resPath) return response;
+											if (reqPath !== '/' && resPath === '/') return response;
+											return null;
+										} catch {
+											return response;
+										}
+									},
+									cachedResponseWillBeUsed: async ({ request, cachedResponse }) => {
+										if (!cachedResponse || !request?.url) return cachedResponse;
+										try {
+											const reqPath = new URL(request.url).pathname;
+											const resPath = new URL(cachedResponse.url || request.url)
+												.pathname;
+											if (reqPath === resPath) return cachedResponse;
+											if (reqPath !== '/' && resPath === '/') return cachedResponse;
+											return null;
+										} catch {
+											return cachedResponse;
+										}
+									}
+								},
 								{
 									handlerDidError: async ({ request }) => {
 										const reqUrl = request?.url ? new URL(request.url) : null;
@@ -122,14 +151,14 @@ export default defineConfig({
 											(await cache.match(request, ignore)) ||
 											(await cache.match(path, ignore)) ||
 											(path !== '/' ? await cache.match('/', ignore) : null);
-										const current = await caches.open('alpha-pages-v12');
+										const current = await caches.open('alpha-pages-v13');
 										let match = await fromCache(current);
 										if (!match) {
 											const names = (await caches.keys())
 												.filter(
 													(n) =>
 														n.indexOf('alpha-pages-') === 0 &&
-														n !== 'alpha-pages-v12'
+														n !== 'alpha-pages-v13'
 												)
 												.sort((a, b) =>
 													b.localeCompare(a, undefined, { numeric: true })

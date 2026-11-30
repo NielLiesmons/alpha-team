@@ -418,6 +418,12 @@
 
 				var markStarted = function () {
 					if (started) return;
+					/*
+					 * Layout used to fire alpha-boot-started before AppShell painted
+					 * (wrong-kit hydration on /mail refresh → black #090909). Only
+					 * dismiss the wave once real product chrome is in the DOM.
+					 */
+					if (!uiPainted()) return;
 					started = true;
 					hideShell();
 					try {
@@ -426,7 +432,11 @@
 					} catch (e) {}
 				};
 
-				window.addEventListener('alpha-boot-started', markStarted, { once: true });
+				var uiPainted = function () {
+					return Boolean(document.querySelector('.shell, .welcome, .splash'));
+				};
+
+				window.addEventListener('alpha-boot-started', markStarted);
 
 				var goRecover = function () {
 					try {
@@ -500,15 +510,10 @@
 					} catch (e) {}
 				};
 
-				var uiPainted = function () {
-					return Boolean(document.querySelector('.shell, .welcome, .splash'));
-				};
-
 				var autoRecoverOnce = function (reason) {
 					if (window.__ALPHA_RECOVERING || escalated) return;
 					/*
-					 * Layout fires alpha-boot-started as soon as the module evaluates
-					 * (hides the pre-module wave). That must not block recover when
+					 * Boot was dismissed before AppShell painted. That must not block recover when
 					 * the route never painted — e.g. SW served /chat HTML for /mail
 					 * (wrong node_ids) or a section chunk 404 after deploy.
 					 */

@@ -2,7 +2,7 @@
  * Imported by the Workbox-generated service worker (vite-pwa).
  * Handles Web Push + notification taps for Home Screen PWAs (incl. iOS 16.4+).
  *
- * alpha-sw-boot: v15 — seed alpha-pages-v12; adopt older pages caches; keep the
+ * alpha-sw-boot: v16 — seed alpha-pages-v13; adopt older pages caches; keep the
  * prior workbox precache so stale HTML still resolves hashed modules offline;
  * Cache-first immutable fallback across ALL caches (kills empty-pages /
  * module-mismatch “Still opening offline” loops).
@@ -16,7 +16,7 @@
 /* eslint-disable no-undef */
 
 /** Must match vite.config.js workbox runtimeCaching cacheName. */
-var PAGES_CACHE = 'alpha-pages-v12';
+var PAGES_CACHE = 'alpha-pages-v13';
 /*
  * `/` = SPA fallback (kit.start without node_ids — safe for any path).
  * Section paths = matching prerendered HTML so NetworkFirst never has to
@@ -68,8 +68,31 @@ async function adoptFromOlderPagesCaches(dest) {
 			await Promise.all(
 				keys.map(async function (req) {
 					try {
+						var reqPath;
+						try {
+							reqPath = new URL(req.url).pathname;
+						} catch (e0) {
+							return;
+						}
+						/*
+						 * Old handlerDidError cached /chat HTML under /mail keys — never
+						 * adopt section shells; re-seed on network instead. Keep `/` only.
+						 */
+						if (
+							SHELL_PATHS.indexOf(reqPath) !== -1 &&
+							reqPath !== '/'
+						) {
+							return;
+						}
 						var res = await src.match(req);
-						if (res) await dest.put(req, res.clone());
+						if (!res) return;
+						try {
+							var resPath = new URL(res.url || req.url).pathname;
+							if (reqPath !== resPath && !(reqPath !== '/' && resPath === '/')) return;
+						} catch (e1) {
+							/* keep */
+						}
+						await dest.put(req, res.clone());
 					} catch (e) {
 						/* ignore single key */
 					}
@@ -140,6 +163,18 @@ async function seedPagesCache() {
 	try {
 		await seedAppMetaCache();
 		var cache = await caches.open(PAGES_CACHE);
+		/* Drop section shells before re-seed — may be poisoned /chat HTML under /mail. */
+		await Promise.all(
+			SHELL_PATHS.map(async function (path) {
+				if (path === '/') return;
+				try {
+					await cache.delete(path);
+					await cache.delete(new Request(path, { mode: 'navigate' }));
+				} catch (eDel) {
+					/* ignore */
+				}
+			})
+		);
 		var fetchedFresh = false;
 		await Promise.all(
 			SHELL_PATHS.map(async function (path) {
