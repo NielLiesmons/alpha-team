@@ -1424,7 +1424,12 @@
 		--chrome-fade: var(--bg);
 		--chrome-scroll-fade: 0;
 		display: flex;
-		/* --app-height tracks visualViewport so the keyboard shrinks the app */
+		/*
+		 * --app-height / --vv-top track visualViewport. iOS uses overlays-content;
+		 * Android uses resizes-content (see viewport.svelte.js) so the keyboard
+		 * does not cover the composer.
+		 */
+		margin-top: var(--vv-top, 0px);
 		height: var(--app-height, 100dvh);
 		max-height: var(--app-height, 100dvh);
 		width: 100%;

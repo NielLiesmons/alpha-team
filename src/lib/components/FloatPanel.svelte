@@ -5,6 +5,7 @@
 	let {
 		open = false,
 		anchor = null,
+		point = null,
 		placement = 'above',
 		align = 'start',
 		width = 280,
@@ -14,6 +15,6 @@
 	} = $props();
 </script>
 
-<FloatPanel {open} {anchor} {placement} {align} {width} {maxHeight} {onclose}>
+<FloatPanel {open} {anchor} {point} {placement} {align} {width} {maxHeight} {onclose}>
 	{@render children?.()}
 </FloatPanel>

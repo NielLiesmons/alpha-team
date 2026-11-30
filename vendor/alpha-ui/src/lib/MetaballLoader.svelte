@@ -1,7 +1,7 @@
 <script>
 	/**
-	 * Soft metaball loader — two blobs always fused, alternating size.
-	 * Color inherits `currentColor` (chrome: set quiet ink via parent).
+	 * Fixed-width three-ball wave loader (no SVG goo / unknown overflow).
+	 * Quiet ink by default (`--fg-33`); parents may override via `--loader-ink` / `color`.
 	 * @type {{
 	 *   size?: 'sm' | 'default' | number,
 	 *   label?: string,
@@ -10,16 +10,19 @@
 	 */
 	let { size = 'default', label = 'Loading', class: className = '' } = $props();
 
-	const uid = `mb-${Math.random().toString(36).slice(2, 9)}`;
-
-	/** @param {'sm' | 'default' | number} s */
+	/**
+	 * Intrinsic box — never grow/shrink in flex chrome.
+	 * sm = title pills (~1.5× prior 18×10); default = boot / empty states.
+	 * Number = height in px (width = 1.7× — balls sit a hair closer than 1.8×).
+	 * @param {'sm' | 'default' | number} s
+	 */
 	function dims(s) {
 		if (typeof s === 'number' && Number.isFinite(s) && s > 0) {
 			const h = Math.max(8, Math.round(s));
-			return { w: Math.round(h * 1.75), h };
+			return { w: Math.round(h * 1.7), h };
 		}
-		if (s === 'sm') return { w: 18, h: 10 };
-		return { w: 28, h: 16 };
+		if (s === 'sm') return { w: 26, h: 15 };
+		return { w: 42, h: 24 };
 	}
 
 	const box = $derived(dims(size));
@@ -31,104 +34,84 @@
 	role="status"
 	aria-label={label}
 >
-	<svg
-		class="metaball-svg"
-		width={box.w}
-		height={box.h}
-		viewBox="0 0 28 16"
-		aria-hidden="true"
-		focusable="false"
-	>
-		<defs>
-			<filter
-				id="{uid}-goo"
-				x="-40%"
-				y="-40%"
-				width="180%"
-				height="180%"
-				color-interpolation-filters="sRGB"
-			>
-				<feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur" />
-				<feColorMatrix
-					in="blur"
-					mode="matrix"
-					values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
-					result="goo"
-				/>
-				<feComposite in="SourceGraphic" in2="goo" operator="atop" />
-			</filter>
-		</defs>
-		<g filter="url(#{uid}-goo)" fill="currentColor">
-			<circle class="ball left" cx="9" cy="8" r="5.2" />
-			<circle class="ball right" cx="19" cy="8" r="5.2" />
-		</g>
-	</svg>
+	<span class="ball b1" aria-hidden="true"></span>
+	<span class="ball b2" aria-hidden="true"></span>
+	<span class="ball b3" aria-hidden="true"></span>
 </span>
 
 <style>
 	.metaball {
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
+		justify-content: space-between;
+		flex: 0 0 auto;
 		flex-shrink: 0;
+		box-sizing: border-box;
+		/* Optical vertical center in title chrome */
+		padding-top: 2px;
 		line-height: 0;
-		color: inherit;
+		overflow: hidden;
 		vertical-align: middle;
-	}
-
-	.metaball-svg {
-		display: block;
-		overflow: visible;
+		color: var(--loader-ink, var(--fg-33));
+		min-width: inherit;
+		max-width: none;
+		/* Never steal taps from title pill / nav chrome while syncing */
+		pointer-events: none;
 	}
 
 	.ball {
-		transform-origin: center;
-		transform-box: fill-box;
+		display: block;
+		flex: 0 0 auto;
+		/* Slightly larger fraction + tighter track = balls a hair closer */
+		width: 24%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: currentColor;
+		animation: mb-wave 1.05s ease-in-out infinite;
 	}
 
-	.ball.left {
-		animation: mb-left 1.15s ease-in-out infinite;
+	.ball.b2 {
+		animation-delay: 0.14s;
 	}
 
-	.ball.right {
-		animation: mb-right 1.15s ease-in-out infinite;
+	.ball.b3 {
+		animation-delay: 0.28s;
 	}
 
-	@keyframes mb-left {
+	@keyframes mb-wave {
 		0%,
 		100% {
-			transform: scale(1.22);
+			transform: translateY(0);
+			opacity: 0.55;
 		}
 		50% {
-			transform: scale(0.72);
-		}
-	}
-
-	@keyframes mb-right {
-		0%,
-		100% {
-			transform: scale(0.72);
-		}
-		50% {
-			transform: scale(1.22);
+			transform: translateY(-35%);
+			opacity: 1;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ball.left,
-		.ball.right {
+		.ball {
 			animation: mb-pulse 1.4s ease-in-out infinite;
+		}
+
+		.ball.b2 {
+			animation-delay: 0.2s;
+		}
+
+		.ball.b3 {
+			animation-delay: 0.4s;
 		}
 
 		@keyframes mb-pulse {
 			0%,
 			100% {
-				opacity: 0.55;
-				transform: scale(0.95);
+				opacity: 0.4;
+				transform: scale(0.92);
 			}
 			50% {
 				opacity: 1;
-				transform: scale(1.05);
+				transform: scale(1);
 			}
 		}
 	}
