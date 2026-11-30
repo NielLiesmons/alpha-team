@@ -19,7 +19,7 @@
 	import ChatEmoji from './ChatEmoji.svelte';
 	import EmojiPicker from './EmojiPicker.svelte';
 	import ProfilePicStack from './ProfilePicStack.svelte';
-	import Copy from './icons/Copy.svelte';
+	import Copy from '@alpha/ui/icons/Copy.svelte';
 	import Forward from './icons/Forward.svelte';
 	import Reply from './icons/Reply.svelte';
 	import Text from './icons/Text.svelte';

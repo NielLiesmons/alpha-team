@@ -8,7 +8,7 @@
 	 * Pass fullscreen for true edge-to-edge mobile (e.g. now-playing).
 	 * Mobile: optional drag-down dismiss (full surface; respects inner scroll).
 	 * Never show a visual drag handle — Alpha design system forbids grabbers on modals/sheets.
-	 * Content owns title/actions (no extra SheetTopbar row). Pickers use FloatPanel.
+	 * Pickers (emoji, labels, assignees) use FloatPanel popovers — never nested sheets.
 	 */
 	let {
 		open = false,
@@ -16,12 +16,9 @@
 		fullscreen = false,
 		/** Enable drag-down dismiss on mobile (gesture only — no handle UI) */
 		dragDismiss = true,
-		/** @deprecated Ignored — creation sheets use content chrome, not a topbar row */
-		showTopbar: _showTopbar = false,
 		/** @deprecated Ignored — drag handles are banned in the design system */
 		showHandle: _showHandle = false,
 		onclose = () => {},
-		onmore: _onmore = undefined,
 		children
 	} = $props();
 
@@ -41,7 +38,7 @@
 	/** @param {HTMLElement} _node @param {{ duration?: number }} [opts] */
 	function sheetSlide(_node, { duration = 320 } = {}) {
 		const mobile =
-			typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+			typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 		if (!mobile) {
 			return {
 				duration: 240,
@@ -84,9 +81,11 @@
 
 <style>
 	.overlay {
-		/* Full layout viewport — cover safe areas; sheet wrap still tracks visualViewport */
 		position: fixed;
-		inset: 0;
+		top: var(--vv-top, 0px);
+		left: 0;
+		right: 0;
+		height: var(--app-height, 100dvh);
 		z-index: 60;
 		background: var(--scrim);
 	}
@@ -119,7 +118,7 @@
 		min-height: 0;
 		border: 1px solid var(--glass-border);
 		border-bottom: none;
-		border-radius: var(--radius-hero, 34px) var(--radius-hero, 34px) 0 0;
+		border-radius: var(--radius-hero) var(--radius-hero) 0 0;
 		background: var(--glass-panel);
 		box-shadow: 0 16px 48px var(--shadow-strong);
 		backdrop-filter: blur(var(--glass-blur));
@@ -172,7 +171,7 @@
 		min-width: 0;
 	}
 
-	@media (min-width: 768px) {
+	@media (min-width: 640px) {
 		.wrap {
 			align-items: center;
 			padding: 0.55rem;
@@ -183,7 +182,7 @@
 			max-width: min(640px, calc(100vw - 7.5rem));
 			height: auto;
 			max-height: min(720px, 90svh);
-			border-radius: calc(var(--radius-hero, 34px) - 2px);
+			border-radius: calc(var(--radius-hero) - 2px);
 			border-bottom: 1px solid var(--glass-border);
 			padding: 0 0 16px;
 			overflow: hidden;

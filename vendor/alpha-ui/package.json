@@ -1,7 +1,7 @@
 {
 	"name": "@alpha/ui",
 	"private": true,
-	"version": "0.2.9",
+	"version": "0.2.10",
 	"description": "Shared Alpha design system: tokens, icons, shell chrome, sheets",
 	"type": "module",
 	"exports": {
@@ -22,6 +22,8 @@
 		"./SheetTopbar.svelte": "./src/lib/SheetTopbar.svelte",
 		"./icons/Close.svelte": "./src/lib/icons/Close.svelte",
 		"./icons/ChevronLeft.svelte": "./src/lib/icons/ChevronLeft.svelte",
+		"./icons/ChevronDown.svelte": "./src/lib/icons/ChevronDown.svelte",
+		"./icons/ChevronRight.svelte": "./src/lib/icons/ChevronRight.svelte",
 		"./FloatPanel.svelte": "./src/lib/FloatPanel.svelte",
 		"./DropdownMenu.svelte": "./src/lib/DropdownMenu.svelte",
 		"./Spinner.svelte": "./src/lib/Spinner.svelte",
@@ -46,6 +48,8 @@
 		"./nav-png.js": "./src/lib/nav-png.js",
 		"./icons/BaseIcon.svelte": "./src/lib/icons/BaseIcon.svelte",
 		"./icons/Pen.svelte": "./src/lib/icons/Pen.svelte",
+		"./icons/Copy.svelte": "./src/lib/icons/Copy.svelte",
+		"./icons/Send.svelte": "./src/lib/icons/Send.svelte",
 		"./icons/Trash.svelte": "./src/lib/icons/Trash.svelte",
 		"./icons/Archive.svelte": "./src/lib/icons/Archive.svelte",
 		"./archive-path.js": "./src/lib/archive-path.js",
@@ -64,7 +68,6 @@
 		"./icons/Phone.svelte": "./src/lib/icons/Phone.svelte",
 		"./icons/VideoCall.svelte": "./src/lib/icons/VideoCall.svelte",
 		"./icons/Lock.svelte": "./src/lib/icons/Lock.svelte",
-		"./icons/ChevronRight.svelte": "./src/lib/icons/ChevronRight.svelte",
 		"./icons/Text.svelte": "./src/lib/icons/Text.svelte",
 		"./icons/Appearance.svelte": "./src/lib/icons/Appearance.svelte",
 		"./icons/Profile.svelte": "./src/lib/icons/Profile.svelte",
@@ -72,8 +75,7 @@
 		"./icons/OtherDevices.svelte": "./src/lib/icons/OtherDevices.svelte",
 		"./icons/Sun.svelte": "./src/lib/icons/Sun.svelte",
 		"./icons/Moon.svelte": "./src/lib/icons/Moon.svelte",
-		"./icons/ThemeSystem.svelte": "./src/lib/icons/ThemeSystem.svelte",
-		"./icons/ChevronDown.svelte": "./src/lib/icons/ChevronDown.svelte"
+		"./icons/ThemeSystem.svelte": "./src/lib/icons/ThemeSystem.svelte"
 	},
 	"files": [
 		"icons",

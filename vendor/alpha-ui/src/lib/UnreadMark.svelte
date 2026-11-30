@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * Unread mark for notifications targeted at the signed-in user.
-	 * Accent gradient dot (whisper) + muted count when unread > 0;
-	 * quiet muted dot when empty. Counts are never accent / full ink.
+	 * Accent dot when unread > 0; quiet muted dot when empty.
+	 * Count (when present) is muted ink — never accent (DS whisper).
 	 * @type {{ count?: number, size?: number, quiet?: boolean, className?: string }}
 	 */
 	let { count = 0, size = 7, quiet = false, className = '' } = $props();
@@ -40,7 +40,6 @@
 	}
 
 	.dot {
-		display: block;
 		width: var(--dot, 0.4375rem);
 		height: var(--dot, 0.4375rem);
 		border-radius: 999px;
@@ -59,7 +58,6 @@
 	}
 
 	.n {
-		display: block;
 		font-size: 0.75rem;
 		font-weight: 500;
 		line-height: 1;

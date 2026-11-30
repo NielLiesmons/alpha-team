@@ -1,12 +1,17 @@
 <script>
+	import Send from './icons/Send.svelte';
+
 	/**
 	 * Presentational chat composer pill — Team ChatChannelPanel chrome.
 	 * Pass interactive controls via slots; `demo` renders a static bar.
+	 *
+	 * `send`: `"brand"` = Alpha logo (Team); `"arrow"` = upward send arrow (sites).
 	 * @typedef {{
 	 *   placeholder?: string,
 	 *   canSend?: boolean,
 	 *   expanded?: boolean,
 	 *   demo?: boolean,
+	 *   send?: 'brand' | 'arrow',
 	 *   quote?: import('svelte').Snippet,
 	 *   leading?: import('svelte').Snippet,
 	 *   trailing?: import('svelte').Snippet,
@@ -19,6 +24,7 @@
 		canSend = false,
 		expanded = false,
 		demo = false,
+		send = 'brand',
 		quote,
 		leading,
 		trailing,
@@ -64,11 +70,15 @@
 				{@render trailing()}
 			{:else if canSend || demo}
 				<span class="side-btn send" aria-hidden="true">
-					<svg width="14" height="15" viewBox="0 0 112 122" fill="currentColor" aria-hidden="true">
-						<path
-							d="M56 0c18 18 28 42 28 68 0 18-6 34-16 48L56 122 44 116C34 102 28 86 28 68 28 42 38 18 56 0Z"
-						/>
-					</svg>
+					{#if send === 'arrow'}
+						<Send size={14} />
+					{:else}
+						<svg width="14" height="15" viewBox="0 0 112 122" fill="currentColor" aria-hidden="true">
+							<path
+								d="M56 0c18 18 28 42 28 68 0 18-6 34-16 48L56 122 44 116C34 102 28 86 28 68 28 42 38 18 56 0Z"
+							/>
+						</svg>
+					{/if}
 				</span>
 			{:else}
 				<span class="side-btn mic" aria-hidden="true">
