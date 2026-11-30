@@ -1784,21 +1784,6 @@
 		flex-shrink: 0;
 	}
 
-	/* Match NotifFilterButton — quiet fg-8 circle on desktop; glass only on mobile */
-	.filter-wrap .chrome-btn {
-		border: 0;
-		border-radius: 999px;
-		background: var(--fg-8);
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
-	}
-
-	.filter-wrap .chrome-btn:hover,
-	.filter-wrap .chrome-btn.on,
-	.filter-wrap .chrome-btn[aria-expanded='true'] {
-		color: var(--fg);
-	}
-
 	/* Match desktop list-top chrome-btn (rounded square) */
 	.top-search,
 	.top-plus {
@@ -3188,15 +3173,6 @@
 			-webkit-backdrop-filter: blur(var(--glass-blur));
 		}
 
-		.filter-wrap .chrome-btn {
-			border: 1px solid transparent;
-			background:
-				linear-gradient(var(--glass), var(--glass)) padding-box,
-				var(--glass-shine) border-box;
-			backdrop-filter: blur(var(--glass-blur));
-			-webkit-backdrop-filter: blur(var(--glass-blur));
-		}
-
 		.chrome-btn:hover,
 		.chrome-btn.on,
 		.chrome-btn[aria-expanded='true'] {
@@ -3206,12 +3182,6 @@
 		.chrome-ico {
 			width: var(--chrome-icon, 1.375rem);
 			height: var(--chrome-icon, 1.375rem);
-		}
-
-		/* Match NotifFilterButton mobile icon optical size */
-		.filter-wrap .chrome-ico {
-			width: 22px;
-			height: 22px;
 		}
 
 		.pane {
