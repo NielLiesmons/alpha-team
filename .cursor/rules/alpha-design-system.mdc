@@ -32,7 +32,7 @@ Canonical product write-up: `../alpha-docs/ADR-shared-design-system.md` (esp. §
 - Do **not** invent inline person/share glyphs when a product icon exists.
 - Icon color on quiet chrome: `currentColor` at `--fg-66`, not full ink.
 - Selected nav pills use `icons/{name}.png` via `navPngUrl` (Chat → `chat.png`, Files → `folder.png`). Inactive = stroke `NavIcon` / `Folder.svelte`.
-- **Triangle / chevron optical centering:** geometric center looks off. Nudge **+2px toward the open side** — `ChevronDown` → `padding-bottom: 2px`; left chevron → `padding-right: 2px`; right → `padding-left: 2px` (on the icon or host glass button). Codified on `@alpha/ui` `ChevronDown` / `BaseIcon` docs.
+- **Triangle / chevron optical centering:** geometric center looks off. Nudge **+2px toward the open side** — `ChevronDown` → `padding-top: 2px`; left chevron → `padding-right: 2px`; right → `padding-left: 2px` (on the icon or host glass button). Codified on `@alpha/ui` `ChevronDown` / `BaseIcon` docs.
 - **Chevron size consistency:** pub-modal / marketing-site edge chevrons match Team mobile back glyph size (`--close-icon-size-mobile` = **1.75rem / 28**), not a smaller 20px lucide default.
 
 ## Buttons

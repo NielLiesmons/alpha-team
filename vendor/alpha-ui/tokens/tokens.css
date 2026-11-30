@@ -232,6 +232,14 @@
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
+	/* Same specular recipe as :root dark — required when light marketing sites flip to dark */
+	--glass-shine: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--fg) 42%, transparent) 0%,
+		color-mix(in srgb, var(--fg) 12%, transparent) 38%,
+		color-mix(in srgb, var(--fg) 8%, transparent) 55%,
+		color-mix(in srgb, var(--fg) 28%, transparent) 100%
+	);
 	--composer-bg: color-mix(
 		in srgb,
 		color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,

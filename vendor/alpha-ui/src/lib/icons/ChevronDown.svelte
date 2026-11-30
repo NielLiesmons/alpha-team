@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * ChevronDown — triangle / caret pointing down.
-	 * Optical: triangles read high in a square slot — keep +2px bottom pad
-	 * (see ADR §3b / BaseIcon). Prefer this over a raw centered SVG.
+	 * Optical: down-pointing triangle reads high in a square slot — nudge +2px
+	 * on top (toward the open side). Prefer this over a raw centered SVG.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 14, className = '', strokeWidth = 1.5 } = $props();
@@ -38,8 +38,8 @@
 		flex-shrink: 0;
 		line-height: 0;
 		color: inherit;
-		/* Optical nudge — down-pointing triangle sits high in the box */
-		padding-bottom: 2px;
+		/* Optical nudge — down-pointing triangle reads high; push toward open side */
+		padding-top: 2px;
 		box-sizing: content-box;
 	}
 

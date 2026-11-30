@@ -55,8 +55,14 @@
 		height: 100% !important;
 	}
 
+	:global(.chrome-btn.size-modal) > .icon {
+		width: var(--close-icon-size-modal, 1.375rem);
+		height: var(--close-icon-size-modal, 1.375rem);
+	}
+
 	@media (max-width: 767px) {
-		.icon {
+		:global(.chrome-btn) > .icon,
+		:global(.chrome-btn.round) > .icon {
 			width: var(--close-icon-size-mobile, 1.75rem);
 			height: var(--close-icon-size-mobile, 1.75rem);
 		}
@@ -64,7 +70,8 @@
 			width: var(--close-icon-size-modal, 1.375rem);
 			height: var(--close-icon-size-modal, 1.375rem);
 		}
-		.icon :global(svg) {
+		:global(.chrome-btn) > .icon :global(svg),
+		:global(.chrome-btn.round) > .icon :global(svg) {
 			width: 100% !important;
 			height: 100% !important;
 		}
