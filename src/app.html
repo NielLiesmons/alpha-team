@@ -500,8 +500,19 @@
 					} catch (e) {}
 				};
 
+				var uiPainted = function () {
+					return Boolean(document.querySelector('.shell, .welcome, .splash'));
+				};
+
 				var autoRecoverOnce = function (reason) {
-					if (started || window.__ALPHA_RECOVERING || escalated) return;
+					if (window.__ALPHA_RECOVERING || escalated) return;
+					/*
+					 * Layout fires alpha-boot-started as soon as the module evaluates
+					 * (hides the pre-module wave). That must not block recover when
+					 * the route never painted — e.g. SW served /chat HTML for /mail
+					 * (wrong node_ids) or a section chunk 404 after deploy.
+					 */
+					if (started && uiPainted()) return;
 					escalated = true;
 					/*
 					 * Airplane mode: /api/recover and soft-reload cannot fix missing

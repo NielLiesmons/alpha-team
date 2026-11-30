@@ -2,20 +2,40 @@
  * Imported by the Workbox-generated service worker (vite-pwa).
  * Handles Web Push + notification taps for Home Screen PWAs (incl. iOS 16.4+).
  *
- * alpha-sw-boot: v14 — seed alpha-pages-v11; adopt older pages caches; keep the
+ * alpha-sw-boot: v15 — seed alpha-pages-v12; adopt older pages caches; keep the
  * prior workbox precache so stale HTML still resolves hashed modules offline;
  * Cache-first immutable fallback across ALL caches (kills empty-pages /
  * module-mismatch “Still opening offline” loops).
  * Also seed + serve `/_app/env.js` (Kit writes it after Workbox glob — never
  * landed in precache; offline open blanked on that single dynamic import).
  * Serve `/icons/space-icon.png` from alpha-space-brand-v1 for iOS Add to Home.
+ * Seed primary section shells (`/mail`, …) — serving `/chat` HTML for `/mail`
+ * hydrates with the wrong node_ids and blanks the app (URL stuck on /mail).
  * Push tip/mid handoff unchanged.
  */
 /* eslint-disable no-undef */
 
 /** Must match vite.config.js workbox runtimeCaching cacheName. */
-var PAGES_CACHE = 'alpha-pages-v11';
-var SHELL_PATHS = ['/', '/chat'];
+var PAGES_CACHE = 'alpha-pages-v12';
+/*
+ * `/` = SPA fallback (kit.start without node_ids — safe for any path).
+ * Section paths = matching prerendered HTML so NetworkFirst never has to
+ * cross-serve chat/mail shells. Nested routes fall back to `/` only.
+ */
+var SHELL_PATHS = [
+	'/',
+	'/chat',
+	'/mail',
+	'/drive',
+	'/photos',
+	'/projects',
+	'/tasks',
+	'/notes',
+	'/entreprises',
+	'/planning',
+	'/website',
+	'/settings'
+];
 /** Kit runtime env + version — not in workbox precache; required for offline boot. */
 var APP_META_PATHS = ['/_app/env.js', '/_app/version.json'];
 var APP_META_CACHE = 'alpha-app-meta-v1';
@@ -95,7 +115,8 @@ async function trimOldPrecaches() {
 /**
  * NetworkFirst only fills the pages cache after an online navigation. SW updates
  * bump the cache name → empty cache → offline open fails with Response.error().
- * Seed via network when online; if offline, adopt the last-good pages cache.
+ * Seed primary shells (incl. /mail) via network when online; if offline, adopt
+ * the last-good pages cache. Never rely on cross-serving /chat HTML for /mail.
  */
 async function seedAppMetaCache() {
 	try {

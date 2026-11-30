@@ -48,7 +48,7 @@ export default defineConfig({
 			workbox: {
 				// App shell only — never intercept Drive API / cross-origin traffic.
 				/* Query busts stale importScripts after pages seed + immutable adopt. */
-				importScripts: ['/push-sw.js?v=14'],
+				importScripts: ['/push-sw.js?v=15'],
 				/*
 				 * Do NOT use navigateFallback → createHandlerBoundToURL (cache-only).
 				 * After rsync deploys, that served stale HTML pointing at deleted hashed
@@ -56,8 +56,9 @@ export default defineConfig({
 				 *
 				 * NetworkFirst with a short timeout: prefer live HTML when online,
 				 * fall back to last cached page within ~0.35s (and immediately offline).
-				 * push-sw.js seeds `/` + `/chat` into this cache on install so airplane
+				 * push-sw.js seeds `/` + primary sections (incl. /mail) so airplane
 				 * kill-reopen is not stuck on an empty runtime cache after a version bump.
+				 * Never cross-serve /chat HTML for /mail — wrong kit node_ids blank the UI.
 				 */
 				/* null → no cache-only NavigationRoute (see NetworkFirst below). */
 				navigateFallback: null,
@@ -97,7 +98,7 @@ export default defineConfig({
 							!url.pathname.endsWith('/sw.js'),
 						handler: 'NetworkFirst',
 						options: {
-							cacheName: 'alpha-pages-v11',
+							cacheName: 'alpha-pages-v12',
 							/* 0.35s — local-first: prefer cached shell quickly; was 1s. */
 							networkTimeoutSeconds: 0.35,
 							expiration: {
@@ -111,20 +112,24 @@ export default defineConfig({
 										const reqUrl = request?.url ? new URL(request.url) : null;
 										const path = reqUrl?.pathname || '/';
 										const ignore = { ignoreSearch: true };
-										/** @param {Cache} cache */
+										/**
+										 * Exact path first. Cross-route HTML (e.g. /chat for /mail)
+										 * carries the wrong kit.start node_ids and blanks the app.
+										 * `/` is the SPA fallback (start without node_ids) — safe.
+										 * @param {Cache} cache
+										 */
 										const fromCache = async (cache) =>
 											(await cache.match(request, ignore)) ||
 											(await cache.match(path, ignore)) ||
-											(await cache.match('/', ignore)) ||
-											(await cache.match('/chat', ignore));
-										const current = await caches.open('alpha-pages-v11');
+											(path !== '/' ? await cache.match('/', ignore) : null);
+										const current = await caches.open('alpha-pages-v12');
 										let match = await fromCache(current);
 										if (!match) {
 											const names = (await caches.keys())
 												.filter(
 													(n) =>
 														n.indexOf('alpha-pages-') === 0 &&
-														n !== 'alpha-pages-v11'
+														n !== 'alpha-pages-v12'
 												)
 												.sort((a, b) =>
 													b.localeCompare(a, undefined, { numeric: true })
@@ -140,8 +145,7 @@ export default defineConfig({
 												(path !== '/'
 													? await caches.match(path, ignore)
 													: null) ||
-												(await caches.match('/', ignore)) ||
-												(await caches.match('/chat', ignore));
+												(await caches.match('/', ignore));
 										}
 										return match || Response.error();
 									}
