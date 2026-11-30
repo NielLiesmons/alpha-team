@@ -1,6 +1,13 @@
 <script>
 	/**
 	 * Zapstore-style icon frame: fixed square slot, glyph keeps its viewBox aspect.
+	 *
+	 * Optical centering for triangle / chevron glyphs (ChevronDown, L/R carets):
+	 * geometric center looks off — nudge **+2px toward the open side**
+	 * (ChevronDown → `padding-bottom: 2px`; left → pad-right; right → pad-left).
+	 * Prefer the dedicated `ChevronDown` / `ChevronLeft` / `ChevronRight` icons
+	 * (or the same pad on the host glass button) over a raw centered SVG.
+	 *
 	 * @type {{ size?: number, className?: string, children?: import('svelte').Snippet }}
 	 */
 	let { size = 22, className = '', children } = $props();

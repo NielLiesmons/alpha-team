@@ -1,6 +1,8 @@
 <script>
 	/**
 	 * ChevronRight — default leading glyph for popover rows without a dedicated icon.
+	 * Optical: right-pointing triangles read heavy on the left — host buttons
+	 * may add `padding-left: 2px` (see BaseIcon / ChevronDown).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 14, className = '', strokeWidth = 1.5 } = $props();

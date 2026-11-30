@@ -2,6 +2,10 @@
 	/**
 	 * Back chevron — sized to match Close/X in ChromeActionButton chrome
 	 * (`.back-icon` shares Close’s modal/mobile overrides).
+	 * Mobile round chrome: `--close-icon-size-mobile` (1.75rem / 28) — site
+	 * pub-modal edge chevrons should match that glyph size.
+	 * Optical: left-pointing triangles read heavy on the right — host buttons
+	 * may add `padding-right: 2px` (see BaseIcon / ChevronDown docs).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 18, className = '' } = $props();

@@ -72,7 +72,8 @@
 		"./icons/OtherDevices.svelte": "./src/lib/icons/OtherDevices.svelte",
 		"./icons/Sun.svelte": "./src/lib/icons/Sun.svelte",
 		"./icons/Moon.svelte": "./src/lib/icons/Moon.svelte",
-		"./icons/ThemeSystem.svelte": "./src/lib/icons/ThemeSystem.svelte"
+		"./icons/ThemeSystem.svelte": "./src/lib/icons/ThemeSystem.svelte",
+		"./icons/ChevronDown.svelte": "./src/lib/icons/ChevronDown.svelte"
 	},
 	"files": [
 		"icons",
