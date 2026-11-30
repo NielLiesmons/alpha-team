@@ -3,7 +3,7 @@
 	 * Dismiss / close X.
 	 * Desktop square chrome: `size` (default 18).
 	 * Round chrome (mobile / ChromeActionButton `round`): `--close-icon-size-mobile` (~28).
-	 * Modal/sheet round (`ChromeActionButton size="modal"`): `--close-icon-size-modal` (~24).
+	 * Modal/sheet round (`ChromeActionButton size="modal"`): `--close-icon-size-modal` (~22).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 18, className = '' } = $props();
@@ -45,8 +45,8 @@
 	}
 	:global(.chrome-btn.round.size-modal) > .icon,
 	:global(.chrome-btn.round.size-modal) > .icon :global(svg) {
-		width: var(--close-icon-size-modal, 1.5rem);
-		height: var(--close-icon-size-modal, 1.5rem);
+		width: var(--close-icon-size-modal, 1.375rem);
+		height: var(--close-icon-size-modal, 1.375rem);
 	}
 	:global(.chrome-btn.round) > .icon :global(svg) {
 		width: 100% !important;
@@ -60,8 +60,8 @@
 			height: var(--close-icon-size-mobile, 1.75rem);
 		}
 		:global(.chrome-btn.size-modal) > .icon {
-			width: var(--close-icon-size-modal, 1.5rem);
-			height: var(--close-icon-size-modal, 1.5rem);
+			width: var(--close-icon-size-modal, 1.375rem);
+			height: var(--close-icon-size-modal, 1.375rem);
 		}
 		/* Beat ChromeActionButton / local .chrome-btn svg size clamps */
 		.icon :global(svg) {

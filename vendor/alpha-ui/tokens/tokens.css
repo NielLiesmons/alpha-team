@@ -167,8 +167,8 @@
 	--radius-hero: 2.125rem;
 	/* Top-bar Close (X): desk size prop (~18); round/mobile fills 44 hit target (old Bley cross weight) */
 	--close-icon-size-mobile: 1.75rem;
-	/* Modal/sheet round close — scaled to --chrome-modal */
-	--close-icon-size-modal: 1.5rem;
+	/* Modal/sheet round close — scaled to --chrome-modal (22px; 2px under prior 24) */
+	--close-icon-size-modal: 1.375rem;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 	/*

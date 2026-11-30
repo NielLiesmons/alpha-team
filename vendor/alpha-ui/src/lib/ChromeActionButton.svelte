@@ -140,8 +140,8 @@
 
 	.chrome-btn.round.size-modal :global(.close-icon),
 	.chrome-btn.round.size-modal :global(.close-icon svg) {
-		width: var(--close-icon-size-modal, 1.5rem);
-		height: var(--close-icon-size-modal, 1.5rem);
+		width: var(--close-icon-size-modal, 1.375rem);
+		height: var(--close-icon-size-modal, 1.375rem);
 	}
 
 	@media (max-width: 767px) {
@@ -179,8 +179,8 @@
 
 		.chrome-btn.size-modal :global(.close-icon),
 		.chrome-btn.size-modal :global(.close-icon svg) {
-			width: var(--close-icon-size-modal, 1.5rem);
-			height: var(--close-icon-size-modal, 1.5rem);
+			width: var(--close-icon-size-modal, 1.375rem);
+			height: var(--close-icon-size-modal, 1.375rem);
 		}
 	}
 </style>
