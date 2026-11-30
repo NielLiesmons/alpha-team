@@ -1201,10 +1201,13 @@ export async function saveTask(draft, isNew, opts = {}) {
 	}
 }
 
+/** @type {Map<string, Promise<any>>} */
+const noteCreateInflight = new Map();
+
 /**
  * Persist a new or edited note. Optimistic UI — feed updates immediately.
  * New notes keep one stable id (putNote, not createNote) so detail autosave /
- * flushPending cannot mint a twin leaf while create is in flight.
+ * flushPending / double-submit cannot mint a twin leaf.
  * @param {any} draft
  * @param {boolean} isNew
  */
@@ -1214,64 +1217,75 @@ export async function saveNote(draft, isNew) {
 	const canPushNote = Boolean(session) && !isOffline();
 
 	if (isNew) {
-		const noteId = draft.id || crypto.randomUUID();
-		const now = Date.now();
-		const optimistic = {
-			...draft,
-			id: noteId,
-			createdAt: now,
-			updatedAt: now,
-			targets: draft.targets ?? [],
-			project_ids: draft.project_ids ?? [],
-			labels: draft.labels ?? [],
-			assignees: draft.assignees ?? [],
-			author,
-			_pending: !canPushNote
-		};
-		const existingIdx = notes.findIndex((n) => String(n.id) === String(noteId));
-		if (existingIdx >= 0) notes[existingIdx] = { ...notes[existingIdx], ...optimistic };
-		else notes.unshift(optimistic);
-		ui.noteId = noteId;
-		ui.selection = { kind: 'note', id: noteId };
-		scheduleWorkspacePersist();
-		if (!canPushNote) {
-			void import('./chat.svelte.js').then(({ announceEntityCreated }) =>
-				announceEntityCreated('note', noteId)
-			);
-			return optimistic;
-		}
+		const noteId = String(draft.id || crypto.randomUUID());
+		const inflight = noteCreateInflight.get(noteId);
+		if (inflight) return inflight;
 
-		try {
-			/* Same id as optimistic — matches flushPending; createNote would mint another. */
-			const created = await putNote(session, fromUiNote({ ...optimistic, author }));
-			const plist = projects.map((p) => p._drive ?? p);
-			const uiNote = {
-				...toUiNote(created, plist),
+		const run = (async () => {
+			const now = Date.now();
+			const optimistic = {
+				...draft,
+				id: noteId,
+				createdAt: now,
+				updatedAt: now,
+				targets: draft.targets ?? [],
+				project_ids: draft.project_ids ?? [],
+				labels: draft.labels ?? [],
 				assignees: draft.assignees ?? [],
-				author
+				author,
+				_pending: !canPushNote
 			};
-			const idx = notes.findIndex((n) => String(n.id) === String(noteId));
-			const confirmed = mergeConfirmed(
-				idx >= 0 ? notes[idx] : optimistic,
-				uiNote
-			);
-			if (idx >= 0) notes[idx] = confirmed;
-			else notes.unshift(confirmed);
-			ui.noteId = confirmed.id;
-			ui.selection = { kind: 'note', id: confirmed.id };
+			const existingIdx = notes.findIndex((n) => String(n.id) === noteId);
+			if (existingIdx >= 0) notes[existingIdx] = { ...notes[existingIdx], ...optimistic };
+			else notes.unshift(optimistic);
+			ui.noteId = noteId;
+			ui.selection = { kind: 'note', id: noteId };
 			scheduleWorkspacePersist();
-			void import('./chat.svelte.js').then(({ announceEntityCreated }) =>
-				announceEntityCreated('note', confirmed.id)
-			);
-			return confirmed;
-		} catch (e) {
-			const idx = notes.findIndex((n) => n.id === noteId);
-			if (idx >= 0) {
-				notes[idx]._pending = true;
-				scheduleWorkspacePersist();
+			if (!canPushNote) {
+				void import('./chat.svelte.js').then(({ announceEntityCreated }) =>
+					announceEntityCreated('note', noteId)
+				);
+				return optimistic;
 			}
-			console.warn('saveNote create deferred', e);
-			return optimistic;
+
+			try {
+				/* Same id as optimistic — matches flushPending; createNote would mint another. */
+				const created = await putNote(session, fromUiNote({ ...optimistic, author }));
+				const plist = projects.map((p) => p._drive ?? p);
+				const uiNote = {
+					...toUiNote(created, plist),
+					assignees: draft.assignees ?? [],
+					author
+				};
+				const idx = notes.findIndex(
+					(n) => String(n.id) === noteId || String(n.id) === String(created.id)
+				);
+				const confirmed = mergeConfirmed(idx >= 0 ? notes[idx] : optimistic, uiNote);
+				if (idx >= 0) notes[idx] = confirmed;
+				else notes.unshift(confirmed);
+				ui.noteId = confirmed.id;
+				ui.selection = { kind: 'note', id: confirmed.id };
+				scheduleWorkspacePersist();
+				void import('./chat.svelte.js').then(({ announceEntityCreated }) =>
+					announceEntityCreated('note', confirmed.id)
+				);
+				return confirmed;
+			} catch (e) {
+				const idx = notes.findIndex((n) => String(n.id) === noteId);
+				if (idx >= 0) {
+					notes[idx]._pending = true;
+					scheduleWorkspacePersist();
+				}
+				console.warn('saveNote create deferred', e);
+				return optimistic;
+			}
+		})();
+
+		noteCreateInflight.set(noteId, run);
+		try {
+			return await run;
+		} finally {
+			noteCreateInflight.delete(noteId);
 		}
 	}
 

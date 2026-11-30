@@ -158,7 +158,7 @@
 			</div>
 		</div>
 
-		<PrimaryButton size="sheet" disabled={!title.trim() || saving} onclick={save}>
+		<PrimaryButton size="sheet" disabled={!title.trim() || saving || submitted} onclick={save}>
 			{#if saving}
 				<Spinner size={14} label={t('common.saving')} />
 			{/if}

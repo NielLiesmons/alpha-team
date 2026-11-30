@@ -618,10 +618,12 @@ export async function listTasks(session, projectId) {
 
 /**
  * @param {import('./client.js').DriveSession} session
- * @param {{ title: string, body?: string, project_ids?: string[], labels?: string[], author?: string }} input
+ * @param {{ id?: string, title: string, body?: string, project_ids?: string[], labels?: string[], author?: string }} input
  */
 export async function createNote(session, input) {
-	const id = newId();
+	/* Prefer caller id when present so retries / optimistic UI stay one leaf. */
+	const id =
+		typeof input.id === 'string' && input.id.trim() ? input.id.trim() : newId();
 	const created = nowRfc3339();
 	const author =
 		typeof input.author === 'string' && input.author.trim()
