@@ -171,6 +171,7 @@
 	}
 
 	.composer-pill :global(.composer-quote) {
+		position: relative;
 		display: flex;
 		align-items: stretch;
 		min-width: 0;
@@ -187,25 +188,21 @@
 	}
 
 	.composer-pill :global(.composer-quote-body) {
-		flex: 1;
+		flex: 1 1 auto;
 		min-width: 0;
+		width: 100%;
 		display: flex;
 		flex-direction: column;
 		gap: 1px;
 		padding: 0.25rem 0.5rem 0.3125rem;
-	}
-
-	.composer-pill :global(.composer-quote-head) {
-		display: flex;
-		align-items: center;
-		gap: 0.125rem;
-		min-width: 0;
-		width: 100%;
+		box-sizing: border-box;
 	}
 
 	.composer-pill :global(.composer-quote-name) {
-		flex: 1;
+		display: block;
 		min-width: 0;
+		padding-right: calc(var(--chrome-desk, 1.75rem) + 0.125rem);
+		box-sizing: border-box;
 		font-size: 0.8125rem;
 		font-weight: 700;
 		line-height: 1.35;
@@ -227,7 +224,10 @@
 	}
 
 	.composer-pill :global(.composer-quote-clear) {
-		flex-shrink: 0;
+		position: absolute;
+		top: 0.125rem;
+		right: 0.125rem;
+		z-index: 3;
 		width: var(--chrome-desk, 1.75rem);
 		height: var(--chrome-desk, 1.75rem);
 		display: grid;

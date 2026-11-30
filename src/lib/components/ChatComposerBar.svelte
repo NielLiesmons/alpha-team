@@ -1478,19 +1478,17 @@
 						aria-hidden="true"
 					></div>
 					<div class="composer-quote-body">
-						<div class="composer-quote-head">
-							<span class="composer-quote-name" style:color={replyPreview.nameColor}
-								>{replyPreview.name}</span
-							>
-							<button
-								type="button"
-								class="composer-quote-clear"
-								aria-label={replyClearLabel}
-								onclick={clearReply}>×</button
-							>
-						</div>
+						<span class="composer-quote-name" style:color={replyPreview.nameColor}
+							>{replyPreview.name}</span
+						>
 						<span class="composer-quote-text">{replyPreview.text}</span>
 					</div>
+					<button
+						type="button"
+						class="composer-quote-clear"
+						aria-label={replyClearLabel}
+						onclick={clearReply}>×</button
+					>
 				</div>
 			</div>
 		{/if}
