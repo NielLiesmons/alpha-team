@@ -1,7 +1,8 @@
 <script>
 	/**
 	 * Dismiss / close X.
-	 * Desktop: `size` (default 18). Mobile: shared ~50% bump via `--close-icon-size-mobile` (27).
+	 * Desktop square chrome: `size` (default 18).
+	 * Round chrome (mobile / ChromeActionButton `round`): `--close-icon-size-mobile` (~28).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 18, className = '' } = $props();
@@ -35,11 +36,22 @@
 		height: 100%;
 	}
 
+	/* Round chrome (forced via ChromeActionButton.round) — same large X on desktop pubs. */
+	:global(.chrome-btn.round) > .icon,
+	:global(.chrome-btn.round) > .icon :global(svg) {
+		width: var(--close-icon-size-mobile, 1.75rem);
+		height: var(--close-icon-size-mobile, 1.75rem);
+	}
+	:global(.chrome-btn.round) > .icon :global(svg) {
+		width: 100% !important;
+		height: 100% !important;
+	}
+
 	/* One shared mobile rule — SheetTopbar, comments, lightbox, voice player, etc. */
 	@media (max-width: 767px) {
 		.icon {
-			width: var(--close-icon-size-mobile, 1.6875rem);
-			height: var(--close-icon-size-mobile, 1.6875rem);
+			width: var(--close-icon-size-mobile, 1.75rem);
+			height: var(--close-icon-size-mobile, 1.75rem);
 		}
 		/* Beat ChromeActionButton / local .chrome-btn svg size clamps */
 		.icon :global(svg) {

@@ -1,9 +1,12 @@
 <script>
 	/**
-	 * Shared top-bar glass action button (Team + Player).
+	 * Shared top-bar glass action button (Team + Player + marketing overlays).
 	 * Desktop 28×28 radius 10px; mobile 44 round. Glass + --glass-shine.
+	 * Pass `round` to force the 44 round hit target + large Close glyph at any breakpoint
+	 * (publication modals, etc.).
 	 * @type {{
 	 *   variant?: 'more' | 'icon',
+	 *   round?: boolean,
 	 *   label?: string,
 	 *   expanded?: boolean,
 	 *   onclick?: (e: MouseEvent) => void,
@@ -14,6 +17,7 @@
 	 */
 	let {
 		variant = 'more',
+		round = false,
 		label = 'More',
 		expanded = false,
 		onclick = () => {},
@@ -25,7 +29,7 @@
 
 <button
 	type="button"
-	class="chrome-btn {variant === 'more' ? 'more-btn' : ''} {className}"
+	class="chrome-btn {variant === 'more' ? 'more-btn' : ''} {round ? 'round' : ''} {className}"
 	aria-label={label}
 	aria-expanded={expanded}
 	aria-haspopup={variant === 'more' ? 'menu' : undefined}
@@ -81,7 +85,7 @@
 		height: var(--chrome-icon-desk, 1rem);
 	}
 
-	/* Close (X) owns its size — see icons/Close.svelte (+ mobile --close-icon-size-mobile). */
+	/* Close (X) owns its size — see icons/Close.svelte (+ mobile / .round --close-icon-size-mobile). */
 	.chrome-btn :global(.close-icon),
 	.chrome-btn :global(.close-icon svg) {
 		width: var(--close-size, 1.125rem);
@@ -92,6 +96,34 @@
 	.chrome-btn.more-btn :global(svg) {
 		width: var(--chrome-icon-desk, 1rem);
 		height: var(--chrome-icon-desk, 1rem);
+	}
+
+	/* Force mobile-round chrome (pub modals keep 44 + large X on desktop too). */
+	.chrome-btn.round {
+		width: var(--chrome-mobile, 2.75rem);
+		height: var(--chrome-mobile, 2.75rem);
+		border-radius: 9999px;
+	}
+
+	.chrome-btn.round:hover,
+	.chrome-btn.round[aria-expanded='true'] {
+		transform: scale(1.04);
+	}
+
+	.chrome-btn.round :global(svg) {
+		width: var(--chrome-icon-md, 1.25rem);
+		height: var(--chrome-icon-md, 1.25rem);
+	}
+
+	.chrome-btn.round.more-btn :global(svg) {
+		width: var(--chrome-icon-md, 1.25rem);
+		height: var(--chrome-icon-md, 1.25rem);
+	}
+
+	.chrome-btn.round :global(.close-icon),
+	.chrome-btn.round :global(.close-icon svg) {
+		width: var(--close-icon-size-mobile, 1.75rem);
+		height: var(--close-icon-size-mobile, 1.75rem);
 	}
 
 	@media (max-width: 767px) {
@@ -118,8 +150,8 @@
 
 		.chrome-btn :global(.close-icon),
 		.chrome-btn :global(.close-icon svg) {
-			width: var(--close-icon-size-mobile, 1.6875rem);
-			height: var(--close-icon-size-mobile, 1.6875rem);
+			width: var(--close-icon-size-mobile, 1.75rem);
+			height: var(--close-icon-size-mobile, 1.75rem);
 		}
 	}
 </style>

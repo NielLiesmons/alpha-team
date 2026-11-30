@@ -185,8 +185,7 @@
 	--radius-16: 1rem;
 	/* Mobile sheet top corners concentric with chrome-mobile (0.75rem pad + 1.375rem). */
 	--radius-hero: 2.125rem;
-	/* Top-bar Close (X): desktop via size prop (~18); mobile matches inside chrome hit target */
-	--close-icon-size-mobile: 1.125rem;
+	/* Top-bar Close (X): inherit @alpha/ui round/mobile bump (--close-icon-size-mobile). */
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 	/*
