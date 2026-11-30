@@ -19,7 +19,11 @@
 	let projectIds = $state([]);
 	/** @type {string | null} */
 	let seededFor = $state(null);
+	/** Client id for this composer open — reused if Create is hit twice. */
+	let draftId = $state(/** @type {string | null} */ (null));
 	let saving = $state(false);
+	/** Latches until the next composer seed — survives sheet-outro double taps. */
+	let submitted = $state(false);
 	let saveError = $state('');
 	/** @type {null | 'projects'} */
 	let bottomMenu = $state(null);
@@ -39,9 +43,10 @@
 	$effect(() => {
 		if (!open) {
 			seededFor = null;
-			saving = false;
 			saveError = '';
 			bottomMenu = null;
+			/* Keep saving/submitted across close — sheet outro can still receive a
+			 * second click; clearing flags here was double-creating Drive notes. */
 			return;
 		}
 		const key = editing?.id ?? '__new__';
@@ -50,7 +55,9 @@
 		title = editing?.title ?? '';
 		body = editing?.body ?? '';
 		projectIds = [...(editing?.project_ids ?? [])];
+		draftId = editing?.id ?? crypto.randomUUID();
 		saving = false;
+		submitted = false;
 		saveError = '';
 		bottomMenu = null;
 		queueMicrotask(() => titleInput?.focus());
@@ -64,18 +71,21 @@
 
 	async function save() {
 		const nextTitle = title.trim();
-		if (!nextTitle || saving) return;
+		if (!nextTitle || saving || submitted) return;
 		const isNew = !editing;
+		submitted = true;
 		saving = true;
 		saveError = '';
+		const id = editing?.id ?? draftId ?? crypto.randomUUID();
+		draftId = id;
 		const draft = {
-			id: editing?.id,
+			id,
 			title: nextTitle,
 			body,
 			labels: editing?.labels ?? [],
-			targets: projectIds.map((id) => ({
-				id,
-				label: projects.find((p) => p.id === id)?.title ?? id
+			targets: projectIds.map((pid) => ({
+				id: pid,
+				label: projects.find((p) => p.id === pid)?.title ?? pid
 			})),
 			project_ids: projectIds,
 			_drive: editing?._drive
@@ -85,6 +95,7 @@
 			closeComposer();
 			await pending;
 		} catch (e) {
+			submitted = false;
 			saveError = e instanceof Error ? e.message : String(e);
 			alert(saveError);
 		} finally {

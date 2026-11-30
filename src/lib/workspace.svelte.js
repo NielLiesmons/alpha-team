@@ -10,7 +10,6 @@ import {
 	createLedgerEntry as driveCreateLedgerEntry,
 	createMetric as driveCreateMetric,
 	createSalesLine as driveCreateSalesLine,
-	createNote as driveCreateNote,
 	createProject as driveCreateProject,
 	createMoment as driveCreateMoment,
 	createTable as driveCreateTable,
@@ -1204,6 +1203,8 @@ export async function saveTask(draft, isNew, opts = {}) {
 
 /**
  * Persist a new or edited note. Optimistic UI — feed updates immediately.
+ * New notes keep one stable id (putNote, not createNote) so detail autosave /
+ * flushPending cannot mint a twin leaf while create is in flight.
  * @param {any} draft
  * @param {boolean} isNew
  */
@@ -1213,11 +1214,11 @@ export async function saveNote(draft, isNew) {
 	const canPushNote = Boolean(session) && !isOffline();
 
 	if (isNew) {
-		const tempId = draft.id || crypto.randomUUID();
+		const noteId = draft.id || crypto.randomUUID();
 		const now = Date.now();
 		const optimistic = {
 			...draft,
-			id: tempId,
+			id: noteId,
 			createdAt: now,
 			updatedAt: now,
 			targets: draft.targets ?? [],
@@ -1227,33 +1228,33 @@ export async function saveNote(draft, isNew) {
 			author,
 			_pending: !canPushNote
 		};
-		notes.unshift(optimistic);
-		ui.noteId = tempId;
-		ui.selection = { kind: 'note', id: tempId };
+		const existingIdx = notes.findIndex((n) => String(n.id) === String(noteId));
+		if (existingIdx >= 0) notes[existingIdx] = { ...notes[existingIdx], ...optimistic };
+		else notes.unshift(optimistic);
+		ui.noteId = noteId;
+		ui.selection = { kind: 'note', id: noteId };
 		scheduleWorkspacePersist();
 		if (!canPushNote) {
 			void import('./chat.svelte.js').then(({ announceEntityCreated }) =>
-				announceEntityCreated('note', tempId)
+				announceEntityCreated('note', noteId)
 			);
 			return optimistic;
 		}
 
 		try {
-			const created = await driveCreateNote(session, {
-				title: draft.title,
-				body: draft.body,
-				labels: draft.labels,
-				project_ids: draft.project_ids ?? [],
-				author
-			});
+			/* Same id as optimistic — matches flushPending; createNote would mint another. */
+			const created = await putNote(session, fromUiNote({ ...optimistic, author }));
 			const plist = projects.map((p) => p._drive ?? p);
 			const uiNote = {
 				...toUiNote(created, plist),
 				assignees: draft.assignees ?? [],
 				author
 			};
-			const idx = notes.findIndex((n) => n.id === tempId);
-			const confirmed = mergeConfirmed(optimistic, uiNote);
+			const idx = notes.findIndex((n) => String(n.id) === String(noteId));
+			const confirmed = mergeConfirmed(
+				idx >= 0 ? notes[idx] : optimistic,
+				uiNote
+			);
 			if (idx >= 0) notes[idx] = confirmed;
 			else notes.unshift(confirmed);
 			ui.noteId = confirmed.id;
@@ -1264,7 +1265,7 @@ export async function saveNote(draft, isNew) {
 			);
 			return confirmed;
 		} catch (e) {
-			const idx = notes.findIndex((n) => n.id === tempId);
+			const idx = notes.findIndex((n) => n.id === noteId);
 			if (idx >= 0) {
 				notes[idx]._pending = true;
 				scheduleWorkspacePersist();
