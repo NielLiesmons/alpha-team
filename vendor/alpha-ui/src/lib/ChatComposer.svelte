@@ -105,9 +105,7 @@
 	.composer-pill {
 		/* Fixed equal radii — never a full pill (multi-line drafts look broken with 9999). */
 		--composer-radius: 23.5px;
-		/* Concentric quote inset matches .composer-quote-wrap padding on every side. */
 		--composer-quote-inset: 0.5rem;
-		--composer-quote-radius: calc(var(--composer-radius) - var(--composer-quote-inset));
 		/* Match Team ChatComposerBar control box (pad + 1.25rem lh); inherits if set. */
 		--composer-control-h: calc(0.375rem + 1.25rem + 0.4375rem);
 		--composer-row-pad-y: 0.4375rem;
@@ -128,6 +126,15 @@
 		-webkit-backdrop-filter: blur(var(--glass-blur, 22px));
 		overflow: hidden;
 		width: 100%;
+	}
+
+	.composer-pill:has(.composer-quote-wrap),
+	.composer-pill:has(:global(.composer-quote-wrap)) {
+		border-radius:
+			calc(var(--composer-radius) - var(--composer-quote-inset))
+			calc(var(--composer-radius) - var(--composer-quote-inset))
+			var(--composer-radius)
+			var(--composer-radius);
 	}
 
 	.composer-pill::after {
@@ -168,7 +175,7 @@
 		align-items: stretch;
 		min-width: 0;
 		width: 100%;
-		border-radius: var(--composer-quote-radius);
+		border-radius: 0.5rem;
 		overflow: hidden;
 		background: color-mix(in srgb, var(--fg, var(--ink)) 8%, transparent);
 	}
@@ -222,7 +229,7 @@
 		font-size: 1.125rem;
 		line-height: 1;
 		cursor: pointer;
-		transform: translate(3px, -3px);
+		transform: translate(2px, -3px);
 	}
 
 	.composer-row {
