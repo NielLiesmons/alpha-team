@@ -419,7 +419,7 @@
 		if (formDoc) return t('detail.form');
 		if (enterprise) return t('nav.enterprise');
 		if (accountingPanel) return t('nav.entreprises');
-		if (newsletter) return t('pub.letter');
+		if (newsletter) return t('pub.blog');
 		if (pubPost) {
 			const k = String(pubPost.kind || 'blog');
 			if (k === 'event') return t('pub.event');

@@ -48,8 +48,8 @@ export const defaultMailBranding = {
 	page_bg: '#f7f3f1',
 	ink: '#160b0f',
 	logo_url: '',
-	eyebrow_fr: 'Lettre',
-	eyebrow_en: 'Letter',
+	eyebrow_fr: 'Blog',
+	eyebrow_en: 'Blog',
 	read_cta_fr: 'Open Online',
 	read_cta_en: 'Open Online'
 };

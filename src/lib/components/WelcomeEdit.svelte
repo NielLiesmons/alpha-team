@@ -105,7 +105,7 @@
 			brand={mailSettings.brand_name || 'Space'}
 			logoUrl={mailSettings.branding?.logo_url || ''}
 			eyebrow={lang === 'en'
-				? mailSettings.branding?.eyebrow_en || 'Letter'
+				? mailSettings.branding?.eyebrow_en || 'Blog'
 				: mailSettings.branding?.eyebrow_fr || 'Lettre'}
 			readCta={mailSettings.branding?.read_cta_fr || 'Open Online'}
 			accent={mailSettings.branding?.accent || '#dd8f87'}
