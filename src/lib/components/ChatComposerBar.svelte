@@ -340,7 +340,7 @@
 		const plain = String(replyTo.body || '')
 			.replace(/\s+/g, ' ')
 			.trim();
-		const text = plain.length > 72 ? `${plain.slice(0, 72).trim()}…` : plain || t('chat.message');
+		const text = plain || t('chat.message');
 		return {
 			name: n,
 			text,
