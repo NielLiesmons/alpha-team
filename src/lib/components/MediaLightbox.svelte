@@ -213,11 +213,16 @@
 		></button>
 
 		<div class="chrome">
-			<ChromeActionButton variant="icon" label={t('common.close')} onclick={closeMediaLightbox}>
+			<ChromeActionButton
+				variant="icon"
+				size="modal"
+				label={t('common.close')}
+				onclick={closeMediaLightbox}
+			>
 				<Close size={18} />
 			</ChromeActionButton>
 			<p class="name">{title}</p>
-			<ChromeActionButton variant="more" label={t('common.more')} />
+			<ChromeActionButton variant="more" size="modal" label={t('common.more')} />
 		</div>
 
 		<div class="stage mobile-stage">

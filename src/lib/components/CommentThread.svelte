@@ -594,6 +594,7 @@
 		<div class="sheet-top" aria-hidden="false">
 			<ChromeActionButton
 				variant="icon"
+				size="modal"
 				label={t('common.close')}
 				class="top-btn close"
 				onclick={() => void closeSheet()}
@@ -604,6 +605,7 @@
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<ChromeActionButton
 				variant="icon"
+				size="modal"
 				label={t('comments.resize')}
 				class="top-btn drag"
 				onpointerdown={onResizePointerDown}
@@ -1001,9 +1003,9 @@
 		}
 
 		.sheet-top {
-			/* 12 + 44btn + 12 — top pad matches horizontal pad on mobile. */
-			height: 68px;
-			grid-template-columns: 44px 1fr 44px;
+			/* 12 + 36 modal btn + 12 — top pad matches horizontal pad on mobile. */
+			height: 60px;
+			grid-template-columns: 36px 1fr 36px;
 			padding: 12px;
 		}
 
@@ -1013,14 +1015,8 @@
 			line-height: 1.15;
 		}
 
-		/* Mobile close: 4px bigger than ChromeActionButton's 20px default. */
-		.sheet-top :global(.chrome-btn.close svg) {
-			width: 24px;
-			height: 24px;
-		}
-
 		.list {
-			padding-top: 68px;
+			padding-top: 60px;
 			padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
 		}
 

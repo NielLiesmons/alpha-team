@@ -2,7 +2,8 @@
 	/**
 	 * Shared modal / sheet top chrome:
 	 * close (X) | centered title | trailing (more ⋯ or empty spacer for balance).
-	 * Desktop: 28 glass buttons, 14px title. Mobile: 44 round buttons, 17px page-title style.
+	 * Desktop: 28 glass buttons, 14px title. Mobile: modal-round buttons (`size="modal"`),
+	 * 17px page-title style — slightly under page top-bar 44.
 	 * Comment sheets keep a local topbar (Drag grabber) but match these metrics.
 	 */
 	import ChromeActionButton from './ChromeActionButton.svelte';
@@ -31,13 +32,20 @@
 </script>
 
 <div class="sheet-top {className}" aria-hidden="false">
-	<ChromeActionButton variant="icon" label={closeLabel} class="top-btn close" onclick={() => onclose()}>
+	<ChromeActionButton
+		variant="icon"
+		size="modal"
+		label={closeLabel}
+		class="top-btn close"
+		onclick={() => onclose()}
+	>
 		<Close size={18} />
 	</ChromeActionButton>
 	<p class="sheet-title">{title}</p>
 	{#if trailing === 'more'}
 		<ChromeActionButton
 			variant="more"
+			size="modal"
 			label={moreLabel}
 			class="top-btn more"
 			onclick={() => onmore?.()}
@@ -91,9 +99,9 @@
 
 	@media (max-width: 767px) {
 		.sheet-top {
-			/* 12 + 44btn + 12 — concentric with --radius-hero (34 = 12+22). */
-			height: 68px;
-			grid-template-columns: 44px 1fr 44px;
+			/* 12 + 36 modal btn + 12 */
+			height: 60px;
+			grid-template-columns: 36px 1fr 36px;
 			padding: 0.75rem;
 		}
 
@@ -104,8 +112,8 @@
 		}
 
 		.top-spacer {
-			width: 2.75rem;
-			height: 2.75rem;
+			width: var(--chrome-modal, 2.25rem);
+			height: var(--chrome-modal, 2.25rem);
 		}
 	}
 </style>
