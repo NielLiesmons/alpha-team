@@ -1,6 +1,6 @@
 <script>
 	import { page } from '$app/stores';
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { displayNameFromEmail, setActiveEmail } from '$lib/actor.svelte.js';
 	import {
 		addDeviceProfile,
@@ -24,8 +24,10 @@
 		inviteFlow,
 		setInviteProgress
 	} from '$lib/invite-flow.svelte.js';
+	import { startInviteScan } from '$lib/invite-scan.js';
 	import { markMemberJoined, upsertMember } from '$lib/members.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
+	import Camera from '$lib/components/icons/Camera.svelte';
 	import PasswordRevealField from '$lib/components/PasswordRevealField.svelte';
 	import ProfilePic from '$lib/components/ProfilePic.svelte';
 	import { redirectToReturnToIfAny } from '$lib/return-to.js';
@@ -46,9 +48,19 @@
 	let panelCompact = $state(false);
 	/** Avoid re-flashing the same /join?i= payload. */
 	let absorbedUrlPayload = $state('');
+	/** Live camera preview active. */
+	let cameraLive = $state(false);
+	/** Show manual paste field (clipboard blocked fallback). */
+	let showManualField = $state(false);
 
 	/** @type {HTMLTextAreaElement | HTMLInputElement | undefined} */
 	let focusEl = $state();
+	/** @type {HTMLVideoElement | undefined} */
+	let videoEl = $state();
+	/** @type {{ stop: () => void } | null} */
+	let scanSession = null;
+	/** Prevent double-redeem from rapid QR frames. */
+	let absorbingScan = false;
 
 	const canPick = $derived(driveSession.connected && deviceProfiles.length > 0);
 	const spaceName = $derived(String(space.name || '').trim() || t('invite.spaceFallback'));
@@ -57,6 +69,38 @@
 	const progressLabel = $derived(
 		inviteFlow.label || t('welcome.loadingSpace')
 	);
+
+	function stopScan() {
+		scanSession?.stop();
+		scanSession = null;
+		cameraLive = false;
+		absorbingScan = false;
+	}
+
+	async function beginScan() {
+		if (step !== 'code' || flashCode || panelCompact) return;
+		await tick();
+		if (!videoEl) return;
+		/* Already previewing — don't tear down on effect re-entry. */
+		if (cameraLive && scanSession && videoEl.srcObject) return;
+		stopScan();
+		error = '';
+		scanSession = await startInviteScan(videoEl, {
+			onCode(raw) {
+				if (absorbingScan) return;
+				absorbingScan = true;
+				stopScan();
+				void flashThenPassphrase(raw);
+			},
+			onError(message) {
+				cameraLive = false;
+				if (message === 'Camera blocked' || message === 'Camera unavailable') {
+					error = t('welcome.cameraBlocked');
+				}
+			}
+		});
+		cameraLive = !!scanSession && !!videoEl?.srcObject;
+	}
 
 	function absorbInviteFromUrl() {
 		const found =
@@ -77,19 +121,25 @@
 	 */
 	async function flashThenPassphrase(raw) {
 		error = '';
+		stopScan();
 		try {
 			invitePayload = extractInvitePayload(raw);
 		} catch (e) {
 			error = e instanceof Error ? e.message : String(e);
+			absorbingScan = false;
+			void beginScan();
 			return;
 		}
 		if (!isInvitePayload(invitePayload)) {
 			error = t('welcome.pasteInvite');
+			absorbingScan = false;
+			void beginScan();
 			return;
 		}
 		step = 'code';
 		flashCode = true;
 		panelCompact = false;
+		showManualField = false;
 		await tick();
 		await new Promise((r) => setTimeout(r, 720));
 		flashCode = false;
@@ -108,7 +158,11 @@
 		if (step === 'code' && driveSession.connected && deviceProfiles.length > 0) {
 			step = 'pick';
 		}
-		queueMicrotask(() => focusEl?.focus());
+		/* No autofocus on invite code — avoid mobile keyboard covering the panel. */
+	});
+
+	onDestroy(() => {
+		stopScan();
 	});
 
 	$effect(() => {
@@ -116,9 +170,22 @@
 		absorbInviteFromUrl();
 	});
 
+	/* Password focuses passphrase only; code step never autofocuses a text field. */
 	$effect(() => {
-		step;
-		if (step !== 'warm') void tick().then(() => focusEl?.focus());
+		if (step === 'password') {
+			stopScan();
+			void tick().then(() => focusEl?.focus());
+			return;
+		}
+		if (step === 'warm' || step === 'pick') {
+			stopScan();
+			return;
+		}
+		if (step === 'code' && !flashCode && !panelCompact) {
+			void beginScan();
+			return;
+		}
+		stopScan();
 	});
 
 	/**
@@ -186,7 +253,9 @@
 		try {
 			text = await navigator.clipboard.readText();
 		} catch {
-			/* Fall through to focus field for manual paste. */
+			/* Fall through to secondary field for manual paste — do not open keyboard on load. */
+			showManualField = true;
+			await tick();
 			focusEl?.focus();
 			error = t('welcome.clipboardBlocked');
 			return;
@@ -212,6 +281,8 @@
 		invitePass = '';
 		panelCompact = false;
 		flashCode = false;
+		showManualField = false;
+		absorbingScan = false;
 		step = 'code';
 	}
 
@@ -284,7 +355,7 @@
 <main class="welcome">
 	<div class="stage" class:compact={panelCompact} class:warm={step === 'warm'}>
 		<div class="brand-mark" aria-hidden="true">
-			<img class="space-icon" src={iconSrc} alt="" width="88" height="88" />
+			<img class="space-icon" src={iconSrc} alt="" width="132" height="132" />
 		</div>
 
 		<h1 class="space-name">{spaceName}</h1>
@@ -325,21 +396,60 @@
 				class:flash={flashCode}
 				class:pass={step === 'password'}
 				class:warming={step === 'warm'}
+				class:scanning={step === 'code' && !panelCompact}
 			>
 				{#if step === 'code'}
-					<label class="field">
-						<span class="sr-only">{t('welcome.inviteCode')}</span>
-						<textarea
-							bind:this={focusEl}
-							rows="3"
-							bind:value={invitePayload}
-							spellcheck="false"
-							placeholder={flashCode ? '' : t('welcome.invitePlaceholder')}
-							class:flash-text={flashCode}
-							onpaste={onPaste}
-							onkeydown={onCodeKeydown}
-						></textarea>
-					</label>
+					{#if !panelCompact}
+						<video
+							bind:this={videoEl}
+							class="cam-fill"
+							class:live={cameraLive}
+							playsinline
+							muted
+							autoplay
+							aria-hidden="true"
+						></video>
+						<div class="cam-scrim" aria-hidden="true">
+							<div class="cam-square"></div>
+						</div>
+					{/if}
+
+					<div class="scan-stage">
+						{#if flashCode}
+							<p class="flash-payload" class:flash-text={flashCode}>{invitePayload}</p>
+						{:else if !cameraLive}
+							<button type="button" class="scan-affordance" onclick={() => void beginScan()}>
+								<span class="scan-ico"><Camera size={28} /></span>
+								<span class="scan-label">{t('welcome.scanInvite')}</span>
+							</button>
+						{:else}
+							<span class="scan-hint">{t('welcome.scanHint')}</span>
+						{/if}
+
+						{#if showManualField}
+							<label class="field manual">
+								<span class="sr-only">{t('welcome.inviteCode')}</span>
+								<textarea
+									bind:this={focusEl}
+									rows="2"
+									bind:value={invitePayload}
+									spellcheck="false"
+									placeholder={t('welcome.invitePlaceholder')}
+									onpaste={onPaste}
+									onkeydown={onCodeKeydown}
+								></textarea>
+							</label>
+						{:else}
+							<textarea
+								class="sr-only"
+								tabindex="-1"
+								aria-hidden="true"
+								bind:value={invitePayload}
+								onpaste={onPaste}
+							></textarea>
+						{/if}
+					</div>
+
 					{#if error}
 						<p class="err" role="alert">{error}</p>
 					{/if}
@@ -433,8 +543,8 @@
 	}
 
 	.space-icon {
-		width: 88px;
-		height: 88px;
+		width: 132px;
+		height: 132px;
 		border-radius: 999px;
 		object-fit: cover;
 		box-sizing: border-box;
@@ -468,14 +578,21 @@
 		color: var(--fg-66, var(--white66));
 	}
 
-	/* Design-system field chrome — composer-like panel, no mobile glow */
+	/*
+	 * Invite panel — pill CTA + concentric outer radius.
+	 * CTA 48px → visual radius 24px; pad 12px → outer = 36px.
+	 */
 	.invite-panel {
+		--invite-pad: 12px;
+		--invite-cta-h: 48px;
+		--invite-cta-r: calc(var(--invite-cta-h) / 2);
+		--invite-panel-r: calc(var(--invite-cta-r) + var(--invite-pad));
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
 		gap: 10px;
-		padding: 12px;
-		border-radius: 18px;
+		padding: var(--invite-pad);
+		border-radius: var(--invite-panel-r);
 		box-sizing: border-box;
 		position: relative;
 		isolation: isolate;
@@ -486,8 +603,13 @@
 		transition:
 			padding 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
 			min-height 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
-			gap 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
-		min-height: 148px;
+			gap 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
+			border-radius 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+		min-height: 0;
+	}
+
+	.invite-panel.scanning {
+		min-height: 280px;
 	}
 
 	.invite-panel::after {
@@ -497,7 +619,7 @@
 		border-radius: inherit;
 		padding: 1px;
 		pointer-events: none;
-		z-index: 1;
+		z-index: 4;
 		background: linear-gradient(
 			135deg,
 			color-mix(in srgb, var(--fg, var(--ink)) 12%, transparent) 0%,
@@ -526,13 +648,15 @@
 		min-height: 0;
 		padding: 10px;
 		gap: 8px;
+		/* Compact pad 10 + half of 48 CTA */
+		border-radius: calc(var(--invite-cta-r) + 10px);
 	}
 
 	.invite-panel.warming {
 		padding: 0;
 		gap: 0;
 		min-height: 48px;
-		border-radius: 14px;
+		border-radius: 9999px;
 		overflow: hidden;
 	}
 
@@ -540,57 +664,118 @@
 		display: none;
 	}
 
-	.field {
-		display: block;
+	.cam-fill {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		z-index: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.cam-fill.live {
+		opacity: 1;
+	}
+
+	/* Full-panel scrim with a clear square above the Paste CTA. */
+	.cam-scrim {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: var(--invite-pad);
+		padding-bottom: calc(var(--invite-pad) + var(--invite-cta-h) + 10px);
+		box-sizing: border-box;
+	}
+
+	.cam-square {
+		width: min(100%, 220px);
+		aspect-ratio: 1;
+		margin-top: auto;
+		margin-bottom: auto;
+		border-radius: 16px;
+		box-shadow: 0 0 0 9999px color-mix(in srgb, var(--shell, #000) 42%, transparent);
+		box-sizing: border-box;
+		border: 1px solid color-mix(in srgb, var(--fg, #fff) 18%, transparent);
+	}
+
+	.scan-stage {
+		position: relative;
+		z-index: 2;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		min-height: 180px;
+		padding: 8px 4px 4px;
+		box-sizing: border-box;
+	}
+
+	.invite-panel.compact .scan-stage {
+		display: none;
+	}
+
+	.scan-affordance {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
 		margin: 0;
+		padding: 16px;
+		border: 0;
+		background: transparent;
+		color: var(--fg-66, var(--white66));
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.scan-ico {
+		display: flex;
+		color: var(--fg-66, var(--white66));
+	}
+
+	.scan-label,
+	.scan-hint {
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--fg-66, var(--white66));
+		text-align: center;
+	}
+
+	.scan-hint {
+		position: relative;
+		z-index: 2;
+		padding: 6px 10px;
+		border-radius: 9999px;
+		background: color-mix(in srgb, var(--shell, #000) 35%, transparent);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		pointer-events: none;
+	}
+
+	.flash-payload {
+		margin: 0;
+		max-width: 100%;
+		padding: 12px;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--fg, var(--white));
+		text-align: center;
+		word-break: break-all;
 		position: relative;
 		z-index: 2;
 	}
 
-	.field textarea,
-	.field input {
-		width: 100%;
-		border: 0;
-		border-radius: 12px;
-		background: transparent;
-		color: var(--fg, var(--white));
-		font: inherit;
-		font-size: 1rem;
-		font-weight: 400;
-		box-sizing: border-box;
-		outline: none;
-		box-shadow: none;
-		-webkit-appearance: none;
-		appearance: none;
-	}
-
-	.field textarea::placeholder,
-	.field input::placeholder {
-		color: var(--fg-33, var(--white33));
-		font-weight: 500;
-		text-align: center;
-	}
-
-	.field textarea:focus,
-	.field input:focus {
-		outline: none;
-		box-shadow: none;
-	}
-
-	.field textarea {
-		padding: 18px 12px 8px;
-		min-height: 72px;
-		resize: none;
-		line-height: 1.4;
-		text-align: center;
-		transition:
-			opacity 0.35s ease,
-			transform 0.35s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
-			min-height 0.35s ease,
-			padding 0.35s ease;
-	}
-
-	.field textarea.flash-text {
+	.flash-payload.flash-text {
 		animation: code-flash 0.7s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 	}
 
@@ -613,28 +798,51 @@
 		}
 	}
 
-	.invite-panel.compact .field textarea {
-		min-height: 0;
-		height: 0;
-		padding: 0;
-		opacity: 0;
-		pointer-events: none;
+	.field {
+		display: block;
+		margin: 0;
+		position: relative;
+		z-index: 2;
+		width: 100%;
 	}
 
-	.field input {
-		height: 44px;
-		padding: 0 12px;
+	.field.manual textarea {
+		width: 100%;
+		border: 0;
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--shell, #000) 45%, transparent);
+		color: var(--fg, var(--white));
+		font: inherit;
+		font-size: 0.9375rem;
+		font-weight: 400;
+		box-sizing: border-box;
+		outline: none;
+		box-shadow: none;
+		-webkit-appearance: none;
+		appearance: none;
+		padding: 12px;
+		min-height: 64px;
+		resize: none;
+		line-height: 1.4;
 		text-align: center;
-		letter-spacing: 0.02em;
+	}
+
+	.field.manual textarea::placeholder {
+		color: var(--fg-33, var(--white33));
+		font-weight: 500;
+	}
+
+	.field.pass-field {
+		width: 100%;
 	}
 
 	.cta {
 		position: relative;
-		z-index: 2;
+		z-index: 3;
 		width: 100%;
-		height: 48px;
+		height: var(--invite-cta-h, 48px);
 		border: 1px solid transparent;
-		border-radius: 14px;
+		border-radius: 9999px;
 		background:
 			var(--button-primary-bg) padding-box,
 			var(--glass-shine) border-box;
@@ -667,7 +875,7 @@
 		gap: 12px;
 		height: 48px;
 		padding: 0 16px;
-		border-radius: 14px;
+		border-radius: 9999px;
 		box-sizing: border-box;
 		overflow: hidden;
 		background: var(--fg-8, color-mix(in srgb, var(--fg) 8%, transparent));
@@ -700,7 +908,6 @@
 
 	.progress-pct {
 		color: var(--fg-66, var(--white66));
-		font-variant-numeric: tabular-nums;
 		flex-shrink: 0;
 	}
 
@@ -718,7 +925,7 @@
 	.err {
 		margin: 0;
 		position: relative;
-		z-index: 2;
+		z-index: 3;
 		text-align: center;
 		font-size: 0.8125rem;
 		color: var(--fg-66, var(--white66));
