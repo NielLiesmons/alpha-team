@@ -27,16 +27,6 @@
 			<rect x="21" y="3" width="2" height="15" rx="1" fill="currentColor" />
 			<rect x="25" y="5" width="2" height="11" rx="1" fill="currentColor" />
 		</svg>
-	{:else if name === 'photos' || name === 'photo'}
-		<!-- alpha-ui/icons/photos.svg — stacked frames + lens -->
-		<svg viewBox="0 0 64 62" fill="none" aria-hidden="true">
-			<path
-				d="M51.8997 55.9025C53.5394 55.7021 55.0549 55.0264 56.2831 54.0031C57.8762 52.6758 58.9858 50.7635 59.2553 48.5451L63.4377 14.1242C63.9995 9.50011 60.699 5.29697 56.0657 4.73623L21.5762 0.562185C17.1605 0.0277799 13.1279 2.99454 12.2725 7.2771C12.1878 7.70154 12.1768 8.13677 12.1912 8.56932L12.2374 9.95895M8.95079 61.5H43.6929C48.3602 61.5 52.1437 57.724 52.1437 53.066V18.3929C52.1437 13.735 48.3602 9.95895 43.6929 9.95895H8.95079C4.28355 9.95895 0.5 13.735 0.5 18.3929V53.066C0.5 57.724 4.28355 61.5 8.95079 61.5ZM24.1575 28.4213C24.1575 31.7854 21.4249 34.5125 18.0541 34.5125C14.6834 34.5125 11.9508 31.7854 11.9508 28.4213C11.9508 25.0572 14.6834 22.3301 18.0541 22.3301C21.4249 22.3301 24.1575 25.0572 24.1575 28.4213Z"
-				stroke="currentColor"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-		</svg>
 	{:else if name === 'playlist' || name === 'playlists'}
 		<!-- alpha-ui/icons/playlist.svg (filled) -->
 		<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -129,12 +119,6 @@
 				d="M9 0.5C13.6944 0.5 17.5 4.30558 17.5 9C17.5 13.6944 13.6944 17.5 9 17.5C7.77335 17.5 6.60815 17.2386 5.55507 16.7706C5.3323 16.6716 5.08291 16.6441 4.84737 16.7069L1.79379 17.5216C1.02463 17.7269 0.335703 16.9948 0.587211 16.2395L1.4629 13.6098C1.55241 13.341 1.52084 13.0482 1.39409 12.7948C0.822691 11.6525 0.5 10.3641 0.5 9C0.5 4.30563 4.30565 0.500084 9 0.5Z"
 				stroke="currentColor"
 			/>
-		</svg>
-	{:else if name === 'poll' || name === 'polls'}
-		<svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-			<path d="M4 14.5V8.5" stroke="currentColor" stroke-linecap="round" />
-			<path d="M9 14.5V3.5" stroke="currentColor" stroke-linecap="round" />
-			<path d="M14 14.5V6.5" stroke="currentColor" stroke-linecap="round" />
 		</svg>
 	{:else if name === 'tasks'}
 		<!-- Checkmark (Bley Check glyph, stroke for nav weight) -->
@@ -261,6 +245,15 @@
 				stroke="currentColor"
 				stroke-linecap="round"
 				stroke-linejoin="round"
+			/>
+		</svg>
+	{:else if name === 'filter'}
+		<!-- Same glyph as list-top filter in UiShell — 16 slot, --icon-stroke -->
+		<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+			<path
+				d="M2.5 4h11M4.5 8h7M6.5 12h3"
+				stroke="currentColor"
+				stroke-linecap="round"
 			/>
 		</svg>
 	{:else if name === 'menu'}

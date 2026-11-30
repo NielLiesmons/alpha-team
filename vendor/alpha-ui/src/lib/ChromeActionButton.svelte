@@ -91,9 +91,11 @@
 		height: var(--chrome-icon-desk, 1rem);
 	}
 
-	/* Close (X) owns its size — see icons/Close.svelte (+ mobile / .round --close-icon-size-mobile). */
+	/* Close (X) / back chevron — see icons/Close + ChevronLeft (+ mobile / .round). */
 	.chrome-btn :global(.close-icon),
-	.chrome-btn :global(.close-icon svg) {
+	.chrome-btn :global(.close-icon svg),
+	.chrome-btn :global(.back-icon),
+	.chrome-btn :global(.back-icon svg) {
 		width: var(--close-size, 1.125rem);
 		height: var(--close-size, 1.125rem);
 	}
@@ -127,7 +129,9 @@
 	}
 
 	.chrome-btn.round :global(.close-icon),
-	.chrome-btn.round :global(.close-icon svg) {
+	.chrome-btn.round :global(.close-icon svg),
+	.chrome-btn.round :global(.back-icon),
+	.chrome-btn.round :global(.back-icon svg) {
 		width: var(--close-icon-size-mobile, 1.75rem);
 		height: var(--close-icon-size-mobile, 1.75rem);
 	}
@@ -139,7 +143,9 @@
 	}
 
 	.chrome-btn.round.size-modal :global(.close-icon),
-	.chrome-btn.round.size-modal :global(.close-icon svg) {
+	.chrome-btn.round.size-modal :global(.close-icon svg),
+	.chrome-btn.round.size-modal :global(.back-icon),
+	.chrome-btn.round.size-modal :global(.back-icon svg) {
 		width: var(--close-icon-size-modal, 1.375rem);
 		height: var(--close-icon-size-modal, 1.375rem);
 	}
@@ -167,7 +173,9 @@
 		}
 
 		.chrome-btn :global(.close-icon),
-		.chrome-btn :global(.close-icon svg) {
+		.chrome-btn :global(.close-icon svg),
+		.chrome-btn :global(.back-icon),
+		.chrome-btn :global(.back-icon svg) {
 			width: var(--close-icon-size-mobile, 1.75rem);
 			height: var(--close-icon-size-mobile, 1.75rem);
 		}
@@ -178,7 +186,9 @@
 		}
 
 		.chrome-btn.size-modal :global(.close-icon),
-		.chrome-btn.size-modal :global(.close-icon svg) {
+		.chrome-btn.size-modal :global(.close-icon svg),
+		.chrome-btn.size-modal :global(.back-icon),
+		.chrome-btn.size-modal :global(.back-icon svg) {
 			width: var(--close-icon-size-modal, 1.375rem);
 			height: var(--close-icon-size-modal, 1.375rem);
 		}

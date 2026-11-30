@@ -1,0 +1,118 @@
+/*
+ * Shared reaction pill chrome (Team chat + website publication comments).
+ * Markup: `.reaction-pills` > `.reaction-pill` > `.emoji` + (`.reactors`|`.count`)
+ * Reactors: up to 3 `.reactor` pfps when count ≤ 3; else `.count`.
+ */
+
+.reaction-pills {
+	position: relative;
+	left: 0;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	width: max-content;
+	max-width: min(100%, 280px);
+	margin-top: -10px;
+	padding-top: 2px;
+	padding-left: 4px;
+	z-index: 2;
+}
+
+.reaction-pill {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	gap: 4px;
+	padding: 3px 3px 3px 5px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)));
+	color: var(--fg, var(--ink));
+	font: inherit;
+	cursor: pointer;
+	line-height: 1;
+	box-sizing: border-box;
+	backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.2);
+	-webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.2);
+	box-shadow: 0 4px 14px var(--shadow, color-mix(in srgb, #000 12%, transparent));
+}
+
+.reaction-pill::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	pointer-events: none;
+	z-index: 1;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--fg, var(--ink)) 12%, transparent) 0%,
+		color-mix(in srgb, var(--fg, var(--ink)) 3%, transparent) 45%,
+		color-mix(in srgb, var(--fg, var(--ink)) 3%, transparent) 55%,
+		color-mix(in srgb, var(--fg, var(--ink)) 9%, transparent) 100%
+	);
+	-webkit-mask:
+		linear-gradient(#fff 0 0) content-box,
+		linear-gradient(#fff 0 0);
+	mask:
+		linear-gradient(#fff 0 0) content-box,
+		linear-gradient(#fff 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+}
+
+.reaction-pill.mine {
+	background: color-mix(
+		in srgb,
+		var(--accent-1) 28%,
+		var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)))
+	);
+	box-shadow: none;
+}
+
+.reaction-pill.mine::after {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--accent-1) 40%, transparent) 0%,
+		color-mix(in srgb, var(--accent-1) 12%, transparent) 45%,
+		color-mix(in srgb, var(--accent-1) 12%, transparent) 55%,
+		color-mix(in srgb, var(--accent-1) 28%, transparent) 100%
+	);
+}
+
+.reaction-pill .emoji {
+	font-size: 1.0625rem;
+	line-height: 1;
+	color: var(--fg, var(--ink));
+	opacity: 1;
+}
+
+.reaction-pill .reactors {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+}
+
+.reaction-pill .reactor {
+	position: relative;
+	margin-left: -4px;
+	line-height: 0;
+}
+
+.reaction-pill .reactor:first-child {
+	margin-left: 0;
+}
+
+.reaction-pill .count {
+	font-family: 'Inter', var(--font-sans), var(--font), system-ui, sans-serif;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--fg-33, var(--ink33));
+	padding-right: 0;
+}
