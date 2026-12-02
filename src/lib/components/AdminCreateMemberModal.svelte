@@ -477,7 +477,7 @@
 		margin: 4px auto 0;
 		padding: 10px;
 		border-radius: 16px;
-		background: #fff;
+		background: var(--whiteEnforced, #ffffff);
 		width: fit-content;
 	}
 

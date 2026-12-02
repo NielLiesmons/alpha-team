@@ -718,7 +718,7 @@
 		padding: 12px;
 		display: inline-block;
 		border-radius: 16px;
-		background: #fff;
+		background: var(--whiteEnforced, #ffffff);
 		border: 1px solid var(--hairline);
 	}
 
