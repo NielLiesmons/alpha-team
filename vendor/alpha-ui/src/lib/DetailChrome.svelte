@@ -158,6 +158,7 @@
 		align-self: center;
 		flex-shrink: 0;
 		line-height: 0;
+		transform: translateY(-2px);
 		--loader-ink: var(--fg-66);
 		color: var(--fg-66);
 		opacity: 0.85;
