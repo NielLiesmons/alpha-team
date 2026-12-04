@@ -71,7 +71,7 @@
 	:global(.shell-modal) .seg-track {
 		background: var(
 			--seg-track-bg-panel,
-			color-mix(in srgb, var(--fg-raw, #000) 33%, transparent)
+			var(--seg-track-bg, color-mix(in srgb, var(--fg, var(--ink)) 4%, transparent))
 		);
 	}
 

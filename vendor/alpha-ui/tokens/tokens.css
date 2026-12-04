@@ -106,8 +106,8 @@
 	--selection: color-mix(in srgb, var(--fg) 4%, transparent);
 	/* Recessed SegmentedControl / attach pill tracks */
 	--seg-track-bg: color-mix(in srgb, var(--fg) 4%, transparent);
-	/* Panels/modals/popovers: 33% of darkest dark-theme pole (--fg-raw / #000) */
-	--seg-track-bg-panel: color-mix(in srgb, var(--fg-raw) 33%, transparent);
+	/* Dark panels: same quiet wash as page (deeper recess is light-only) */
+	--seg-track-bg-panel: var(--seg-track-bg);
 
 	--surface: #161616;
 	/*
@@ -238,7 +238,7 @@
 	--fg-4: color-mix(in srgb, var(--fg) 4%, transparent);
 	--selection: color-mix(in srgb, var(--fg) 4%, transparent);
 	--seg-track-bg: color-mix(in srgb, var(--fg) 4%, transparent);
-	--seg-track-bg-panel: color-mix(in srgb, var(--fg-raw) 33%, transparent);
+	--seg-track-bg-panel: var(--seg-track-bg);
 	--surface: #161616;
 	--lift: color-mix(in srgb, var(--fg) 6%, var(--bg));
 	--glass-fill: var(--lift);

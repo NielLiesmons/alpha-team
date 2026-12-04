@@ -319,7 +319,7 @@
 		border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
 		background: var(
 			--seg-track-bg-panel,
-			color-mix(in srgb, var(--fg-raw, #000) 33%, transparent)
+			var(--seg-track-bg, color-mix(in srgb, var(--fg) 4%, transparent))
 		);
 		overflow-x: auto;
 		scrollbar-width: none;
