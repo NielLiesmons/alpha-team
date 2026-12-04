@@ -90,7 +90,7 @@
 		flex: 0 0 auto;
 		line-height: 0;
 		overflow: visible;
-		transform: translateY(-2px);
+		transform: translateY(-1px);
 		--loader-ink: var(--fg-66);
 		color: var(--fg-66);
 		opacity: 0.85;
