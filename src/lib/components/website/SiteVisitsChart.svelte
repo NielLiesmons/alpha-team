@@ -12,7 +12,7 @@
 
 <script>
 	/**
-	 * Zapstore DownloadChart subset — Alpha tokens (no blurple/gold).
+	 * Zapstore DownloadChart subset - Alpha tokens (no blurple/gold).
 	 * Dual series: pageviews (primary) + optional uniques (faint).
 	 */
 	let {

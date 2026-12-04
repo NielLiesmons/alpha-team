@@ -91,11 +91,11 @@
 	const chatList = $derived(path.startsWith('/chat'));
 	const mailList = $derived(path.startsWith('/mail'));
 	const commsFeed = $derived(chatList || mailList);
-	/** Call setup / in-call owns SheetTopbar — hide floating list-top chrome. */
+	/** Call setup / in-call owns SheetTopbar - hide floating list-top chrome. */
 	const callChromeOpen = $derived(
 		callUi.phase === 'setup' || callUi.phase === 'connecting' || callUi.phase === 'in_call'
 	);
-	/** Entity detail from chat tips — not the notifications synopsis. */
+	/** Entity detail from chat tips - not the notifications synopsis. */
 	const chatCompact = $derived.by(() => {
 		if (!chatList || !ui.selection) return false;
 		if (ui.selection.kind === 'chat' && ui.selection.id === 'notifications') return false;
@@ -163,7 +163,7 @@
 			];
 		}
 		if (path.startsWith('/photos')) {
-			/* Upload quality — default `all` = compressed (filter chrome inactive). */
+			/* Upload quality - default `all` = compressed (filter chrome inactive). */
 			return [
 				{ id: 'all', label: t('photos.filterCompressed') },
 				{ id: 'hd', label: t('photos.filterHd') }
@@ -279,7 +279,7 @@
 		if (p.startsWith('/settings'))
 			return { href: '/settings', label: t('nav.settings'), icon: 'settings' };
 		/*
-		 * Never fall back to roleNav[0] (Chat) for an unmatched path — that left
+		 * Never fall back to roleNav[0] (Chat) for an unmatched path - that left
 		 * activeHref/title/icon stuck on Chat after leaving the section.
 		 */
 		const labeled = navLabel(p) || t('nav.chat');
@@ -370,7 +370,7 @@
 		const first = lastSectionRoot === null;
 		lastSectionRoot = root;
 		if (!first) {
-			/* Leaving any section — drop selection so Chat notifs / entities never leak. */
+			/* Leaving any section - drop selection so Chat notifs / entities never leak. */
 			forceClearSelection();
 			ui.listFilter = 'all';
 			resetAccountingBrowse();
@@ -387,8 +387,7 @@
 
 	/**
 	 * Top-bar title from path (not activeItem fallback).
-	 * activeItem falls back to the first nav row (Chat) when no href matches —
-	 * that left “Chat” stuck on Mail/Tasks after leaving Chat.
+	 * activeItem falls back to the first nav row (Chat) when no href matches - * that left “Chat” stuck on Mail/Tasks after leaving Chat.
 	 */
 	const chromeTitle = $derived.by(() => {
 		const p = path;
@@ -420,7 +419,7 @@
 
 	/**
 	 * Title-chrome loading: section-scoped only.
-	 * Never spin Chat/Mail titles off global driveSession.syncing — background
+	 * Never spin Chat/Mail titles off global driveSession.syncing - background
 	 * workspace crawl must not wipe a warm local-first feed chrome.
 	 * Chat catch-up: title-pill wave while remote tip walks (cache already painted).
 	 */
@@ -620,7 +619,7 @@
 		{#if voicePlayerVisible()}
 			<ChatVoiceNowPlaying />
 		{/if}
-		<!-- Quiet install CTA lives with voice/player — not a page-bottom dock. -->
+		<!-- Quiet install CTA lives with voice/player - not a page-bottom dock. -->
 		<PwaInstallBanner />
 	{/snippet}
 
@@ -629,7 +628,7 @@
 			<MailFolderTitle />
 		{:else}
 			<!--
-				display:contents — do NOT wrap with width:100% here.
+				display:contents - do NOT wrap with width:100% here.
 				list-title-slot is already display:contents; a full-width stack
 				became a list-top flex child and crushed the mobile title pill
 				+ ovalized the 44px chat activity button.
@@ -765,7 +764,7 @@
 		-webkit-backdrop-filter: blur(var(--glass-blur));
 	}
 
-	/* Empty: quiet round chrome. Unread: content-hugging pill — accent dot + muted count. */
+	/* Empty: quiet round chrome. Unread: content-hugging pill - accent dot + muted count. */
 	.chat-activity-btn {
 		position: relative;
 		width: 1.75rem;
@@ -787,7 +786,7 @@
 		padding: 0 0.625rem;
 	}
 
-	/* Muted count — accent stays on the gradient dot only (DS whisper). */
+	/* Muted count - accent stays on the gradient dot only (DS whisper). */
 	.chat-activity-btn :global(.unread-mark) {
 		min-height: 0.75rem;
 	}

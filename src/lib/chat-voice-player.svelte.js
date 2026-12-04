@@ -1,5 +1,5 @@
 /**
- * Shared chat voice playback — one clip at a time for bubbles + chrome player.
+ * Shared chat voice playback - one clip at a time for bubbles + chrome player.
  */
 
 import { formatAudioDurationMs, nextVoiceSpeed } from './voice-waveform.js';

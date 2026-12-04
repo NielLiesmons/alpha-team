@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Voice waveform — alpha-chat ic_polli_voice.xml paths (fill only; no reshape).
+	 * Voice waveform - alpha-chat ic_polli_voice.xml paths (fill only; no reshape).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 20, className = '' } = $props();

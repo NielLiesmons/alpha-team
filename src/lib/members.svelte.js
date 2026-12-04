@@ -1,6 +1,6 @@
 /**
  * Space members + Admin ACL (not Drive cryptree caps).
- * SoT: meta/members.json on Drive — see alpha-docs/DRIVE-LAYOUT.md.
+ * SoT: meta/members.json on Drive - see alpha-docs/DRIVE-LAYOUT.md.
  */
 
 import { getPath, putPath } from './drive/client.js';
@@ -245,12 +245,12 @@ export async function ensureMembers(session = activeSession()) {
 			try {
 				await saveMembers(session, merged, { replace: true });
 			} catch {
-				/* read-only session — in-memory merge still helps switcher */
+				/* read-only session - in-memory merge still helps switcher */
 			}
 		}
 		return members;
 	}
-	/* No personal seed rows — first Admin invite / upsert creates the directory. */
+	/* No personal seed rows - first Admin invite / upsert creates the directory. */
 	if (DEFAULT_MEMBERS.length) {
 		const seed = DEFAULT_MEMBERS.map((m) => ({ ...m }));
 		await saveMembers(session, seed, { replace: true });
@@ -295,12 +295,12 @@ export function canInvite(email) {
  */
 export async function upsertMember(input) {
 	const session = activeSession();
-	/* Always hydrate Drive first — never write a singleton over the roster. */
+	/* Always hydrate Drive first - never write a singleton over the roster. */
 	if (session) {
 		try {
 			await ensureMembers(session);
 		} catch {
-			/* offline / read-only — mutate local and best-effort save below */
+			/* offline / read-only - mutate local and best-effort save below */
 		}
 	}
 	const email = normalizeEmail(input.email);
@@ -378,7 +378,7 @@ export async function markMemberJoined(email) {
 		try {
 			await saveMembers(session, [...members]);
 		} catch {
-			/* claimer may not have write yet — owner list still has invited row */
+			/* claimer may not have write yet - owner list still has invited row */
 		}
 	}
 	const { announceMemberStatus } = await import('./chat.svelte.js');

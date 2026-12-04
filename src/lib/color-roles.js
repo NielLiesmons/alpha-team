@@ -44,7 +44,7 @@ export function accentRoles(accent) {
 	const warm = isWarmAccent(accent);
 	return {
 		warm,
-		/* CSS var names resolved on :root — callers set --accent-success etc. */
+		/* CSS var names resolved on :root - callers set --accent-success etc. */
 		success: warm ? 'var(--accent-2)' : 'var(--accent)',
 		progress: warm ? 'var(--accent)' : 'var(--accent-2)'
 	};

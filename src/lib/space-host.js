@@ -1,5 +1,5 @@
 /**
- * Space hostname helpers — customer-agnostic.
+ * Space hostname helpers - customer-agnostic.
  * Derive api/drive/mail/player URLs and project slug from the control-plane host
  * (team.{apex}; legacy admin.{apex} still recognized) or PUBLIC_* env overrides.
  * No hard-coded customer domains.

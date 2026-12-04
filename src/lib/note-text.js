@@ -61,7 +61,7 @@ export function looksLikeMarkdown(s) {
 	if (!t.trim()) return false;
 	return (
 		/^#{1,6}\s/m.test(t) ||
-		/^\s{0,3}([-—*+]|\d+\.)\s/m.test(t) ||
+		/^\s{0,3}([- - *+]|\d+\.)\s/m.test(t) ||
 		/^\s{0,3}>/m.test(t) ||
 		/(\*\*|__)[^*\n]+(\*\*|__)/.test(t) ||
 		/(^|[^*])\*[^*\n]+\*(?!\*)/.test(t) ||
@@ -96,11 +96,11 @@ export function clipboardHtmlIsRich(html) {
 		.replace(/<br\s*\/?>/gi, '\n')
 		.trim();
 	if (!s) return false;
-	/* Structural / semantic rich paste — keep browser HTML.
+	/* Structural / semantic rich paste - keep browser HTML.
 	 * <pre>/<code>/<div>/<p>/<span> alone are often editors wrapping MD source. */
 	if (/<(h[1-6]|ul|ol|li|table|blockquote|img)\b/i.test(s)) return true;
 	if (/<(strong|em)\b/i.test(s)) return true;
-	/* Real bold/italic — not the Chromium wrapper already stripped */
+	/* Real bold/italic - not the Chromium wrapper already stripped */
 	if (/<b\b/i.test(s) || /<i\b/i.test(s)) return true;
 	return false;
 }
@@ -183,7 +183,7 @@ export function markdownToHtml(raw) {
 			continue;
 		}
 
-		const ul = /^\s{0,3}[-—*+]\s+(.+)$/.exec(line);
+		const ul = /^\s{0,3}[- - *+]\s+(.+)$/.exec(line);
 		if (ul) {
 			flushPara();
 			if (listKind !== 'ul') {

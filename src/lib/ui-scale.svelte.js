@@ -1,19 +1,19 @@
 /**
- * UI scale (Settings → Appearance) — app-wide coherent scale.
+ * UI scale (Settings → Appearance) - app-wide coherent scale.
  *
  * ┌─────────────────────────────────────────────────────────────┐
  * │  TWEAK HERE → UI_SCALE_FACTORS_MOBILE / _DESKTOP            │
  * │  Mobile:  small 0.95 · normal 1.07 · large 1.18             │
  * │  Desktop: small 0.95 · normal 1.00 · large 1.18             │
- * │  (Desktop Normal = 100% — same as pre-scale chrome.)        │
+ * │  (Desktop Normal = 100% - same as pre-scale chrome.)        │
  * └─────────────────────────────────────────────────────────────┘
  *
- * Pipeline (one source of truth — no CSS `zoom`):
+ * Pipeline (one source of truth - no CSS `zoom`):
  *   1. This module writes `--ui-scale` (+ data-ui-scale) on <html>
  *   2. app.css: `html { font-size: calc(16px * var(--ui-scale)) }`
  *   3. Rem type + rem chrome (paddings, pills, icons, hit targets) follow
  *
- * Never use CSS `zoom` — it desyncs clientX / FloatPanel / chat overlays.
+ * Never use CSS `zoom` - it desyncs clientX / FloatPanel / chat overlays.
  */
 
 const KEY = 'alpha-admin-ui-scale';
@@ -24,7 +24,7 @@ export const UI_SCALE_TINY_MAX_WIDTH = 375;
 /** @typedef {'small' | 'normal' | 'large'} UiScaleChoice */
 
 /**
- * Mobile factors — Normal is ~107% so touch chrome reads a touch larger.
+ * Mobile factors - Normal is ~107% so touch chrome reads a touch larger.
  * @type {Record<UiScaleChoice, number>}
  */
 export const UI_SCALE_FACTORS_MOBILE = {
@@ -34,7 +34,7 @@ export const UI_SCALE_FACTORS_MOBILE = {
 };
 
 /**
- * Desktop factors — Normal is exactly 100% (no scaling vs pre-scale UI).
+ * Desktop factors - Normal is exactly 100% (no scaling vs pre-scale UI).
  * Small / Large still scale via rem-root (coherent; no overlay zoom bugs).
  * @type {Record<UiScaleChoice, number>}
  */
@@ -45,7 +45,7 @@ export const UI_SCALE_FACTORS_DESKTOP = {
 };
 
 /**
- * @deprecated Prefer UI_SCALE_FACTORS_MOBILE / _DESKTOP — kept as mobile alias.
+ * @deprecated Prefer UI_SCALE_FACTORS_MOBILE / _DESKTOP - kept as mobile alias.
  * @type {Record<UiScaleChoice, number>}
  */
 export const UI_SCALE_FACTORS = UI_SCALE_FACTORS_MOBILE;

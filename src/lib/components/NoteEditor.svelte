@@ -65,7 +65,7 @@
 
 	/**
 	 * Prefer Markdown when plain text looks like MD.
-	 * Skip only for real rich HTML (Word/Docs) — not Chromium/WebKit wrappers.
+	 * Skip only for real rich HTML (Word/Docs) - not Chromium/WebKit wrappers.
 	 * @param {DataTransfer | null} data
 	 */
 	function markdownFromClipboard(data) {
@@ -194,7 +194,7 @@
 			label: 'Diagram',
 			group: 'Insert',
 			run: (ed) =>
-				ed.chain().focus().insertContent('<p><em>Diagram — coming soon</em></p>').run()
+				ed.chain().focus().insertContent('<p><em>Diagram - coming soon</em></p>').run()
 		},
 		{
 			id: 'latex',

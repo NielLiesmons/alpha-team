@@ -1,7 +1,7 @@
 /**
  * alpha-api mail / campaigns client for the current Space project.
  * Token: localStorage `alpha-admin-api-token` or PUBLIC_ALPHA_API_TOKEN
- * (baked via `$env/dynamic/public` — optional chaining on import.meta.env
+ * (baked via `$env/dynamic/public` - optional chaining on import.meta.env
  * prevents Vite from inlining PUBLIC_* at build time).
  */
 

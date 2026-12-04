@@ -243,7 +243,7 @@
 				onclick={openKeyMenu}
 			>
 				<span class="pill-k">{t('ent.key')}</span>
-				<span class="pill-v">{table.key || '—'}</span>
+				<span class="pill-v">{table.key || ' - '}</span>
 			</button>
 		</div>
 		<div class="meta-item" role="listitem">

@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Recoverable route error — never leave a dead blank screen on /mail etc.
+	 * Recoverable route error - never leave a dead blank screen on /mail etc.
 	 * Layout may already have dismissed the pre-module boot shell.
 	 */
 	import { page } from '$app/stores';

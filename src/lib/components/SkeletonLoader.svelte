@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Zapstore-style shimmer — fills its parent.
+	 * Zapstore-style shimmer - fills its parent.
 	 * Parent sets size, radius, overflow:hidden.
 	 * @type {{ class?: string }}
 	 */

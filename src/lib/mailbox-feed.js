@@ -6,7 +6,7 @@
 /**
  * True when a row's reply_to target is missing from the materialized feed.
  * Marks a non-contiguous cache (CAS-race poison, truncated IDB, remigrate gap).
- * Retracted parents also match — callers should accept holes after a genesis walk.
+ * Retracted parents also match - callers should accept holes after a genesis walk.
  *
  * @param {any[] | null | undefined} messages
  * @returns {boolean}

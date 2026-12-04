@@ -1,5 +1,5 @@
 /**
- * Photos library helpers — browse media/photos + media/video (+ legacy chat/media).
+ * Photos library helpers - browse media/photos + media/video (+ legacy chat/media).
  */
 
 import { inferMediaKind, isMediaManifestPath } from './drive/media-kind.js';

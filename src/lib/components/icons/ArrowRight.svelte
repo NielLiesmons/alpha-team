@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * ArrowRight — ArrowDown geometry rotated (same stroke family).
+	 * ArrowRight - ArrowDown geometry rotated (same stroke family).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	import ArrowDown from './ArrowDown.svelte';

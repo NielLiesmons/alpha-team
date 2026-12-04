@@ -433,7 +433,7 @@
 					await testMailboxLogin(targetEmail, secret);
 					await refreshMail();
 				} catch (err) {
-					/* Provision may be deferred — still saved on Drive. */
+					/* Provision may be deferred - still saved on Drive. */
 					console.warn('member passphrase login test', err);
 				}
 			}

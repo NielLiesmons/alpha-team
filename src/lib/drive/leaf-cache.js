@@ -1,6 +1,6 @@
 /**
  * Content-addressed plaintext cache for Drive leaves.
- * Same ciphertext hash ⇒ same plaintext — skip network + decrypt on hit.
+ * Same ciphertext hash ⇒ same plaintext - skip network + decrypt on hit.
  * Memory first; IndexedDB survives hard refresh.
  */
 

@@ -1,6 +1,6 @@
 /**
  * Client-side thumb + blurhash for Photos / chat media.
- * Browser canvas only — no native deps.
+ * Browser canvas only - no native deps.
  */
 
 import { encode } from 'blurhash';

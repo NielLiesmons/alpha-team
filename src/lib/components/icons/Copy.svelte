@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Copy — shared Zapstore clipboard glyph from `@alpha/ui`.
+	 * Copy - shared Zapstore clipboard glyph from `@alpha/ui`.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	import UiCopy from '@alpha/ui/icons/Copy.svelte';

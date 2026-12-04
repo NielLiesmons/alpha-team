@@ -1,6 +1,6 @@
 /**
  * Passphrase-wrapped member invite (QR / share link).
- * Schema: alpha.drive.invite/3 — Drive session + email + role + mailbox password
+ * Schema: alpha.drive.invite/3 - Drive session + email + role + mailbox password
  * + optional publications adminToken (one code bootstraps Team).
  * Legacy /2 and /1 still decode. See ADR-identity-chat-drive-comments.
  *
@@ -156,7 +156,7 @@ export function extractInvitePayload(input) {
 			if (bare) return bare;
 		}
 	} catch {
-		/* not a URL — try bare token */
+		/* not a URL - try bare token */
 	}
 
 	const bare = fromParam(compact);

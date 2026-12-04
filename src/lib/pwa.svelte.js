@@ -139,7 +139,7 @@ export async function togglePush(email) {
 				);
 			}
 			await enablePushNotifications(email);
-			pwaUi.message = 'Notifications on — you’ll get chat alerts even when Alpha is closed.';
+			pwaUi.message = 'Notifications on - you’ll get chat alerts even when Alpha is closed.';
 		}
 		await refreshPwaStatus();
 	} catch (e) {

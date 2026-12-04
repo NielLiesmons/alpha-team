@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Unicode glyph or Space custom emoji (:name:) for bubbles / reactions.
-	 * Custom shortcodes never paint raw `:name:` text — skeleton (emojiFill mask) while
+	 * Custom shortcodes never paint raw `:name:` text - skeleton (emojiFill mask) while
 	 * loading / missing / failed.
 	 */
 	import EmojiFill from './icons/EmojiFill.svelte';
@@ -37,7 +37,7 @@
 	});
 
 	/*
-	 * Feed often paints :name: before boot index lands — keep skeleton pulsing and
+	 * Feed often paints :name: before boot index lands - keep skeleton pulsing and
 	 * kick (debounced) refresh so we never stick on blank/failed forever.
 	 */
 	$effect(() => {
@@ -108,7 +108,7 @@
 		display: inline-grid;
 		place-items: center;
 		vertical-align: -0.2em;
-		/* Fully round so the skeleton latches the emojiFill smiley — never a rounded square. */
+		/* Fully round so the skeleton latches the emojiFill smiley - never a rounded square. */
 		border-radius: 50%;
 		overflow: hidden;
 		background: var(--fg-8);

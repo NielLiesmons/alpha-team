@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Emoji browser — pill search + one scroll of Recent / Custom / categories.
+	 * Emoji browser - pill search + one scroll of Recent / Custom / categories.
 	 * Reused by chat reactions expand + enterprise icon picker.
 	 * Custom “+ Upload” opens a Space emoji manage view (name before save).
 	 */
@@ -66,7 +66,7 @@
 	const nameOk = $derived(/^[a-z0-9_]{2,32}$/i.test(uploadName.trim().replace(/\s+/g, '_')));
 	const canSave = $derived(Boolean(pendingFile) && nameOk && !uploading);
 
-	/** Recent glyphs/shortcodes — max ~3 rows at 8 cols. */
+	/** Recent glyphs/shortcodes - max ~3 rows at 8 cols. */
 	const recent = $derived.by(() => {
 		recentEmojis();
 		return recentEmojis().slice(0, 24);
@@ -146,7 +146,7 @@
 		if (pendingPreview) URL.revokeObjectURL(pendingPreview);
 		pendingFile = file;
 		pendingPreview = URL.createObjectURL(file);
-		/* Suggest from filename — user must still edit/confirm via Save. */
+		/* Suggest from filename - user must still edit/confirm via Save. */
 		if (!uploadName.trim()) {
 			uploadName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_]+/g, '_').slice(0, 32);
 		}
@@ -650,7 +650,7 @@
 		color: var(--fg-33);
 	}
 
-	/* —— Manage Space custom emoji —— */
+	/* -  - Manage Space custom emoji -  - */
 	.manage {
 		display: flex;
 		flex-direction: column;

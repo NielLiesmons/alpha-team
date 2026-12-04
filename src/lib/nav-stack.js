@@ -3,7 +3,7 @@
  * instead of leaving the current section (e.g. Songs → Player, not → Tasks).
  *
  * Overlay stacks (comments) may push on top of a detail layer. After that
- * overlay pops, `alphaLayer` is still present — do not clear the detail.
+ * overlay pops, `alphaLayer` is still present - do not clear the detail.
  */
 
 /** @type {boolean} */
@@ -70,7 +70,7 @@ export function bindDetailPopstate(handlers) {
 		const layer = history.state?.alphaLayer;
 		/*
 		 * After back(), state is the previous entry. If a detail layer flag
-		 * remains, we only closed an overlay (comments, etc.) — leave the
+		 * remains, we only closed an overlay (comments, etc.) - leave the
 		 * publication / selection / player open underneath.
 		 */
 		if (layer === 'selection' || layer === 'player') return;

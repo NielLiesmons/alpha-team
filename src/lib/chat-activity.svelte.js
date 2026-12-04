@@ -1,5 +1,5 @@
 /**
- * User-targeted chat activity — reactions / replies on my messages, tasks assigned to me.
+ * User-targeted chat activity - reactions / replies on my messages, tasks assigned to me.
  * Powers the Chat 3rd-column synopsis + top-bar unread mark.
  *
  * Seen cursor lives in person-cursors (Drive + local) for cross-device badges.
@@ -98,7 +98,7 @@ let activityForMeCache = null;
  * @returns {ChatActivityItem[]}
  */
 export function activityForMe() {
-	/* Do not subscribe to cursorsTick here — list shape is feed/tasks only. */
+	/* Do not subscribe to cursorsTick here - list shape is feed/tasks only. */
 	const feedLen = chatFeed.length;
 	const tip = feedLen ? String(chatFeed[0]?.id || '') : '';
 	const tipMsg = feedLen ? chatFeed[0] : null;
@@ -110,7 +110,7 @@ export function activityForMe() {
 		return [];
 	}
 	/*
-	 * Own / local tip cannot create activity aimed at me — keep the prior list
+	 * Own / local tip cannot create activity aimed at me - keep the prior list
 	 * so Chat Send doesn’t rebuild notifications on the sync path.
 	 */
 	if (
@@ -203,7 +203,7 @@ export function activityForMe() {
 					at,
 					author,
 					preview: plain,
-					/* Parent/target body for “replied to "…"” — not the reply itself. */
+					/* Parent/target body for “replied to "…"” - not the reply itself. */
 					targetPreview: clip(parent?.body || '', 48),
 					ref: m.ref ?? parent?.ref ?? null,
 					messageId: String(m.id)

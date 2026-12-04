@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * 3rd-column Website Insights: visits chart, countries, comments — bento panels.
+	 * 3rd-column Website Insights: visits chart, countries, comments - bento panels.
 	 */
 	import { onMount } from 'svelte';
 	import SiteCountryBars from '$lib/components/website/SiteCountryBars.svelte';
@@ -157,7 +157,7 @@
 				{#each moderationComments as c (c.id)}
 					<li class="card">
 						<div class="head">
-							<span class="who">{c.author_display || c.author_name || c.author_email || '—'}</span>
+							<span class="who">{c.author_display || c.author_name || c.author_email || ' - '}</span>
 							<span class="when">{formatWhen(c.created_at)}</span>
 						</div>
 						<p class="body">{c.body}</p>

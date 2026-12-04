@@ -1,5 +1,5 @@
 /**
- * Device “signed in as” — mailbox email (not Drive session, not pubkey).
+ * Device “signed in as” - mailbox email (not Drive session, not pubkey).
  * Shared with Player via cookie Domain=.{apex} (see cross-domain-storage.js).
  * See ADR-identity-chat-drive-comments.
  */
@@ -65,7 +65,7 @@ export function displayNameFromEmail(email = actor.email) {
 	return local.charAt(0).toUpperCase() + local.slice(1);
 }
 
-/** Person object for UI stacks — always keyed by email. */
+/** Person object for UI stacks - always keyed by email. */
 export function activePerson() {
 	const email = (actor.email || '').trim().toLowerCase();
 	if (!email) return { email: '', name: 'You', picture: undefined };

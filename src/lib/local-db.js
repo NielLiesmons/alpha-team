@@ -1,8 +1,8 @@
 /**
  * IndexedDB + localStorage backup for offline-first Admin (PWA).
- * Stores workspace + track *metadata* only — never media/cover blobs.
+ * Stores workspace + track *metadata* only - never media/cover blobs.
  *
- * Important: Svelte 5 $state values are Proxies — structured clone fails.
+ * Important: Svelte 5 $state values are Proxies - structured clone fails.
  * Always JSON-roundtrip before write.
  */
 
@@ -81,7 +81,7 @@ export async function idbSet(key, value) {
 	const plain = toPlain(value);
 	if (plain == null) return;
 
-	// localStorage backup first — survives flaky iOS IDB in PWAs for smaller payloads
+	// localStorage backup first - survives flaky iOS IDB in PWAs for smaller payloads
 	try {
 		if (typeof localStorage !== 'undefined') {
 			localStorage.setItem(LS_BACKUP_PREFIX + key, JSON.stringify(plain));

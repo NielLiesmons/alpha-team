@@ -1,4 +1,4 @@
-/** Chunked media blobs for Player — mirrors alpha-drive/src/media.rs */
+/** Chunked media blobs for Player - mirrors alpha-drive/src/media.rs */
 
 import { getBlock, getPathWithKey, putBlock, putPathWithKey } from './client.js';
 import { bytesToHex, decryptChunk, encryptChunk, hexToBytes, sha256Hex } from './crypto.js';
@@ -217,11 +217,11 @@ export async function streamMediaChunks(session, manifestPath, opts) {
 		const pt = await decryptChunk(fileKey, meta.i, ct);
 		if (pt.length !== meta.plain_len) throw new Error('chunk length mismatch');
 		parts[meta.i] = pt;
-		// Do not await — keep the download pool saturated while MSE appends.
+		// Do not await - keep the download pool saturated while MSE appends.
 		void scheduleDeliver();
 	}
 
-	// Chunk 0 first — unblocks play while the rest prefetch.
+	// Chunk 0 first - unblocks play while the rest prefetch.
 	if (n > 0) {
 		await fetchOne(manifest.chunks[0]);
 		await deliverChain;
@@ -237,7 +237,7 @@ export async function streamMediaChunks(session, manifestPath, opts) {
 }
 
 /**
- * Prefer classic MediaSource. Do NOT prefer ManagedMediaSource — on Safari it exists
+ * Prefer classic MediaSource. Do NOT prefer ManagedMediaSource - on Safari it exists
  * but must be attached via srcObject, and still usually lacks audio/mpeg support.
  * Using it with createObjectURL silently breaks progressive play → full-file fallback.
  * @returns {typeof MediaSource | null}

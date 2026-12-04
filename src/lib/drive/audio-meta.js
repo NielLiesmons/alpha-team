@@ -30,7 +30,7 @@ export function parseAudioFilename(filename) {
 	let rest = stripped.title;
 	/** @type {number | null} */
 	let track_no = stripped.track_no;
-	const m = rest.match(/^(.+?)\s*[-–—]\s*(.+)$/);
+	const m = rest.match(/^(.+?)\s*[-– - ]\s*(.+)$/);
 	if (m) {
 		return { artists: [m[1].trim()], title: m[2].trim(), album: '', track_no, disc_no: null };
 	}
@@ -78,7 +78,7 @@ export async function readAudioTags(file) {
 		duration_ms: null
 	};
 	try {
-		// Artwork can sit late in large ID3 tags — read up to 4MB of prefix.
+		// Artwork can sit late in large ID3 tags - read up to 4MB of prefix.
 		const head = new Uint8Array(await file.slice(0, Math.min(file.size, 4 * 1024 * 1024)).arrayBuffer());
 		const tagged = readId3v2(head) || readMp4Tags(head);
 		if (tagged) {
@@ -200,7 +200,7 @@ export function mimeForAudioKind(kind) {
 }
 
 /**
- * Browser metadata probe — works for anything <audio> can decode.
+ * Browser metadata probe - works for anything <audio> can decode.
  * @param {File | Blob} file
  * @returns {Promise<number | null>}
  */
@@ -495,7 +495,7 @@ function findAtom(bytes, type) {
 		const typ = ascii(bytes, off + 4, 4);
 		let header = 8;
 		if (size === 1 && off + 16 <= bytes.length) {
-			// 64-bit size — treat as too large for our prefix slice
+			// 64-bit size - treat as too large for our prefix slice
 			return null;
 		}
 		if (size === 0) size = bytes.length - off;

@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Adjust / tune — three stroked rails with knobs (push prefs, filters).
+	 * Adjust / tune - three stroked rails with knobs (push prefs, filters).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 16, className = '', strokeWidth = 1.5 } = $props();

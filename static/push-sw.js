@@ -2,14 +2,14 @@
  * Imported by the Workbox-generated service worker (vite-pwa).
  * Handles Web Push + notification taps for Home Screen PWAs (incl. iOS 16.4+).
  *
- * alpha-sw-boot: v16 — seed alpha-pages-v13; adopt older pages caches; keep the
+ * alpha-sw-boot: v16 - seed alpha-pages-v13; adopt older pages caches; keep the
  * prior workbox precache so stale HTML still resolves hashed modules offline;
  * Cache-first immutable fallback across ALL caches (kills empty-pages /
  * module-mismatch “Still opening offline” loops).
- * Also seed + serve `/_app/env.js` (Kit writes it after Workbox glob — never
+ * Also seed + serve `/_app/env.js` (Kit writes it after Workbox glob - never
  * landed in precache; offline open blanked on that single dynamic import).
  * Serve `/icons/space-icon.png` from alpha-space-brand-v1 for iOS Add to Home.
- * Seed primary section shells (`/mail`, …) — serving `/chat` HTML for `/mail`
+ * Seed primary section shells (`/mail`, …) - serving `/chat` HTML for `/mail`
  * hydrates with the wrong node_ids and blanks the app (URL stuck on /mail).
  * Push tip/mid handoff unchanged.
  */
@@ -18,7 +18,7 @@
 /** Must match vite.config.js workbox runtimeCaching cacheName. */
 var PAGES_CACHE = 'alpha-pages-v13';
 /*
- * `/` = SPA fallback (kit.start without node_ids — safe for any path).
+ * `/` = SPA fallback (kit.start without node_ids - safe for any path).
  * Section paths = matching prerendered HTML so NetworkFirst never has to
  * cross-serve chat/mail shells. Nested routes fall back to `/` only.
  */
@@ -36,7 +36,7 @@ var SHELL_PATHS = [
 	'/website',
 	'/settings'
 ];
-/** Kit runtime env + version — not in workbox precache; required for offline boot. */
+/** Kit runtime env + version - not in workbox precache; required for offline boot. */
 var APP_META_PATHS = ['/_app/env.js', '/_app/version.json'];
 var APP_META_CACHE = 'alpha-app-meta-v1';
 /** Decrypted space brand PNG (written by space-brand.svelte.js). */
@@ -75,7 +75,7 @@ async function adoptFromOlderPagesCaches(dest) {
 							return;
 						}
 						/*
-						 * Old handlerDidError cached /chat HTML under /mail keys — never
+						 * Old handlerDidError cached /chat HTML under /mail keys - never
 						 * adopt section shells; re-seed on network instead. Keep `/` only.
 						 */
 						if (
@@ -110,7 +110,7 @@ async function adoptFromOlderPagesCaches(dest) {
 /**
  * Keep the newest 2 workbox precaches so a pages HTML that still points at the
  * previous deploy’s hashes can resolve offline after skipWaiting + claim.
- * (cleanupOutdatedCaches is off in vite.config — we trim here instead.)
+ * (cleanupOutdatedCaches is off in vite.config - we trim here instead.)
  */
 async function trimOldPrecaches() {
 	try {
@@ -150,7 +150,7 @@ async function seedAppMetaCache() {
 					var res = await fetch(path, { cache: 'reload', credentials: 'same-origin' });
 					if (res && res.ok) await cache.put(path, res.clone());
 				} catch (e) {
-					/* Offline SW update — keep prior meta if any. */
+					/* Offline SW update - keep prior meta if any. */
 				}
 			})
 		);
@@ -163,7 +163,7 @@ async function seedPagesCache() {
 	try {
 		await seedAppMetaCache();
 		var cache = await caches.open(PAGES_CACHE);
-		/* Drop section shells before re-seed — may be poisoned /chat HTML under /mail. */
+		/* Drop section shells before re-seed - may be poisoned /chat HTML under /mail. */
 		await Promise.all(
 			SHELL_PATHS.map(async function (path) {
 				if (path === '/') return;
@@ -183,15 +183,15 @@ async function seedPagesCache() {
 					if (res && res.ok) {
 						fetchedFresh = true;
 						await cache.put(path, res.clone());
-						/* Navigation requests often include the full URL — mirror under that key too. */
+						/* Navigation requests often include the full URL - mirror under that key too. */
 						try {
 							await cache.put(new Request(path, { mode: 'navigate' }), res.clone());
 						} catch (e2) {
-							/* ignore — Request mode navigate may be restricted */
+							/* ignore - Request mode navigate may be restricted */
 						}
 					}
 				} catch (e) {
-					/* Offline SW update — keep whatever is already in the cache. */
+					/* Offline SW update - keep whatever is already in the cache. */
 				}
 			})
 		);
@@ -225,7 +225,7 @@ async function seedPagesCache() {
 /**
  * Hashed modules: search EVERY Cache API bucket (current + prior workbox
  * precache, runtime caches). Workbox precacheAndRoute only knows the active
- * manifest — after a deploy, cached HTML can still reference the previous
+ * manifest - after a deploy, cached HTML can still reference the previous
  * generation. Without this, airplane kill-reopen 404s → boot watchdog loop.
  */
 async function matchImmutable(request) {
@@ -273,7 +273,7 @@ self.addEventListener('activate', function (event) {
 
 /*
  * Register before Workbox’s fetch listener (importScripts runs first). First
- * respondWith wins — we own /_app/immutable/* so prior precaches stay reachable.
+ * respondWith wins - we own /_app/immutable/* so prior precaches stay reachable.
  */
 self.addEventListener('fetch', function (event) {
 	var req = event.request;
@@ -308,7 +308,7 @@ self.addEventListener('fetch', function (event) {
 		);
 		return;
 	}
-	/* Kit env/version — CacheFirst across meta + any bucket (same as immutable). */
+	/* Kit env/version - CacheFirst across meta + any bucket (same as immutable). */
 	if (APP_META_PATHS.indexOf(url.pathname) !== -1) {
 		event.respondWith(matchImmutable(req));
 		return;
@@ -332,7 +332,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('pushsubscriptionchange', (event) => {
-	/* Subscription rotated by the browser — page will re-subscribe on next open. */
+	/* Subscription rotated by the browser - page will re-subscribe on next open. */
 	event.waitUntil(Promise.resolve());
 });
 
@@ -471,7 +471,7 @@ async function openOrFocus(path, meta = {}) {
 				/* ignore */
 			}
 			/*
-			 * Never client.navigate() on a warm window — that full-reloads the SPA
+			 * Never client.navigate() on a warm window - that full-reloads the SPA
 			 * and makes the user wait on boot while the message is already cached.
 			 * tip/mid ride on postMessage → openChatFromPush → scrollToMessage.
 			 */

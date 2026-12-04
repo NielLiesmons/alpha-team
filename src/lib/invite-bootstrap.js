@@ -2,7 +2,7 @@
  * Pack + apply Team invite bootstrap (Drive + mailbox + publications token).
  *
  * Invite passphrase === mailbox password (Stalwart/JMAP). One secret for redeem
- * and Mail — never mint a separate random mailbox password on invite.
+ * and Mail - never mint a separate random mailbox password on invite.
  */
 
 import { getAdminToken, setAdminToken } from './mail-api.js';
@@ -229,7 +229,7 @@ export async function applyInviteBootstrap(session, opts = {}) {
 	const pw = email ? getMailboxPassword(email) || secret || '' : '';
 	if (email && !String(pw || '').trim()) {
 		throw new Error(
-			'This invite has no mailbox password — ask an admin for a fresh invite so Mail works without Settings.'
+			'This invite has no mailbox password - ask an admin for a fresh invite so Mail works without Settings.'
 		);
 	}
 	/* Keep Drive copy warm for the next device. */

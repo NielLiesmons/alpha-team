@@ -52,7 +52,7 @@ async function importAesKey(keyBytes) {
 
 /**
  * Cached AES-GCM CryptoKey per root+path (chat/mail append hits the same AAD every send).
- * Same ciphertext semantics — only skips repeated SHA-256 + importKey.
+ * Same ciphertext semantics - only skips repeated SHA-256 + importKey.
  * @type {Map<string, CryptoKey>}
  */
 const pathAesKeyCache = new Map();
@@ -157,7 +157,7 @@ function chunkAad(chunkIndex) {
 }
 
 /**
- * Media chunk encrypt — AAD = LE u32 index (matches alpha-drive).
+ * Media chunk encrypt - AAD = LE u32 index (matches alpha-drive).
  * @param {Uint8Array} fileKey
  * @param {number} chunkIndex
  * @param {Uint8Array} plaintext

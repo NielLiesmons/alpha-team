@@ -1,5 +1,5 @@
 /**
- * App locale — EN / FR / NL / ES.
+ * App locale - EN / FR / NL / ES.
  * Expand dict keys as screens are migrated; mail quote detection is separate (mail-body.js).
  */
 import en from '$lib/i18n/en.js';

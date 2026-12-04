@@ -1,5 +1,5 @@
 /**
- * Message stacking — same author + direction, within 10 minutes (alpha-chat rules, 10m window).
+ * Message stacking - same author + direction, within 10 minutes (alpha-chat rules, 10m window).
  * Publication panels are barriers: plain chat never stacks with a task/note/… comment,
  * and comments on different entities never stack with each other.
  */
@@ -7,7 +7,7 @@
 export const CHAT_STACK_GAP_MS = 10 * 60 * 1000;
 
 /**
- * Same key as chatPublicationRefKey — kept local so this util stays import-light.
+ * Same key as chatPublicationRefKey - kept local so this util stays import-light.
  * Must stay in sync with chat.svelte.js `chatPublicationRefKey` (ADR §3c barrier).
  * @param {any} msg
  * @returns {string}

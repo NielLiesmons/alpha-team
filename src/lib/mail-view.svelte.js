@@ -6,7 +6,7 @@ import { t } from '$lib/i18n.svelte.js';
 /** @typedef {'mailbox' | 'inbox' | 'sent' | 'drafts' | 'archive' | 'junk' | 'trash'} MailFolder */
 /** @typedef {'primary' | 'new' | 'updates' | 'other'} MailCategory */
 
-/** Nav folders — unified inbox+sent is `mailbox` (“In / Out”). */
+/** Nav folders - unified inbox+sent is `mailbox` (“In / Out”). */
 export const MAIL_FOLDERS = /** @type {const} */ ([
 	'mailbox',
 	'drafts',
@@ -15,7 +15,7 @@ export const MAIL_FOLDERS = /** @type {const} */ ([
 	'trash'
 ]);
 
-/** i18n keys per folder — use mailFolderLabel() to translate. */
+/** i18n keys per folder - use mailFolderLabel() to translate. */
 export const MAIL_FOLDER_LABEL_KEYS = {
 	mailbox: 'mail.mailbox',
 	inbox: 'mail.inbox',
@@ -43,10 +43,10 @@ export const MAIL_FOLDER_ROLES = {
 	trash: 'trash'
 };
 
-/** Triage categories — Primary is approved contacts only. Updates = newsletters / blogs / digests. */
+/** Triage categories - Primary is approved contacts only. Updates = newsletters / blogs / digests. */
 export const MAIL_CATEGORIES = /** @type {const} */ (['primary', 'new', 'updates', 'other']);
 
-/** i18n keys per category — use mailCategoryLabel() to translate. */
+/** i18n keys per category - use mailCategoryLabel() to translate. */
 export const MAIL_CATEGORY_LABEL_KEYS = {
 	primary: 'mail.primary',
 	new: 'mail.new',

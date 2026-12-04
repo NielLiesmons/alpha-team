@@ -42,9 +42,9 @@ let lastTip = '';
 let lastChatPull = 0;
 let watching = false;
 let inFlight = false;
-/** Tip hash from the bus while a pull was already running — run again after. */
+/** Tip hash from the bus while a pull was already running - run again after. */
 let pendingBusTip = /** @type {string | null} */ (null);
-/** Poll/force arrived while inFlight — run another tip check after. */
+/** Poll/force arrived while inFlight - run another tip check after. */
 let pendingRepull = false;
 /** @type {ReturnType<typeof setTimeout> | null} */
 let readReceiptTimer = null;
@@ -110,8 +110,8 @@ export function flushReadReceipts() {
 /**
  * @param {boolean} [force]
  * @param {{ catchUp?: boolean, quiet?: boolean }} [opts]
- * — catchUp: open/resume user-visible tip walk (title wave once).
- * — quiet: tip-poll / echo path — never wave.
+ * - catchUp: open/resume user-visible tip walk (title wave once).
+ * - quiet: tip-poll / echo path - never wave.
  */
 export async function pullChatIfNeeded(force = false, opts = {}) {
 	const session = activeSession();
@@ -141,7 +141,7 @@ export async function pullChatIfNeeded(force = false, opts = {}) {
 		/*
 		 * Only reload the feed when the chat named tip moved (or first/forced pull).
 		 * Space tip changes (cursors, tasks) must not stampede chat leaf fetches.
-		 * Force open always walks even when lastTip already matches — phone may
+		 * Force open always walks even when lastTip already matches - phone may
 		 * have stamped tip without merging leaves while closed.
 		 */
 		if (force || tipChanged || lastChatPull === 0) {
@@ -155,9 +155,9 @@ export async function pullChatIfNeeded(force = false, opts = {}) {
 			if (tip && cached === tip) lastTip = tip;
 			else if (cached) lastTip = cached;
 			lastChatPull = Date.now();
-			/* Receipt tip writes compete with message tip CAS — defer. */
+			/* Receipt tip writes compete with message tip CAS - defer. */
 			scheduleReadReceipts();
-			/* Members/avatars + emoji index live on Space tip — force open/resume only. */
+			/* Members/avatars + emoji index live on Space tip - force open/resume only. */
 			if (force) {
 				void refreshMembersAndAvatars().catch(() => {});
 				void refreshCustomEmojis({ force: true }).catch(() => {});
@@ -181,7 +181,7 @@ export async function pullChatIfNeeded(force = false, opts = {}) {
 		const repull = pendingRepull;
 		pendingRepull = false;
 		if (queued) void wakeChatFromTip(queued);
-		/* Tip-check only — force:true here stampeded full feed reloads every poll. */
+		/* Tip-check only - force:true here stampeded full feed reloads every poll. */
 		else if (repull) void pullChatIfNeeded(false, { quiet: true });
 	}
 }
@@ -205,7 +205,7 @@ export function flushChatWake() {
  * Realtime bus tip-wake: refresh feed ASAP (Drive remains SoT).
  * Pass the bus tip into the mailbox walk so we never reuse a stale in-flight
  * getNamedTip from the 500ms poll (that raced wakes and skipped new messages).
- * Only stamp lastTip after the walk remembers that tip — never the bare bus
+ * Only stamp lastTip after the walk remembers that tip - never the bare bus
  * hash alone (that skipped later polls when the pull missed the leaf).
  * @param {string} tip
  */
@@ -220,7 +220,7 @@ export async function wakeChatFromTip(tip) {
 	if (t === lastTip && now - lastChatPull < 1_500) return;
 	const session = activeSession();
 	if (!session) return;
-	/* Sender may still be posting — receivers never have posting set. */
+	/* Sender may still be posting - receivers never have posting set. */
 	if (chatUi.posting) {
 		pendingBusTip = t;
 		return;
@@ -232,7 +232,7 @@ export async function wakeChatFromTip(tip) {
 	inFlight = true;
 	const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
 	try {
-		/* Live peer tip while open — quiet; open/resume catch-up owns the wave. */
+		/* Live peer tip while open - quiet; open/resume catch-up owns the wave. */
 		await refreshChatFeed({
 			tip: t,
 			quiet: chatFeed.length > 0 || Boolean(chatUi.settled),
@@ -296,7 +296,7 @@ let pendingPushOpen = null;
 
 /**
  * Deep-link target from a notification tap. ChatChannelPanel scrolls here ASAP
- * (cache first; tip delta second) — mid must survive boot / warm focus races.
+ * (cache first; tip delta second) - mid must survive boot / warm focus races.
  * @type {{ tip: string, messageId: string, gen: number, until: number }}
  */
 export const pushOpenUi = $state({
@@ -348,7 +348,7 @@ export function openChatFromPush(opts = {}) {
 	const messageId = String(opts.messageId || '').trim();
 	/* Stash mid before any await/goto so the panel can scroll on first paint. */
 	stashPushOpenTarget({ tip, messageId });
-	/* Local cache / IDB-backed feed snapshot — scroll without waiting on network. */
+	/* Local cache / IDB-backed feed snapshot - scroll without waiting on network. */
 	try {
 		hydrateChatFeedFromCache();
 	} catch {
@@ -381,7 +381,7 @@ export function openChatFromPush(opts = {}) {
 	}
 	pendingPushOpen = null;
 	startChatTipPoll();
-	/* Prefer tip delta when known — same fast path as in-app tip-wake. */
+	/* Prefer tip delta when known - same fast path as in-app tip-wake. */
 	if (tip) void wakeChatFromTip(tip);
 	else void pullChatIfNeeded(true);
 }
@@ -414,7 +414,7 @@ function consumePushOpenQuery() {
 	}
 }
 
-/* Stash tip/mid before layout onMount / panel anchor — cold PWA starts here. */
+/* Stash tip/mid before layout onMount / panel anchor - cold PWA starts here. */
 if (typeof window !== 'undefined') {
 	consumePushOpenQuery();
 }
@@ -443,7 +443,7 @@ function armChatTipPoll() {
 		pollTimer = null;
 		if (!watching) return;
 		if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-			/* Tip poll only — full feed reload happens when tip hash moves. */
+			/* Tip poll only - full feed reload happens when tip hash moves. */
 			await pullChatIfNeeded(false);
 		}
 		armChatTipPoll();
@@ -453,13 +453,13 @@ function armChatTipPoll() {
 /**
  * Call when ChatChannelPanel mounts / chat route focused.
  * @param {{ skipForce?: boolean, catchUp?: boolean }} [opts]
- * — skipForce: visibility already forced a pull; only (re)arm the quiet poll.
- * — catchUp: panel open path wants the title wave (default force stays quiet).
+ * - skipForce: visibility already forced a pull; only (re)arm the quiet poll.
+ * - catchUp: panel open path wants the title wave (default force stays quiet).
  */
 export function startChatTipPoll(opts = {}) {
 	watching = true;
 	/*
-	 * Always force-pull on Chat focus — poll may already be armed from the
+	 * Always force-pull on Chat focus - poll may already be armed from the
 	 * shell visibility listener, and a prior timeout can leave lastTip ahead
 	 * of chatFeed (own messages from another device missing until force).
 	 * Panel mount does its own catchUp refresh; skipForce avoids a quiet
@@ -483,11 +483,11 @@ export function stopChatTipPoll() {
 		clearTimeout(pollTimer);
 		pollTimer = null;
 	}
-	/* Flush pending receipts before leave — timer alone left remount replaying FAB. */
+	/* Flush pending receipts before leave - timer alone left remount replaying FAB. */
 	void flushReadReceipts();
 }
 
-/** Once from root layout — focus/push wake without requiring chat mount. */
+/** Once from root layout - focus/push wake without requiring chat mount. */
 export function initChatWakeListeners() {
 	if (typeof window === 'undefined') return () => {};
 	const onFocus = () => {
@@ -524,13 +524,13 @@ export function initChatWakeListeners() {
 	window.addEventListener('offline', onOffline);
 	navigator.serviceWorker?.addEventListener?.('message', onSwMessage);
 	/*
-	 * Always poll while visible — reactions do not get push wakes, and chat
+	 * Always poll while visible - reactions do not get push wakes, and chat
 	 * panel mount is not required for peer reaction visibility.
 	 * Shell boot stays quiet; ChatChannelPanel mount owns the open catch-up wave.
 	 */
 	consumePushOpenQuery();
 	if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-		/* Quiet force — ChatChannelPanel mount owns the open catch-up wave. */
+		/* Quiet force - ChatChannelPanel mount owns the open catch-up wave. */
 		startChatTipPoll();
 	}
 	return () => {

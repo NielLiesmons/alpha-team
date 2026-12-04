@@ -3,12 +3,12 @@
  * Sets --app-height and --vv-top on :root for shells and fixed overlays.
  *
  * interactive-widget:
- * - Default (app.html) = `resizes-content` — Android Chrome/PWA needs the layout
+ * - Default (app.html) = `resizes-content` - Android Chrome/PWA needs the layout
  *   viewport to shrink or the keyboard covers the chat composer.
  * - iOS / iPadOS → `overlays-content` via syncInteractiveWidget(). Safari 27.3+
  *   otherwise applies resize + this bridge and double-insets the composer up.
  *
- * Desktop: leave --app-height unset so CSS falls back to 100dvh — visualViewport
+ * Desktop: leave --app-height unset so CSS falls back to 100dvh - visualViewport
  * tracking fights browser / page zoom. Mobile (≤767px or coarse pointer) only.
  */
 
@@ -23,7 +23,7 @@ function isMobileViewport() {
 	);
 }
 
-/** iPhone / iPad / iPadOS-desktop-UA — not Android. */
+/** iPhone / iPad / iPadOS-desktop-UA - not Android. */
 export function isAppleTouchDevice() {
 	if (typeof navigator === 'undefined') return false;
 	const ua = navigator.userAgent || '';
@@ -83,7 +83,7 @@ export function startViewportBridge() {
 		const vv = window.visualViewport;
 		const h = Math.round(vv?.height ?? window.innerHeight);
 		const top = Math.round(vv?.offsetTop ?? 0);
-		/* Pin chrome to the visual viewport (height + iOS pan offset) — once. */
+		/* Pin chrome to the visual viewport (height + iOS pan offset) - once. */
 		root.style.setProperty('--app-height', `${h}px`);
 		root.style.setProperty('--vv-top', `${top}px`);
 	};

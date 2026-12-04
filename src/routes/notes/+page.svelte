@@ -215,7 +215,7 @@
 		font-family: 'Inter', var(--font), system-ui, sans-serif;
 		font-size: 0.8125rem;
 		line-height: 1.25;
-		/* Quieter than Chat preview — body snippet, not a message line */
+		/* Quieter than Chat preview - body snippet, not a message line */
 		color: var(--fg-33);
 		overflow: hidden;
 		text-overflow: ellipsis;

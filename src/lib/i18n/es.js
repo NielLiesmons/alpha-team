@@ -44,7 +44,7 @@ export default {
 	'common.noSubject': '(sin asunto)',
 	'common.deleteConfirm': '¿Eliminar este elemento ({label})? Esta acción no se puede deshacer.',
 	'common.someone': 'Alguien',
-	'common.localOnly': 'Solo en este dispositivo — esperando sincronizar',
+	'common.localOnly': 'Solo en este dispositivo - esperando sincronizar',
 
 	/* ── nav ──────────────────────────────────────────── */
 	'nav.settings': 'Ajustes',
@@ -71,8 +71,8 @@ export default {
 	'web.activityPreview': 'Comentarios e interacción de visitantes',
 	'web.visitsPreview': '{n} visitas',
 	'web.commentsPreview': '{n} comentarios',
-	'web.shopPreview': 'Tienda — pronto',
-	'web.contentPreview': 'Páginas y textos — pronto',
+	'web.shopPreview': 'Tienda - pronto',
+	'web.contentPreview': 'Páginas y textos - pronto',
 
 	'aud.lists': 'Listas',
 	'aud.default': 'Predeterminada',
@@ -88,14 +88,14 @@ export default {
 	'aud.namePlaceholder': 'Nombre (opcional)',
 	'aud.addMember': 'Añadir',
 	'aud.memberAdded': 'Añadido a la lista.',
-	'aud.emptyMembers': 'Nadie en esta lista — añade un email o importa un CSV.',
+	'aud.emptyMembers': 'Nadie en esta lista - añade un email o importa un CSV.',
 	'aud.publishers': 'Publicar por email',
 	'aud.publishersHint':
 		'Emails autorizados a escribir a publish@… para crear un boletín. El inbound llega después.',
 	'aud.publisherPlaceholder': 'su@gmail.com',
 	'aud.addPublisher': 'Autorizar',
 	'aud.publisherAdded': 'Editor autorizado.',
-	'aud.noPublishers': 'Sin editores aún — los miembros pueden seguir escribiendo en Team.',
+	'aud.noPublishers': 'Sin editores aún - los miembros pueden seguir escribiendo en Team.',
 	'aud.sendTo': 'Enviar a la lista',
 	'aud.needToken': 'Configura el token API de Publications en Ajustes para gestionar audiencias.',
 	'web.noSite': 'Aún no hay sitio público para este Space.',
@@ -160,7 +160,7 @@ export default {
 
 	'photos.title': 'Fotos',
 	'photos.emptyTitle': 'Aún no hay fotos',
-	'photos.emptyBody': 'Las fotos y vídeos del chat llegan aquí — o súbelos con +',
+	'photos.emptyBody': 'Las fotos y vídeos del chat llegan aquí - o súbelos con +',
 	'photos.uploading': 'Subiendo…',
 	'photos.imageOrVideoOnly': 'Fotos solo acepta imágenes y vídeos',
 	'photos.untitled': 'Media',
@@ -190,10 +190,10 @@ export default {
 	'settings.advanced': 'Avanzado',
 	'settings.advancedDesc': 'Correo, almacenamiento, conexión',
 	'settings.advancedLede':
-		'Detalles de conexión de tu invitación — cámbialos solo si algo dejó de funcionar.',
+		'Detalles de conexión de tu invitación - cámbialos solo si algo dejó de funcionar.',
 	'settings.adminDesc': 'Icono, miembros, invitaciones y conexión',
 	'settings.adminLede':
-		'Gestión del Space — miembros, invitaciones, marca y conexión.',
+		'Gestión del Space - miembros, invitaciones, marca y conexión.',
 	'settings.members': 'Miembros',
 	'settings.membersHint': 'Ver todos los perfiles, cambiar, editar o crear un código de invitación.',
 	'settings.manage': 'Gestionar',
@@ -245,7 +245,7 @@ export default {
 	'settings.confirmDeleteMember': '¿Eliminar a {name} de este Space?',
 	'settings.notificationsTitle': 'Notificaciones',
 	'settings.notificationsHintStandalone':
-		'Se ejecuta como app instalada — ideal para push y almacenamiento sin conexión.',
+		'Se ejecuta como app instalada - ideal para push y almacenamiento sin conexión.',
 	'settings.notificationsHintIos':
 		'En iPhone: Safari → Compartir → Añadir a pantalla de inicio y luego abre Alpha desde el icono.',
 	'settings.notificationsHintDefault':
@@ -317,7 +317,7 @@ export default {
 	'settings.deviceQrAlt': 'QR de acceso al perfil',
 	'settings.inviteModalTitle': 'Invitar a {name}',
 	'settings.inviteModalHint':
-		'Aún no hay frase de buzón en Drive — define una aquí. Será su contraseña de correo. Compártela por separado.',
+		'Aún no hay frase de buzón en Drive - define una aquí. Será su contraseña de correo. Compártela por separado.',
 	'settings.inviteCodeReady': 'Invitación lista para {email}. Comparte QR + frase.',
 	'settings.inviteMissingMailbox':
 		'Aún no hay contraseña de buzón para este perfil. Guárdala una vez en Ajustes → Correo y vuelve a compartir.',
@@ -331,10 +331,10 @@ export default {
 	'settings.resetPassphrase': 'Restablecer',
 	'settings.confirmResetPassphrase':
 		'¿Restablecer la frase del buzón de {name}? Necesitarán una nueva invitación o la nueva frase para el correo.',
-	'settings.memberPassphraseSaved': 'Frase guardada — Stalwart + Drive actualizados.',
-	'settings.memberPassphraseReset': 'Nueva frase lista — compártela (también arriba).',
+	'settings.memberPassphraseSaved': 'Frase guardada - Stalwart + Drive actualizados.',
+	'settings.memberPassphraseReset': 'Nueva frase lista - compártela (también arriba).',
 	'settings.memberPassphraseDeferred':
-		'Guardada en Drive. Provision Stalwart diferida — define la misma frase allí una vez.',
+		'Guardada en Drive. Provision Stalwart diferida - define la misma frase allí una vez.',
 
 	/* ── mail ─────────────────────────────────────────── */
 	'mail.to': 'Para',
@@ -508,10 +508,10 @@ export default {
 	'chat.recording': '{name} está grabando…',
 	'chat.thinking': '{name} está pensando…',
 	'chat.working': '{name} está trabajando…',
-	'chat.sendFailed': 'No se pudo enviar — toca para reintentar',
+	'chat.sendFailed': 'No se pudo enviar - toca para reintentar',
 	'chat.pendingLost': 'Algunos mensajes no terminaron de enviarse. Toca reintentar en el mensaje.',
-	'chat.notConnected': 'Sin conexión a Drive — mensaje no guardado.',
-	'chat.retryUnavailable': 'No se puede reintentar este mensaje — envíalo de nuevo.',
+	'chat.notConnected': 'Sin conexión a Drive - mensaje no guardado.',
+	'chat.retryUnavailable': 'No se puede reintentar este mensaje - envíalo de nuevo.',
 	'chat.voiceNext': 'La captura de voz llegará pronto.',
 	'chat.newMessages': 'Mensajes nuevos',
 	'chat.newMessagesChip': '{n} mensajes nuevos',
@@ -660,7 +660,7 @@ export default {
 	'notes.emoji': 'Emoji',
 	'notes.diagram': 'Diagrama',
 	'notes.latex': 'Fórmula LaTeX',
-	'notes.diagramSoon': 'Diagrama — próximamente',
+	'notes.diagramSoon': 'Diagrama - próximamente',
 	'notes.note': 'Nota',
 	'notes.noSelected': 'Ninguna nota seleccionada',
 	'notes.deleteConfirm': '¿Eliminar esta nota?',
@@ -747,7 +747,7 @@ export default {
 	'pub.latestPosts': 'ÚLTIMOS POSTS',
 	'pub.leaveComment': 'Deja un comentario',
 	'pub.sendOnSubscribe': 'Enviar al suscribirse',
-	'pub.fromSpace': 'De — Space',
+	'pub.fromSpace': 'De - Space',
 	'pub.saveWelcome': 'Guardar bienvenida',
 	'pub.websites': 'Sitios web',
 	'pub.noSite': 'Aún no hay ningún sitio público vinculado.',
@@ -873,9 +873,9 @@ export default {
 	'welcome.pasteCta': 'Pegar invitación',
 	'welcome.scanInvite': 'Escanear invitación',
 	'welcome.scanHint': 'Apunta al QR de invitación',
-	'welcome.cameraBlocked': 'Cámara bloqueada — pega tu invitación.',
+	'welcome.cameraBlocked': 'Cámara bloqueada - pega tu invitación.',
 	'welcome.teamspace': 'Bienvenido a tu teamspace',
-	'welcome.clipboardBlocked': 'Portapapeles bloqueado — pega en el campo.',
+	'welcome.clipboardBlocked': 'Portapapeles bloqueado - pega en el campo.',
 	'welcome.loadingSpace': 'Cargando tu espacio…',
 	'welcome.loadingChat': 'Cargando chat…',
 	'welcome.loadingMail': 'Cargando correo…',
@@ -916,9 +916,9 @@ export default {
 	'invite.makeShareCode': 'Crear código para compartir',
 	'invite.copyLink': 'Copiar enlace',
 	'invite.copied': 'Copiado',
-	'invite.copyFailed': 'No se pudo copiar — selecciona el enlace manualmente.',
+	'invite.copyFailed': 'No se pudo copiar - selecciona el enlace manualmente.',
 	'invite.reusePassphrase':
-		'Este buzón ya tiene una frase — la invitación la usará (no hace falta escribirla otra vez).',
+		'Este buzón ya tiene una frase - la invitación la usará (no hace falta escribirla otra vez).',
 	'invite.inviteSomeone': 'Invitar a alguien nuevo',
 	'invite.memberRoleBlurb': 'Puede usar el Space.',
 	'invite.adminRoleBlurb': 'Puede gestionar miembros y ajustes.',
@@ -1029,7 +1029,7 @@ export default {
 	'detail.ariaNoteTitle': "Título de la nota",
 	'detail.ariaEntTitle': "Título de la empresa",
 	'detail.ariaEntDesc': "Descripción de la empresa",
-	'tasks.planningHint': "Programa puntual o diario en Planning — no aquí.",
+	'tasks.planningHint': "Programa puntual o diario en Planning - no aquí.",
 	'tasks.linkedMoments': "{n} momento(s) vinculado(s) (series recurrentes incl.).",
 	'pwa.iosHint': "En iPhone: Safari → Compartir → Añadir a inicio, luego abre Alpha.",
 	'pwa.browserHint': "Instala Alpha para arranques más rápidos y notificaciones.",
@@ -1040,9 +1040,9 @@ export default {
 	'invite.enterName': "Introduce un nombre visible.",
 	'invite.enterMailbox': "Introduce un buzón (p. ej. alex).",
 	'invite.passphraseMin': "La frase debe tener al menos 6 caracteres.",
-	'invite.readyHint': "Invitación lista — comparte el QR o el enlace.",
+	'invite.readyHint': "Invitación lista - comparte el QR o el enlace.",
 	'invite.deferredMailbox':
-		'Invitación lista. Creación Stalwart diferida — define esa misma frase como contraseña del buzón una vez, luego comparte QR + frase.',
+		'Invitación lista. Creación Stalwart diferida - define esa misma frase como contraseña del buzón una vez, luego comparte QR + frase.',
 	'mail.settingsPathHint': "Ajustes → el email de tu buzón.",
 	'settings.cacheCleared': "Se borraron {n} claves de caché. Recarga para restaurar.",
 	'settings.loadFailed': "Conectado, pero la carga falló: {error}",

@@ -1,5 +1,5 @@
 /**
- * Drive sync progress — section-scoped title spinner (not global “Updating”).
+ * Drive sync progress - section-scoped title spinner (not global “Updating”).
  */
 
 /** @typedef {import('./drive/change-summary.svelte.js').SyncSection} SyncSection */
@@ -19,7 +19,7 @@ export function beginSync(label = '', sections = null) {
 	syncUi.label = label;
 	syncUi.ratio = null;
 	if (sections == null) {
-		/* Legacy callers without sections — do not paint global chrome. */
+		/* Legacy callers without sections - do not paint global chrome. */
 		syncUi.active = false;
 		return;
 	}

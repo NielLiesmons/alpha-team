@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Media viewer — desktop: Modal (~70vw×90vh) + SheetTopbar + external chevrons
+	 * Media viewer - desktop: Modal (~70vw×90vh) + SheetTopbar + external chevrons
 	 * (Bley publication pattern). Mobile: fullscreen lightbox with blurred scrim.
 	 */
 	import { fade } from 'svelte/transition';
@@ -20,7 +20,7 @@
 	let displayUrl = $state('');
 	let displayKind = $state(/** @type {'image' | 'video'} */ ('image'));
 	let loading = $state(false);
-	/** null until first matchMedia — avoids mobile↔desktop flash on open. */
+	/** null until first matchMedia - avoids mobile↔desktop flash on open. */
 	let isDesktop = $state(/** @type {boolean | null} */ (null));
 	/** Synced with Modal bind:open so overlay/X dismiss closes the store. */
 	let modalOpen = $state(false);
@@ -282,7 +282,7 @@
 		color: var(--fg-66);
 	}
 
-	/* External chevrons — Bley PubModal edge pattern beside the ~70vw card. */
+	/* External chevrons - Bley PubModal edge pattern beside the ~70vw card. */
 	.edges {
 		pointer-events: none;
 	}
@@ -358,7 +358,7 @@
 		box-sizing: content-box;
 	}
 
-	/* —— Mobile fullscreen —— */
+	/* -  - Mobile fullscreen -  - */
 	.lightbox {
 		position: fixed;
 		inset: 0;

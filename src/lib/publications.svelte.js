@@ -1,5 +1,5 @@
 /**
- * Public list mail — welcome template + newsletter campaigns (alpha-api / Resend).
+ * Public list mail - welcome template + newsletter campaigns (alpha-api / Resend).
  * Lives under Publications in Admin; Mail tab is the human inbox/outbox.
  */
 
@@ -39,7 +39,7 @@ export const audiences = $state([]);
 /** @type {any[]} */
 export const publicPosts = $state([]);
 
-/** Site mail branding defaults — match alpha-api `MailBranding::default`. */
+/** Site mail branding defaults - match alpha-api `MailBranding::default`. */
 export const defaultMailBranding = {
 	font_display: "'Ovo', Georgia, 'Times New Roman', serif",
 	font_body: 'Inter, Helvetica, Arial, sans-serif',
@@ -395,7 +395,7 @@ export async function persistSendCampaign(id) {
 	const idx = campaigns.findIndex((x) => x.id === id);
 	if (idx >= 0) campaigns[idx] = c;
 	else campaigns.splice(0, 0, c);
-	/* Refresh public posts — send writes a site post. */
+	/* Refresh public posts - send writes a site post. */
 	try {
 		const posts = await fetchPosts();
 		publicPosts.splice(0, publicPosts.length, ...(posts.items || []));

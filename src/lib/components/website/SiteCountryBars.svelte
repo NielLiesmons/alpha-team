@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Zapstore StudioCountryChart subset — single metric bars, Alpha tokens.
+	 * Zapstore StudioCountryChart subset - single metric bars, Alpha tokens.
 	 */
 	let {
 		/** @type {{ code: string, count: number }[]} */

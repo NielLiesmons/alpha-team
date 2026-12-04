@@ -101,7 +101,7 @@
 		}
 		shareBusy = true;
 		try {
-			/* Passphrase === mailbox password — one secret for redeem + JMAP. */
+			/* Passphrase === mailbox password - one secret for redeem + JMAP. */
 			const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 			await upsertMember({
 				email: inviteEmail,
@@ -126,7 +126,7 @@
 				color: { dark: '#111111', light: '#ffffff' }
 			});
 			shareMsg = synced.deferred
-				? `Invite ready for ${inviteEmail}. Stalwart create is deferred — set that same passphrase as the mailbox password there once, then share QR + passphrase.`
+				? `Invite ready for ${inviteEmail}. Stalwart create is deferred - set that same passphrase as the mailbox password there once, then share QR + passphrase.`
 				: `Invite ready for ${inviteEmail}. Share the QR (or link) and whisper the passphrase (also their mailbox password).`;
 		} catch (e) {
 			shareMsg = e instanceof Error ? e.message : String(e);
@@ -139,9 +139,9 @@
 		if (!inviteLink) return;
 		try {
 			await navigator.clipboard.writeText(inviteLink);
-			shareMsg = 'Link copied — send it, then tell them the passphrase separately.';
+			shareMsg = 'Link copied - send it, then tell them the passphrase separately.';
 		} catch {
-			shareMsg = 'Could not copy — select the link text manually.';
+			shareMsg = 'Could not copy - select the link text manually.';
 		}
 	}
 
@@ -254,7 +254,7 @@
 	 */
 	async function mintReshare(m, secret, reuse) {
 		if (!reuse) {
-			/* New / rotated passphrase — align Stalwart + space-secrets. */
+			/* New / rotated passphrase - align Stalwart + space-secrets. */
 			await syncMailboxPassphrase(m.email, secret, m.name);
 		}
 		const session = await buildInviteSession({
@@ -272,7 +272,7 @@
 			color: { dark: '#111111', light: '#ffffff' }
 		});
 		reshareMsg = reuse
-			? `Code ready for ${m.email}. Using their existing passphrase — whisper it if they need it again.`
+			? `Code ready for ${m.email}. Using their existing passphrase - whisper it if they need it again.`
 			: `Code ready for ${m.email}. Whisper the passphrase (also their mailbox password).`;
 	}
 
@@ -312,9 +312,9 @@
 		if (!reshareLink) return;
 		try {
 			await navigator.clipboard.writeText(reshareLink);
-			reshareMsg = 'Link copied — whisper the passphrase separately.';
+			reshareMsg = 'Link copied - whisper the passphrase separately.';
 		} catch {
-			reshareMsg = 'Could not copy — select the link text manually.';
+			reshareMsg = 'Could not copy - select the link text manually.';
 		}
 	}
 </script>
@@ -324,7 +324,7 @@
 		<p class="field-label">Members</p>
 		<p class="hint">
 			Edit people on this Space, delete them, or re-share an invite code for an existing profile
-			(does not create a new account). Roles gate the Team UI only — Drive still uses the shared
+			(does not create a new account). Roles gate the Team UI only - Drive still uses the shared
 			space key.
 		</p>
 		<ul class="member-list">
@@ -388,15 +388,13 @@
 							{:else if reshareLink}
 								<p class="hint tight">
 									Re-share for <strong>{m.name}</strong>
-									{#if reshareReuse}
-										— using their existing mailbox passphrase.
-									{:else}
-										— whisper the passphrase (also their mailbox password).
+									{#if reshareReuse} - using their existing mailbox passphrase.
+									{:else} - whisper the passphrase (also their mailbox password).
 									{/if}
 								</p>
 							{:else}
 								<p class="hint tight">
-									Re-share for <strong>{m.name}</strong> — passphrase becomes their mailbox
+									Re-share for <strong>{m.name}</strong> - passphrase becomes their mailbox
 									password (same secret for redeem + Mail).
 								</p>
 								<label class="row stack">
@@ -480,8 +478,8 @@
 		<label class="row stack">
 			<span>Role</span>
 			<select bind:value={inviteRole}>
-				<option value="member">Member — Drive, Mail, Chat (no operator Settings)</option>
-				<option value="admin">Admin — can invite + space settings</option>
+				<option value="member">Member - Drive, Mail, Chat (no operator Settings)</option>
+				<option value="admin">Admin - can invite + space settings</option>
 			</select>
 		</label>
 		<label class="row stack">

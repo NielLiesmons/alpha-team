@@ -1,5 +1,5 @@
 /**
- * Browser MediaRecorder for chat voice notes — hold-to-record / lock / pause / send.
+ * Browser MediaRecorder for chat voice notes - hold-to-record / lock / pause / send.
  */
 
 const PREFERRED = [
@@ -212,7 +212,7 @@ export function createVoiceRecorder() {
 				const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
 				/*
 				 * Force an audio/* content type. Some engines report video/webm for
-				 * MediaRecorder opus — that made peers classify the clip as video
+				 * MediaRecorder opus - that made peers classify the clip as video
 				 * (image skeleton → filename) instead of a voice bubble.
 				 */
 				let type = String(blob.type || mime || '').trim();

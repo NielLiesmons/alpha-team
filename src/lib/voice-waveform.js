@@ -31,7 +31,7 @@ export function formatAudioDurationMs(ms) {
 	return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-/** Recording timer with tenths — matches Kotlin formatVoiceRecordTime. */
+/** Recording timer with tenths - matches Kotlin formatVoiceRecordTime. */
 export function formatVoiceRecordTime(ms) {
 	const n = Math.max(0, Number(ms) || 0);
 	const tenths = Math.floor(n / 100) % 10;

@@ -74,7 +74,7 @@
 			value={form.enterprise_id ?? ''}
 			onchange={(e) => void persist({ enterprise_id: e.currentTarget.value || null })}
 		>
-			<option value="">—</option>
+			<option value=""> - </option>
 			{#each enterprises as ent (ent.id)}
 				<option value={ent.id}>{ent.title}</option>
 			{/each}
@@ -89,7 +89,7 @@
 			<li>{f.column_key}{#if f.required} · required{/if}</li>
 		{/each}
 	</ul>
-	<p class="hint">Phone: open Capture — same Drive rows appear in the table editor.</p>
+	<p class="hint">Phone: open Capture - same Drive rows appear in the table editor.</p>
 </div>
 
 <style>

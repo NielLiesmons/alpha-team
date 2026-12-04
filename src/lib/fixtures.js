@@ -19,6 +19,6 @@ Replace this letter with your own story when you are ready.`
 		slug: 'first-update',
 		status: /** @type {PostStatus} */ ('draft'),
 		date: '2026-02-01',
-		body: `Draft update — publish when ready.`
+		body: `Draft update - publish when ready.`
 	}
 ];

@@ -1,6 +1,6 @@
 /**
  * Web Push: subscribe this device, store subscription on Drive, fan-out via alpha-api relay.
- * Browsers cannot POST to APNs/FCM (CORS) — the Space api host encrypts + delivers.
+ * Browsers cannot POST to APNs/FCM (CORS) - the Space api host encrypts + delivers.
  */
 
 import { apiBase } from './mail-api.js';
@@ -45,7 +45,7 @@ export function notificationPermission() {
  */
 export async function fetchVapidPublicKey() {
 	const res = await fetch(`${apiBase()}/v1/push/vapid-public-key`);
-	if (!res.ok) throw new Error(`VAPID key unavailable (${res.status}) — is alpha-api running?`);
+	if (!res.ok) throw new Error(`VAPID key unavailable (${res.status}) - is alpha-api running?`);
 	const data = await res.json();
 	const key = String(data?.publicKey || data?.public_key || '').trim();
 	if (!key) throw new Error('Empty VAPID public key from API');
@@ -67,7 +67,7 @@ function urlBase64ToUint8Array(base64Url) {
  */
 async function readyRegistration() {
 	const reg = await navigator.serviceWorker.ready;
-	if (!reg?.pushManager) throw new Error('Push manager missing — open Alpha from the Home Screen icon on iPhone');
+	if (!reg?.pushManager) throw new Error('Push manager missing - open Alpha from the Home Screen icon on iPhone');
 	return reg;
 }
 
@@ -91,7 +91,7 @@ export async function enablePushNotifications(email) {
 	const vapid = await fetchVapidPublicKey();
 	const reg = await readyRegistration();
 	if (!reg.active) {
-		throw new Error('Service worker not ready yet — wait a second and try again.');
+		throw new Error('Service worker not ready yet - wait a second and try again.');
 	}
 	const appKey = urlBase64ToUint8Array(vapid);
 	let sub = await reg.pushManager.getSubscription();
@@ -234,7 +234,7 @@ export async function relayPush(subscription, notification) {
 
 /**
  * Fan-out chat alert to every Drive-registered device except the author.
- * Fire-and-forget safe — never blocks the chat send UX.
+ * Fire-and-forget safe - never blocks the chat send UX.
  * @param {{ authorEmail: string, authorName: string, body: string, tip?: string, messageId?: string }} input
  */
 export async function notifyChatRecipients(input) {

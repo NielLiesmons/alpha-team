@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Reply all — alpha-ui/icons/reply2all.svg path.
+	 * Reply all - alpha-ui/icons/reply2all.svg path.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 14, className = '', strokeWidth = 1.4 } = $props();

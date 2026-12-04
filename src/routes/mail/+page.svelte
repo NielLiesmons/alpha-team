@@ -65,7 +65,7 @@
 		}))
 	);
 
-	/* Sync before first paint — skeleton only if this folder has no cache. */
+	/* Sync before first paint - skeleton only if this folder has no cache. */
 	hydrateMailFromCache();
 
 	$effect(() => {
@@ -74,7 +74,7 @@
 	});
 
 	let menuOpen = $state(false);
-	/** Pointer/tap point — never the whole card (FloatPanel `point`). */
+	/** Pointer/tap point - never the whole card (FloatPanel `point`). */
 	/** @type {{ x: number, y: number } | null} */
 	let menuPoint = $state(null);
 	/** @type {any | null} */
@@ -416,8 +416,7 @@
 									</span>
 								{:else if showMailOnlyTrail && mailPromoteSeed}
 									<!--
-										Mail-only urgency (tip cache): status/priority mark alone —
-										no empty TaskBox. TaskBox appears only after a linked Task.
+										Mail-only urgency (tip cache): status/priority mark alone - no empty TaskBox. TaskBox appears only after a linked Task.
 									-->
 									<span class="task-hit" data-no-swipe-archive onclick={(e) => e.stopPropagation()}>
 										<TaskFieldPicker
@@ -498,7 +497,7 @@
 		overflow: auto;
 	}
 
-	/* Inbox triage only — stroked SegmentedControl; sit 2px under list chrome. */
+	/* Inbox triage only - stroked SegmentedControl; sit 2px under list chrome. */
 	.category-seg {
 		margin: 2px 10px 10px;
 	}
@@ -623,7 +622,7 @@
 		position: absolute;
 		left: calc(var(--rail-inset) - 0.25px);
 		bottom: 0;
-		/* Span to col-main start (36px col + 12px gap − rail inset) — zero gap to team stack */
+		/* Span to col-main start (36px col + 12px gap − rail inset) - zero gap to team stack */
 		width: 31px;
 		height: 16px;
 	}
@@ -768,7 +767,7 @@
 		font-variant-numeric: lining-nums;
 	}
 
-	/* Do not use class "preview" — app.css .preview adds 16px padding for editors */
+	/* Do not use class "preview" - app.css .preview adds 16px padding for editors */
 	.snippet {
 		display: block;
 		flex: 1;
@@ -798,7 +797,7 @@
 	}
 
 	.row.has-comments .team-row {
-		/* Align stack flush with L-elbow tip — no horizontal gap */
+		/* Align stack flush with L-elbow tip - no horizontal gap */
 		padding-left: 0;
 		margin-left: 0;
 	}

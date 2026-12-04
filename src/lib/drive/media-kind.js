@@ -3,8 +3,7 @@
  * (common for camera-roll files with empty `File.type`).
  *
  * Voice clips live under `media/audio/clips/{id}/media.json` with names like
- * `voice-{ts}.webm`. Extension sniffing must check name / path leaf separately —
- * a combined `"voice.webm media.json"` probe never matches `$`-anchored ext regexes
+ * `voice-{ts}.webm`. Extension sniffing must check name / path leaf separately - * a combined `"voice.webm media.json"` probe never matches `$`-anchored ext regexes
  * and used to fall through to `file` (filename chip) on receive.
  */
 
@@ -30,7 +29,7 @@ export function mimeFromNameAndType(name = '', contentType = '') {
 	if (/\.heif$/i.test(n)) return 'image/heif';
 	if (/\.svg$/i.test(n)) return 'image/svg+xml';
 	if (/\.mp4$/i.test(n)) return 'video/mp4';
-	/* Chat voice recorder names clips voice-*.webm — prefer audio over video/webm. */
+	/* Chat voice recorder names clips voice-*.webm - prefer audio over video/webm. */
 	if (/\.webm$/i.test(n)) return VOICE_NAME.test(n) ? 'audio/webm' : 'video/webm';
 	if (/\.mov$/i.test(n)) return 'video/quicktime';
 	if (/\.mp3$/i.test(n)) return 'audio/mpeg';
@@ -94,7 +93,7 @@ export function inferMediaKind(att) {
 		return 'video';
 	}
 
-	/* Check name and path leaf separately — never concatenate (breaks $ anchors). */
+	/* Check name and path leaf separately - never concatenate (breaks $ anchors). */
 	const leaf = path.split('/').pop() || '';
 	const fromName = kindFromExt(name);
 	if (fromName) return fromName;

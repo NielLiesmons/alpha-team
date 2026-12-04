@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Reply — Zapstore / Alpha Chat path (ic_polli_reply), outline via currentColor.
+	 * Reply - Zapstore / Alpha Chat path (ic_polli_reply), outline via currentColor.
 	 * Do not reshape the `d` geometry.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */

@@ -8,7 +8,7 @@
 		/>
 		<script>
 			/* Android needs resizes-content (default) or the kb covers the composer.
-			 * iOS Safari 27.3+ double-insets with resize + --app-height — overlays-content. */
+			 * iOS Safari 27.3+ double-insets with resize + --app-height - overlays-content. */
 			(function () {
 				try {
 					var ua = navigator.userAgent || '';
@@ -43,7 +43,7 @@
 		<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
 		<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
 		<style>
-			/* First paint before CSS/JS modules — theme bg only, no product-name chrome. */
+			/* First paint before CSS/JS modules - theme bg only, no product-name chrome. */
 			html,
 			body {
 				margin: 0;
@@ -70,7 +70,7 @@
 			}
 			/*
 			 * Do NOT hide #alpha-boot-shell on data-warm-boot. Modules still need to
-			 * download/parse before AppShell can paint — hiding the wave left a blank
+			 * download/parse before AppShell can paint - hiding the wave left a blank
 			 * theme screen that felt worse than the loader (7619b1c regression).
 			 * Wave stays until .shell / .welcome / .splash mounts (watchHydration).
 			 */
@@ -93,7 +93,7 @@
 				align-items: center;
 				gap: 10px;
 			}
-			/* Quiet pill — match product chrome, not a heavy primary CTA. */
+			/* Quiet pill - match product chrome, not a heavy primary CTA. */
 			#alpha-boot-shell button {
 				height: 44px;
 				padding: 0 18px;
@@ -115,7 +115,7 @@
 			#alpha-boot-shell .boot-link a {
 				color: #ccc;
 			}
-			/* Quiet three-ball wave (matches MetaballLoader) — no branded copy. */
+			/* Quiet three-ball wave (matches MetaballLoader) - no branded copy. */
 			#alpha-boot-shell .boot-loader {
 				display: inline-flex;
 				align-items: center;
@@ -178,7 +178,7 @@
 		<script>
 			/*
 			 * Warm local session? Mark data-warm-boot for a slightly longer
-			 * hydration watchdog — do NOT hide the wave (blank screen is worse).
+			 * hydration watchdog - do NOT hide the wave (blank screen is worse).
 			 * Keys match cross-domain-storage.js (cookie wins, then localStorage).
 			 */
 			(function () {
@@ -227,7 +227,7 @@
 			})();
 		</script>
 		<script>
-			/* Inline recovery — must run before any module load (poisoned SW / missing chunks). */
+			/* Inline recovery - must run before any module load (poisoned SW / missing chunks). */
 			(function () {
 				try {
 					var params = new URLSearchParams(location.search);
@@ -324,7 +324,7 @@
 						goClean();
 					};
 
-					/* Hard deadline — iOS can hang on caches.delete / unregister. */
+					/* Hard deadline - iOS can hang on caches.delete / unregister. */
 					setTimeout(goClean, 6000);
 					clearAndGo().catch(goClean);
 				} catch (e) {
@@ -352,7 +352,7 @@
 					if (meta) {
 						meta.setAttribute('content', theme === 'light' ? '#f6f6f6' : '#090909');
 					}
-					/* Light theme shell is gray — match first paint so it doesn’t flash black. */
+					/* Light theme shell is gray - match first paint so it doesn’t flash black. */
 					if (theme === 'light') {
 						document.documentElement.style.background = '#e2e2e2';
 						document.documentElement.style.color = '#111';
@@ -375,8 +375,8 @@
 			})();
 		</script>
 		<script>
-			/* UI scale — apply --ui-scale before CSS rem-root paints (matches ui-scale.svelte.js).
-			 * Mobile Normal 1.07 · Desktop Normal 1.00 — no CSS zoom. */
+			/* UI scale - apply --ui-scale before CSS rem-root paints (matches ui-scale.svelte.js).
+			 * Mobile Normal 1.07 · Desktop Normal 1.00 - no CSS zoom. */
 			(function () {
 				try {
 					var mobileFactors = { small: 0.95, normal: 1.07, large: 1.18 };
@@ -453,7 +453,7 @@
 					shell.setAttribute('role', 'status');
 					shell.removeAttribute('aria-busy');
 					/*
-					 * Cold offline (no prior session): quiet empty — never a Retry
+					 * Cold offline (no prior session): quiet empty - never a Retry
 					 * loop. Warm offline must never reach here (keep the wave).
 					 */
 					shell.innerHTML =
@@ -496,7 +496,7 @@
 					shell.hidden = false;
 					shell.setAttribute('role', 'status');
 					shell.setAttribute('aria-busy', 'true');
-					/* Restore quiet wave — never “Still opening offline” / Retry. */
+					/* Restore quiet wave - never “Still opening offline” / Retry. */
 					if (!shell.querySelector('.boot-loader')) {
 						shell.innerHTML =
 							'<div class="boot-loader" aria-hidden="true">' +
@@ -506,7 +506,7 @@
 							'</div>';
 					}
 					try {
-						console.warn('alpha boot offline — keep wave', reason || '');
+						console.warn('alpha boot offline - keep wave', reason || '');
 					} catch (e) {}
 				};
 
@@ -514,7 +514,7 @@
 					if (window.__ALPHA_RECOVERING || escalated) return;
 					/*
 					 * Boot was dismissed before AppShell painted. That must not block recover when
-					 * the route never painted — e.g. SW served /chat HTML for /mail
+					 * the route never painted - e.g. SW served /chat HTML for /mail
 					 * (wrong node_ids) or a section chunk 404 after deploy.
 					 */
 					if (started && uiPainted()) return;
@@ -588,7 +588,7 @@
 				var watchHydration = function () {
 					/*
 					 * Hide the pre-module shell as soon as Svelte paints AppShell / Welcome /
-					 * BootSplash. Ignore .boot-placeholder (prerender stub — not hydrated yet).
+					 * BootSplash. Ignore .boot-placeholder (prerender stub - not hydrated yet).
 					 */
 					var hydrated = function () {
 						return Boolean(document.querySelector('.shell, .welcome, .splash'));
@@ -611,7 +611,7 @@
 						obs.observe(document.documentElement, { childList: true, subtree: true });
 					} catch (e) {}
 					/* If Svelte never mounts, don’t wait on a blank shell.
-					 * Warm offline: never escalate — modules may stream from Cache API;
+					 * Warm offline: never escalate - modules may stream from Cache API;
 					 * a timeout that soft-reloads only recreates the dead-end loop.
 					 * Cold offline / online: escalate after a bounded wait. */
 					var offlineBoot = false;

@@ -27,7 +27,7 @@
 	 * Returning PWA: unlock AppShell from localStorage BEFORE first paint of BootSplash.
 	 * Airplane mode / warm opens must not wait on Drive or async bootApp.
 	 * Prerender stays wave-free (see markup). Pre-module #alpha-boot-shell wave stays
-	 * until .shell mounts — hiding it on warm-boot left a blank screen.
+	 * until .shell mounts - hiding it on warm-boot left a blank screen.
 	 */
 	if (browser) {
 		try {
@@ -72,7 +72,7 @@
 		/** @param {Event} e */
 		function onPreloadError(e) {
 			e.preventDefault?.();
-			/* Airplane mode: reload cannot invent modules — leave SW cache-first path alone. */
+			/* Airplane mode: reload cannot invent modules - leave SW cache-first path alone. */
 			const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
 			if (offline) return;
 			if (sessionStorage.getItem('alpha.chunk-reload') === '1') {
@@ -84,7 +84,7 @@
 		}
 		window.addEventListener('vite:preloadError', onPreloadError);
 
-		// Light SW registration — auto-activate new workers so phones leave blank shells.
+		// Light SW registration - auto-activate new workers so phones leave blank shells.
 		if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 			void import('virtual:pwa-register').then(({ registerSW }) => {
 				const updateSW = registerSW({
@@ -140,7 +140,7 @@
 {#if !browser}
 	<!--
 		Prerender / SSR: theme background only. Never bake BootSplash Metaball into
-		static HTML — returning PWAs would show it on every fresh open until hydrate.
+		static HTML - returning PWAs would show it on every fresh open until hydrate.
 	-->
 	<main class="boot-placeholder" aria-busy="true" aria-label="Loading"></main>
 {:else if !appBoot.ready || appBoot.stuck}

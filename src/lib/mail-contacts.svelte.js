@@ -1,5 +1,5 @@
 /**
- * Mail contact triage — Primary / News / Other buckets.
+ * Mail contact triage - Primary / News / Other buckets.
  * localStorage for instant paint; Space Drive mirror so every device shares buckets.
  * Space members count as Primary.
  */
@@ -234,7 +234,7 @@ async function hydrateFromDrive(me) {
 		const list = bucketsFromDriveDoc(doc, me);
 		ensureLoadedLocalOnly(me);
 		const merged = { ...buckets, ...list };
-		/* Local wins on conflict — already in buckets first. */
+		/* Local wins on conflict - already in buckets first. */
 		for (const [email, bucket] of Object.entries(list)) {
 			if (!buckets[email]) merged[email] = bucket;
 			else merged[email] = buckets[email];
@@ -306,7 +306,7 @@ async function persistDrive(me) {
 			JSON.stringify({
 				schema: 'alpha.mail_contacts/2',
 				mailboxes,
-				/* Legacy flat field — Primary only, for older clients */
+				/* Legacy flat field - Primary only, for older clients */
 				emails: primaryEmails,
 				updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 			})

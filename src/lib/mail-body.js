@@ -8,7 +8,7 @@ import EmailReplyParser from 'email-reply-parser';
 const EMAIL_RE = /[\w.+-]+@[\w.-]+\.\w+/;
 
 /**
- * “On … wrote:” style headers — match a full line.
+ * “On … wrote:” style headers - match a full line.
  * EN On … wrote: | FR Le … a écrit : | NL Op … schreef …: | ES El … escribió:
  * Accept unaccented “ecrit” (entities decoded upstream) and thin spaces.
  * `.+` spans date formats like `21/11/2026 21:27, Name` (no email required).
@@ -22,7 +22,7 @@ const REPLY_HEADER_PREFIX =
 
 /**
  * Gmail / Apple soft-wrap: first line is “On … <email>” or “On … Name” without wrote yet.
- * Only used when the next physical line is WROTE_ONLY — keep the opener broad.
+ * Only used when the next physical line is WROTE_ONLY - keep the opener broad.
  */
 const REPLY_HEADER_START =
 	/^(?:On\b|Le\b|Op\b|El\b|Il\b|Am\b|Den\b).{4,200}$/i;
@@ -46,7 +46,7 @@ const ORIGINAL_MESSAGE =
 
 const replyParser = new EmailReplyParser();
 
-/** Real markup — not `Name <user@host>` angle addresses. */
+/** Real markup - not `Name <user@host>` angle addresses. */
 export function isHtmlMailBody(text) {
 	return /<\/?(?:br|p|div|span|blockquote|html|body|table|tr|td|th|a|img|font|b|i|u|strong|em|ul|ol|li|h[1-6]|head|meta|style|pre|hr)\b/i.test(
 		String(text || '')
@@ -192,7 +192,7 @@ export function safeMailHtml(html) {
 		.replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
 		.replace(/\s(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, '');
 
-	/* Gmail sometimes autolinks bare `++` — unwrap those, keep real link labels. */
+	/* Gmail sometimes autolinks bare `++` - unwrap those, keep real link labels. */
 	s = s.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (full, _attrs, inner) => {
 		const label = String(inner || '')
 			.replace(/<[^>]+>/g, '')
@@ -241,7 +241,7 @@ function formatPlainInline(escaped) {
 		const trail = url.slice(href.length);
 		return `${pre}${stash(href)}${trail}`;
 	});
-	/* *bold* (Gmail plain alternative) — skip lone list markers */
+	/* *bold* (Gmail plain alternative) - skip lone list markers */
 	s = s.replace(
 		/(^|[\s(])\*([^*\n]{1,200})\*(?=[\s),.!?:;]|$)/g,
 		'$1<strong>$2</strong>'
@@ -571,7 +571,7 @@ function peelTrailingReplyHeader(main, quoted) {
 }
 
 /**
- * Drop trailing attribution from htmlMain after a plain peel — Gmail/Outlook
+ * Drop trailing attribution from htmlMain after a plain peel - Gmail/Outlook
  * wrappers, bare “On … wrote:” / “Le … a écrit :” blocks, and empty <br> tails.
  * @param {string} html
  * @returns {string}
@@ -632,7 +632,7 @@ function peelHtmlTrailingAttr(html) {
 }
 
 /**
- * True when the cited tail looks like a real reply attribution — not a bare `>` callout.
+ * True when the cited tail looks like a real reply attribution - not a bare `>` callout.
  * @param {string} quoted
  */
 function quotedLooksLikeReply(quoted) {
@@ -738,7 +738,7 @@ function splitViaLineScan(text) {
 	}
 	/*
 	 * Do NOT collapse on bare `>` lines alone. Intentional callouts / menus
-	 * (e.g. “> Yuna…”) are not reply quotes — only real attribution headers.
+	 * (e.g. “> Yuna…”) are not reply quotes - only real attribution headers.
 	 */
 	if (start < 0) return null;
 	if (start === 0) return { main: '', quoted: lines.join('\n') };
@@ -751,8 +751,7 @@ function splitViaLineScan(text) {
 /**
  * Split body into new reply vs quoted tail.
  * Quoted always runs through end of body (full prior citation, not a snippet).
- * Attribution (“On … wrote:” / “Le … a écrit”) always starts the quoted region —
- * including when it sits mid-body before a blockquote / `>` tail.
+ * Attribution (“On … wrote:” / “Le … a écrit”) always starts the quoted region - * including when it sits mid-body before a blockquote / `>` tail.
  * Pure forwards / empty-main splits are never collapsible.
  * @param {string} body
  * @returns {{ main: string, quoted: string, collapsible: boolean, htmlMain: string }}
@@ -771,7 +770,7 @@ export function splitMailQuote(body) {
 
 	let main = plainSource;
 	let quoted = '';
-	/** HTML slice before quote (when body is HTML) — keep rich main for rendering. */
+	/** HTML slice before quote (when body is HTML) - keep rich main for rendering. */
 	let htmlMain = '';
 	let fromHtml = false;
 
@@ -783,7 +782,7 @@ export function splitMailQuote(body) {
 			quoted = normalizeMailInvisible(stripHtml(raw.slice(cut)));
 			fromHtml = true;
 		} else if (cut === 0) {
-			/* Entire body is a quote/attr container — don't collapse to empty. */
+			/* Entire body is a quote/attr container - don't collapse to empty. */
 			return {
 				main: trimTrailingEmptyPlain(stripHtml(raw)),
 				quoted: '',
@@ -842,7 +841,7 @@ export function splitMailQuote(body) {
 			}
 		}
 	} else if (fromHtml && !/<blockquote/i.test(raw) && findHtmlAttributionIndex(raw) < 0) {
-		/* HTML wrapper without a real attribution — keep full body visible. */
+		/* HTML wrapper without a real attribution - keep full body visible. */
 		return {
 			main: trimTrailingEmptyPlain(stripHtml(raw)),
 			quoted: '',
@@ -886,7 +885,7 @@ export function splitMailQuote(body) {
 		};
 	}
 	if (!main.trim()) {
-		/* Attribution-only / quote-only body — show full text, no empty collapse. */
+		/* Attribution-only / quote-only body - show full text, no empty collapse. */
 		return {
 			main: trimTrailingEmptyPlain(asHtml ? stripHtml(raw) : plainSource),
 			quoted: '',
@@ -948,7 +947,7 @@ export function resolveExpandedQuote(quoted, mails, mailId) {
 	const prev = idx > 0 ? list[idx - 1] : null;
 	const prevBody = prev ? plainMailBody(prev.body) : '';
 
-	/* Prefer the citation from this message — peel one `>` so rails nest correctly. */
+	/* Prefer the citation from this message - peel one `>` so rails nest correctly. */
 	if (q) return stripOneQuoteLevel(q);
 	if (prevBody) return stripOneQuoteLevel(prevBody);
 	return '';
@@ -989,7 +988,7 @@ function looksLikeQuoteContinuation(prevContent, currContent) {
 	if (!prev) return false;
 	/* Previous line ends mid-clause or was format=flowed (trailing space) */
 	if (/\s$/u.test(prevRaw)) return true;
-	if (/[,;:–—(\[{«"“]$/u.test(prev)) return true;
+	if (/[,;:– - (\[{«"“]$/u.test(prev)) return true;
 	return false;
 }
 
@@ -1061,7 +1060,7 @@ export function parseMailSegments(text, fallbackEmail = '', opts = {}) {
 		}
 
 		/*
-		 * Reflowed quote without `>` on the next physical line — stay in the
+		 * Reflowed quote without `>` on the next physical line - stay in the
 		 * open quote segment so trailing words don’t jump out of the rail.
 		 */
 		if (
@@ -1085,7 +1084,7 @@ export function parseMailSegments(text, fallbackEmail = '', opts = {}) {
 		}
 
 		/*
-		 * Reply attribution belongs on a quote rail with its body — never leave
+		 * Reply attribution belongs on a quote rail with its body - never leave
 		 * “On … wrote:” at depth 0 while `>` lines nest one deeper.
 		 */
 		if (isReplyHeaderLine(content) || REPLY_HEADER_PREFIX.test(content)) {
@@ -1096,7 +1095,7 @@ export function parseMailSegments(text, fallbackEmail = '', opts = {}) {
 				/* Same citation body (optional single extra `>` from clients). */
 				depth = replyRailDepth;
 			} else {
-				/* Deeper nested citation — leave relative depth alone. */
+				/* Deeper nested citation - leave relative depth alone. */
 				replyRailDepth = 0;
 			}
 		}

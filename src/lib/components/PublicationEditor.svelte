@@ -238,7 +238,7 @@
 		if (!nextSubject || !nextBody) return;
 		const slug = siteSlug;
 		if (!slug) {
-			err = 'No public post slug yet — publish the letter first.';
+			err = 'No public post slug yet - publish the letter first.';
 			return;
 		}
 		busy = true;

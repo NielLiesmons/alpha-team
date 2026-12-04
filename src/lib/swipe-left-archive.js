@@ -3,8 +3,7 @@
  * Rightward swipes are left alone for shell back / nav-menu gestures.
  * Vertical motion wins over horizontal so list scroll is not fought.
  *
- * Reveals a rounded Archive strip that expands with swipe progress —
- * width equals the opened gap only (never sits behind the card).
+ * Reveals a rounded Archive strip that expands with swipe progress - * width equals the opened gap only (never sits behind the card).
  * Icon-only; opacity fades in over the first ~24px of drag.
  *
  * @param {HTMLElement} node
@@ -77,7 +76,7 @@ export function swipeLeftArchive(node, params = {}) {
 		el.style.top = `${top}px`;
 		el.style.height = `${nodeRect.height}px`;
 		el.style.right = `${Math.max(0, parentRect.right - nodeRect.right)}px`;
-		/* Width tracks swipe only — never pre-size to maxPx (peek-through). */
+		/* Width tracks swipe only - never pre-size to maxPx (peek-through). */
 		el.style.width = `${Math.abs(dx)}px`;
 		el.style.borderRadius = getComputedStyle(node).borderRadius || '12px';
 	}

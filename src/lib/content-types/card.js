@@ -1,6 +1,6 @@
 /**
  * Resolve declarative chat cards from content-type packages.
- * Output is data only — host UI renders icon + type name + title (+ summary).
+ * Output is data only - host UI renders icon + type name + title (+ summary).
  * Packages never supply bubble JS/CSS.
  */
 
@@ -103,7 +103,7 @@ export function formatContentTypeActivity(kind, ctx = {}) {
 export function expandOpenRoute(route, vars) {
 	if (!route) return '';
 	const raw = String(route);
-	/* Absolute URL templates (git forge) — do not encode the whole URL. */
+	/* Absolute URL templates (git forge) - do not encode the whole URL. */
 	if (raw === '{web_url}' || raw === '{remote_url}') {
 		return String(vars.web_url || vars.remote_url || '').trim();
 	}

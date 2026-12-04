@@ -77,7 +77,7 @@
 				 * SW cannot intercept this document. Unregister + clear caches here, then
 				 * bounce to a cache-busted home URL.
 				 *
-				 * Never await SW APIs without a timeout — unregister/caches.delete can hang
+				 * Never await SW APIs without a timeout - unregister/caches.delete can hang
 				 * on iOS while a controller is active.
 				 */
 				var title = document.getElementById('title');

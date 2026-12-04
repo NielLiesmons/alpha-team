@@ -55,12 +55,12 @@
 	}
 
 	/**
-	 * Compact preview copy — metrics when known, never marketing blurbs.
+	 * Compact preview copy - metrics when known, never marketing blurbs.
 	 * @param {string} labelKey
 	 */
 	function previewFor(labelKey) {
 		if (labelKey === 'nav.activity') {
-			const v = visits7 == null ? '—' : visits7.toLocaleString();
+			const v = visits7 == null ? ' - ' : visits7.toLocaleString();
 			const parts = [t('web.visitsPreview', { n: v })];
 			if (commentCount > 0) parts.push(t('web.commentsPreview', { n: String(commentCount) }));
 			return parts.join(' · ');

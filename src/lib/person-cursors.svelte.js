@@ -1,5 +1,5 @@
 /**
- * Per-person “seen” cursors — local-first, Drive eventually.
+ * Per-person “seen” cursors - local-first, Drive eventually.
  * Leaf: meta/cursors/{emailSlug}.json (alpha.person_cursors/1).
  *
  * Critical path never awaits Drive. Seeded values stay local until the user
@@ -18,7 +18,7 @@ import { notes, tasks } from './workspace.svelte.js';
 
 const LOCAL_ACTIVITY_KEY = 'alpha.chatActivity.seenAt';
 const LOCAL_CURSORS_KEY = 'alpha.personCursors.v1';
-/* Was 8s — each flush rewrites the full cryptree tip and CAS-fights chat sends. */
+/* Was 8s - each flush rewrites the full cryptree tip and CAS-fights chat sends. */
 const PERSIST_MS = 20_000;
 
 /** @typedef {'activity' | 'chat' | 'notes' | 'tasks'} CursorKey */
@@ -64,7 +64,7 @@ function cursorsPath(email) {
 	return `meta/cursors/${emailSlug(email)}.json`;
 }
 
-/** Named tip — keeps “seen” flushes off the fat Space tip. */
+/** Named tip - keeps “seen” flushes off the fat Space tip. */
 /** @param {string} email */
 function cursorsTipName(email) {
 	return `cursor-${emailSlug(email)}`;
@@ -185,7 +185,7 @@ function fieldFor(key) {
 	return 'tasks_seen_at';
 }
 
-/** Hydrate from localStorage only — sync, never touches Drive. */
+/** Hydrate from localStorage only - sync, never touches Drive. */
 export function hydratePersonCursorsLocal() {
 	const email = meEmail();
 	if (!email) {
@@ -210,7 +210,7 @@ export function hydratePersonCursorsLocal() {
 		tasks_seen_at: cached?.tasks_seen_at || now
 	};
 	applyLocal(seeded, email);
-	/* First visit seed stays local — do not tip-write on hard refresh. */
+	/* First visit seed stays local - do not tip-write on hard refresh. */
 }
 
 /**
@@ -225,7 +225,7 @@ export async function pullPersonCursorsFromDrive(session = activeSession()) {
 	driveFetchEmail = email;
 	try {
 		let bytes = await getNamedEncrypted(session, cursorsTipName(email), cursorsPath(email));
-		/* Legacy Space leaf — one-shot migrate onto named tip when dirty flush runs. */
+		/* Legacy Space leaf - one-shot migrate onto named tip when dirty flush runs. */
 		if (!bytes) {
 			try {
 				bytes = await getPath(session, cursorsPath(email));
@@ -255,7 +255,7 @@ export async function pullPersonCursorsFromDrive(session = activeSession()) {
 			schedulePersistCursors();
 		}
 	} catch {
-		/* Missing leaf is fine — local seed already covers badges. */
+		/* Missing leaf is fine - local seed already covers badges. */
 	} finally {
 		if (driveFetchEmail === email) driveFetchEmail = '';
 	}
@@ -275,7 +275,7 @@ async function flushPersist() {
 	const session = activeSession();
 	const email = meEmail();
 	if (!session || !email || personCursors.email !== email) return;
-	/* Never tip-write cursors mid-chat-send — that CAS-retries the message tip. */
+	/* Never tip-write cursors mid-chat-send - that CAS-retries the message tip. */
 	try {
 		const { chatUi } = await import('./chat.svelte.js');
 		if (chatUi?.posting) {
@@ -305,7 +305,7 @@ async function flushPersist() {
 		updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
 	};
 	try {
-		/* Named tip — does not advance / invalidate the fat Space tip for peers. */
+		/* Named tip - does not advance / invalidate the fat Space tip for peers. */
 		await putNamedEncrypted(
 			session,
 			cursorsTipName(email),
@@ -315,7 +315,7 @@ async function flushPersist() {
 		lastPersisted = values;
 		personCursors.dirty = false;
 	} catch {
-		/* Offline — keep dirty for a later attempt. */
+		/* Offline - keep dirty for a later attempt. */
 	} finally {
 		persistInFlight = false;
 		if (persistQueued) {
@@ -389,7 +389,7 @@ export function newChatCount() {
 	const tip = String(chatFeed[0]?.id || '');
 	const tipMsg = chatFeed[0];
 	/*
-	 * Own / local tip unshift cannot change the unread badge — reuse the prior
+	 * Own / local tip unshift cannot change the unread badge - reuse the prior
 	 * count so Send doesn’t walk the full feed on the critical path.
 	 */
 	if (

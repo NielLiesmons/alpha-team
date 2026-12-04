@@ -1,4 +1,4 @@
-<!-- Re-export from @alpha/ui (shared design system — metaball product loader). -->
+<!-- Re-export from @alpha/ui (shared design system - metaball product loader). -->
 <script>
 	import Spinner from '@alpha/ui/Spinner.svelte';
 

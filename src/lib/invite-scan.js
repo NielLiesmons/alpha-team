@@ -81,7 +81,7 @@ export async function startInviteScan(video, handlers) {
 	try {
 		await video.play();
 	} catch {
-		/* autoplay may need a gesture — preview still attaches */
+		/* autoplay may need a gesture - preview still attaches */
 	}
 
 	let stopped = false;

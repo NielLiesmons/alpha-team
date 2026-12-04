@@ -1,7 +1,7 @@
 /**
  * Profiles unlocked on *this device* via invite QR/code.
  * With a connected Drive session, Settings can also switch among Space members
- * (shared root key) — that adds them to this device list.
+ * (shared root key) - that adds them to this device list.
  */
 
 import { actor, setActiveEmail } from './actor.svelte.js';
@@ -78,7 +78,7 @@ export function addDeviceProfile(input) {
 	const email = String(input.email || '')
 		.trim()
 		.toLowerCase();
-	if (!email.includes('@')) throw new Error('Invite is missing an email — ask for a new member invite.');
+	if (!email.includes('@')) throw new Error('Invite is missing an email - ask for a new member invite.');
 	const name = String(input.name || email.split('@')[0] || email).trim();
 	const idx = deviceProfiles.findIndex((p) => p.email === email);
 	const row = {
@@ -114,7 +114,7 @@ export function switchDeviceProfile(email) {
 	/* Connected Space: any Drive member can be assumed on this device (shared root). */
 	const m = memberFor(e);
 	if (!m || m.status === 'disabled') {
-		throw new Error('That profile is not on this Space — invite them from Accounts first.');
+		throw new Error('That profile is not on this Space - invite them from Accounts first.');
 	}
 	const row = addDeviceProfile({ email: m.email, name: m.name });
 	setActiveEmail(row.email);

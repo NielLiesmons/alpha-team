@@ -19,8 +19,8 @@ export const FEED_BOTTOM_PAD_CSS = 'calc(120px + env(safe-area-inset-bottom, 0px
  * Keep a floating composer from covering the last feed rows.
  * `--composer-dock-h` = live dock height (FAB sits dock + 12px).
  * `--composer-clear` = dock height (feed pad flush to dock top; grows with quote).
- * @param {HTMLElement} root — chat root that owns the CSS vars
- * @param {HTMLElement} dock — `.composer-dock`
+ * @param {HTMLElement} root - chat root that owns the CSS vars
+ * @param {HTMLElement} dock - `.composer-dock`
  * @param {{
  *   scroller?: HTMLElement | null,
  *   isPinned?: () => boolean,
@@ -32,13 +32,13 @@ export function attachComposerClearPad(root, dock, opts = {}) {
 	const apply = () => {
 		const dockH = Math.max(0, Math.ceil(dock.getBoundingClientRect().height));
 		root.style.setProperty('--composer-dock-h', `${dockH}px`);
-		/* Feed clear = dock height — was +12/16 and sat visibly too high */
+		/* Feed clear = dock height - was +12/16 and sat visibly too high */
 		const clear = `${dockH}px`;
 		const clearChanged = clear !== lastClear;
 		lastClear = clear;
 		root.style.setProperty('--composer-clear', clear);
 		if (opts.isLocked?.()) return;
-		/* Only re-snap when clear pad actually changed — resize thrash was a loop. */
+		/* Only re-snap when clear pad actually changed - resize thrash was a loop. */
 		if (clearChanged && opts.isPinned?.() && opts.scroller) snapFeedToBottom(opts.scroller);
 	};
 	const ro = new ResizeObserver(apply);
@@ -69,7 +69,7 @@ export function isFeedNearBottom(el, px = FEED_NEAR_BOTTOM_PX) {
 export function scrollFeedToBottom(el, behavior = 'auto') {
 	if (!el) return;
 	const max = feedMaxScrollTop(el);
-	/* No-op when already flush — avoids iOS rubber-band fight / layout loops. */
+	/* No-op when already flush - avoids iOS rubber-band fight / layout loops. */
 	if (behavior === 'auto' && Math.abs(el.scrollTop - max) < 1) return;
 	el.scrollTo({ top: max, behavior });
 }
@@ -175,7 +175,7 @@ export function attachFeedBottomClamp(scroller, opts = {}) {
 
 	scroller.addEventListener('scroll', onScroll, { passive: true });
 	scroller.addEventListener('touchstart', onTouchStart, { passive: true });
-	/* passive:false — required for preventDefault at the tip on iOS. */
+	/* passive:false - required for preventDefault at the tip on iOS. */
 	scroller.addEventListener('touchmove', onTouchMove, { passive: false });
 	scroller.addEventListener('touchend', onTouchEnd, { passive: true });
 	scroller.addEventListener('touchcancel', onTouchEnd, { passive: true });
@@ -208,7 +208,7 @@ export function attachFeedPinResize(scroller, body, isPinned, isLocked, isTouchi
 		if (isTouching?.()) return;
 		if (!isPinned()) return;
 		const max = feedMaxScrollTop(scroller);
-		/* Skip when height stable and already at bottom — stops refresh thrash. */
+		/* Skip when height stable and already at bottom - stops refresh thrash. */
 		if (max === lastMax && Math.abs(scroller.scrollTop - max) < 1) return;
 		lastMax = max;
 		snapFeedToBottom(scroller);
@@ -226,7 +226,7 @@ export function attachFeedPinResize(scroller, body, isPinned, isLocked, isTouchi
 	ro.observe(body);
 	ro.observe(scroller);
 	/*
-	 * childList only on the body root — subtree MutationObserver re-fired on
+	 * childList only on the body root - subtree MutationObserver re-fired on
 	 * every bubble class/attr paint and paired with snap → perf drain + glitch.
 	 */
 	const mo =

@@ -234,7 +234,7 @@ export async function bumpChangeSummary(session, patch) {
 		changeSummaryUi.doc = next;
 		changeSummaryUi.ready = true;
 		writeLs(session, LS_CACHE, next);
-		/* Writer already has local entities — treat as applied so we don't self-spin. */
+		/* Writer already has local entities - treat as applied so we don't self-spin. */
 		markChangeSummaryApplied(session, next);
 	};
 	metaWriteChain = metaWriteChain.then(run, run);
@@ -311,7 +311,7 @@ export function dirtySectionsFromSummary(tipMismatch) {
 	if (p.projects) out.push('projects');
 	if (p.moments || p.planning) out.push('moments');
 	if (p.files || p.drive) out.push('files');
-	/* No summary yet (legacy Space) — crawl everything once tip moved. */
+	/* No summary yet (legacy Space) - crawl everything once tip moved. */
 	if (!out.length && !changeSummaryUi.doc.updated_at) {
 		return ['tasks', 'notes', 'projects', 'moments', 'files'];
 	}

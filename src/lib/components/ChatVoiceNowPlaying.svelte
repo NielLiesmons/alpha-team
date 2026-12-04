@@ -110,7 +110,7 @@
 
 	.chrome-btn:hover {
 		color: var(--fg);
-		/* Scale only — no color wash (design system). */
+		/* Scale only - no color wash (design system). */
 		transform: scale(1.06);
 	}
 

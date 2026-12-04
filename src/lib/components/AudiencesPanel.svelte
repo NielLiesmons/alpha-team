@@ -301,7 +301,7 @@
 								{/if}
 							</span>
 							<span class="m-meta">
-								{m.source || '—'}
+								{m.source || ' - '}
 								· {m.status}
 							</span>
 						</li>

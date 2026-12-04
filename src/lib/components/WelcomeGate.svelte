@@ -81,7 +81,7 @@
 		if (step !== 'code' || flashCode || panelCompact) return;
 		await tick();
 		if (!videoEl) return;
-		/* Already previewing — don't tear down on effect re-entry. */
+		/* Already previewing - don't tear down on effect re-entry. */
 		if (cameraLive && scanSession && videoEl.srcObject) return;
 		stopScan();
 		error = '';
@@ -111,7 +111,7 @@
 		if (step === 'password' || step === 'warm') return;
 		absorbedUrlPayload = found;
 		invitePayload = found;
-		/* Prefill from /join?i= — brief flash then passphrase. */
+		/* Prefill from /join?i= - brief flash then passphrase. */
 		void flashThenPassphrase(found);
 	}
 
@@ -158,7 +158,7 @@
 		if (step === 'code' && driveSession.connected && deviceProfiles.length > 0) {
 			step = 'pick';
 		}
-		/* No autofocus on invite code — avoid mobile keyboard covering the panel. */
+		/* No autofocus on invite code - avoid mobile keyboard covering the panel. */
 	});
 
 	onDestroy(() => {
@@ -190,7 +190,7 @@
 
 	/**
 	 * Progressive invite hydrate: chat + mail first (never block on full Space crawl).
-	 * Progress is honest step markers — not a fake empty-ready state.
+	 * Progress is honest step markers - not a fake empty-ready state.
 	 */
 	async function warmInviteEssentials() {
 		setInviteProgress(12, t('welcome.loadingSpace'));
@@ -227,7 +227,7 @@
 		const ok = await health(session);
 		if (ok !== 'ok') throw new Error(`Drive health returned “${ok}”`);
 		saveSession(session);
-		/* Don't await full workspace crawl — show Space loading, warm chat+mail, unlock. */
+		/* Don't await full workspace crawl - show Space loading, warm chat+mail, unlock. */
 		ui.entitiesReady = false;
 		syncSpaceFromHost();
 		beginInviteOnboarding(space.name);
@@ -242,7 +242,7 @@
 		} else if (typeof history !== 'undefined' && $page.url.searchParams.has('i')) {
 			history.replaceState({}, '', $page.url.pathname || '/');
 		}
-		// Shared cookies are written — send phone browsers back to Player same-tab.
+		// Shared cookies are written - send phone browsers back to Player same-tab.
 		redirectToReturnToIfAny();
 	}
 
@@ -253,7 +253,7 @@
 		try {
 			text = await navigator.clipboard.readText();
 		} catch {
-			/* Fall through to secondary field for manual paste — do not open keyboard on load. */
+			/* Fall through to secondary field for manual paste - do not open keyboard on load. */
 			showManualField = true;
 			await tick();
 			focusEl?.focus();
@@ -296,7 +296,7 @@
 		try {
 			const session = await decodeInvite(invitePayload, invitePass);
 			if (!session.email) {
-				throw new Error('This invite has no profile — ask for a new member invite QR.');
+				throw new Error('This invite has no profile - ask for a new member invite QR.');
 			}
 			setInviteProgress(18, t('welcome.loadingSpace'));
 			addDeviceProfile({
@@ -306,7 +306,7 @@
 			setActiveEmail(session.email);
 			await connectSession(session);
 			await applyInviteBootstrap(session, { passphrase: invitePass });
-			/* Genesis / first invite: directory may be empty — upsert from the invite itself.
+			/* Genesis / first invite: directory may be empty - upsert from the invite itself.
 			 * upsertMember hydrates Drive first so redeem cannot wipe the Space roster. */
 			const role =
 				session.role === 'owner' || session.role === 'admin' || session.role === 'member'
@@ -579,7 +579,7 @@
 	}
 
 	/*
-	 * Invite panel — pill CTA + concentric outer radius.
+	 * Invite panel - pill CTA + concentric outer radius.
 	 * CTA 48px → visual radius 24px; pad 12px → outer = 36px.
 	 */
 	.invite-panel {
@@ -639,7 +639,7 @@
 
 	@media (max-width: 767px) {
 		.invite-panel::after {
-			/* Thin hairline only — no shine / glow on mobile */
+			/* Thin hairline only - no shine / glow on mobile */
 			background: var(--fg-8, color-mix(in srgb, var(--fg) 8%, transparent));
 		}
 	}

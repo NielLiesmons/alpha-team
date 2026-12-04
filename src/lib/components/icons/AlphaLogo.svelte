@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Alpha mark — alpha-ui/icons/alpha-logo.svg path (fill only; no reshape).
+	 * Alpha mark - alpha-ui/icons/alpha-logo.svg path (fill only; no reshape).
 	 * Used as the chat send glyph (reads like a send mark).
 	 * @type {{ size?: number, className?: string }}
 	 */

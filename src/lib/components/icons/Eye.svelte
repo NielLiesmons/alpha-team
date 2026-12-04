@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Open eye — show password (currentColor fill).
+	 * Open eye - show password (currentColor fill).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 18, className = '' } = $props();

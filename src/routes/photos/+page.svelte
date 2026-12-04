@@ -18,7 +18,7 @@
 	let loading = $state(true);
 	let err = $state('');
 	let uploading = $state(false);
-	/** Upload quality from shell filter — `hd` vs default compressed (`all`). */
+	/** Upload quality from shell filter - `hd` vs default compressed (`all`). */
 	const uploadHd = $derived(ui.listFilter === 'hd');
 	/** @type {HTMLInputElement | undefined} */
 	let fileInput;
@@ -195,7 +195,7 @@
 
 <style>
 	.photos {
-		/* Horizontal inset only — vertical pad comes from .feed / feed-pad chrome. */
+		/* Horizontal inset only - vertical pad comes from .feed / feed-pad chrome. */
 		padding-left: 0;
 		padding-right: 0;
 		min-height: 40vh;
@@ -208,7 +208,7 @@
 		padding-bottom: 18px;
 	}
 
-	/* Flat section labels — no rounded boxed header chrome. */
+	/* Flat section labels - no rounded boxed header chrome. */
 	.photo-eyebrow {
 		display: flex;
 		align-items: center;

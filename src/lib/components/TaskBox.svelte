@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Status box — accent-1 (closed) / accent-2 (progress).
+	 * Status box - accent-1 (closed) / accent-2 (progress).
 	 * Planned: grayscale plate + center dot.
 	 * `embedded`: glyph only (no plate) for use inside meta pills.
 	 */
@@ -69,7 +69,7 @@
 			/>
 		</svg>
 	{:else if state === 'empty'}
-		<!-- Canceled-style plate, no glyph — used for unset mail→task chrome -->
+		<!-- Canceled-style plate, no glyph - used for unset mail→task chrome -->
 	{:else if state === 'planned'}
 		<span
 			class="plan-dot"

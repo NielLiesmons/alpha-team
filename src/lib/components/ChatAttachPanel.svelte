@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Composer attach expand — content-type selector + tab body.
+	 * Composer attach expand - content-type selector + tab body.
 	 * Lives inside the shared composer expand slot (not a floating glass card).
 	 */
 	import Camera from '$lib/components/icons/Camera.svelte';
@@ -134,7 +134,7 @@
 	function onTouchStart(e) {
 		const touch = e.changedTouches[0];
 		if (!touch) return;
-		/* Only claim dismiss from the pill track / top chrome — not the scrollable grid. */
+		/* Only claim dismiss from the pill track / top chrome - not the scrollable grid. */
 		const target = /** @type {HTMLElement | null} */ (e.target);
 		if (target?.closest?.('.attach-body')) {
 			touchStartY = null;
@@ -189,7 +189,7 @@
 		/>
 
 		<div class="pill-shell">
-			<!-- Outer recessed track — same family as Mail inbox SegmentedControl -->
+			<!-- Outer recessed track - same family as Mail inbox SegmentedControl -->
 			<div class="pill-track" role="tablist" aria-label={t('chat.attach')} data-h-scroll>
 				{#each items as item (item.kind)}
 					{@const on = tab === item.kind}
@@ -308,7 +308,7 @@
 		box-sizing: border-box;
 	}
 
-	/* Composer expand — panel recess (not mail inbox page track) */
+	/* Composer expand - panel recess (not mail inbox page track) */
 	.pill-track {
 		display: flex;
 		align-items: stretch;

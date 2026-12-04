@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * ArrowDown — Alpha Chat `ic_polli_arrow_down` path (viewport 11×14).
+	 * ArrowDown - Alpha Chat `ic_polli_arrow_down` path (viewport 11×14).
 	 * Do not reshape the `d` geometry; stroke via currentColor only.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */

@@ -1,5 +1,5 @@
 /**
- * Shared Planning timeframe — used by AppShell chrome + the gantt page.
+ * Shared Planning timeframe - used by AppShell chrome + the gantt page.
  * Viewport shows exactly one unit of the selected zoom.
  */
 

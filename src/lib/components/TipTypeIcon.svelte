@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Content-type glyph for tip rows.
-	 * Outer slot is a fixed square; PNG/SVG fill it via contain — never overflow either axis.
+	 * Outer slot is a fixed square; PNG/SVG fill it via contain - never overflow either axis.
 	 */
 	import NavIcon from '@alpha/ui/NavIcon.svelte';
 	import { navPngUrl } from '@alpha/ui/nav-png.js';

@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Canonical feed / list empty — match Mail + Chat:
+	 * Canonical feed / list empty - match Mail + Chat:
 	 * large centered title (~1.65rem / --fg-33) + quiet body (14px / --fg-16).
 	 * Never include a CTA; create flows live elsewhere in chrome.
 	 *

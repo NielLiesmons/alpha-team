@@ -24,7 +24,7 @@ export function projectLifecycle(project, taskList = []) {
 }
 
 /**
- * @deprecated Prefer projectLifecycle — kept as alias for call sites mid-migration.
+ * @deprecated Prefer projectLifecycle - kept as alias for call sites mid-migration.
  * @param {string} projectId
  * @param {Array<{ status?: string, project_ids?: string[], targets?: { id: string }[] }>} taskList
  * @returns {'active' | 'archived'}

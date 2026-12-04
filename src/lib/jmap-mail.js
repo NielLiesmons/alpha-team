@@ -3,7 +3,7 @@
  * Auth: HTTP Basic with mailbox email + password (or app password).
  *
  * Browser calls are same-origin `/jmap/*` (Vite proxy in dev; Caddy on team.{apex}
- * in prod). Direct mail.{apex} fetch fails with NetworkError — no CORS.
+ * in prod). Direct mail.{apex} fetch fails with NetworkError - no CORS.
  */
 
 import { MAIL_FOLDER_ROLES } from './mail-view.svelte.js';
@@ -426,7 +426,7 @@ export function groupMailThreads(messages, me) {
 		msgs.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
 		const first = msgs[0];
 		const latest = msgs[msgs.length - 1];
-		/* Card avatar/name: original first sender — not the latest reply author.
+		/* Card avatar/name: original first sender - not the latest reply author.
 		 * If we started the thread, prefer the first To recipient (or first inbound). */
 		let authorEmail = first.from;
 		let authorName = first.from_name || '';
@@ -726,7 +726,7 @@ export async function sendJmapMail(email, password, input) {
 	const scheduleFuture = Number.isFinite(scheduleMs) && scheduleMs > Date.now() + 5_000;
 
 	if (scheduleFuture) {
-		/* Save as draft only — server-side snooze varies by provider. */
+		/* Save as draft only - server-side snooze varies by provider. */
 		const res = await jmapCall(
 			apiUrl,
 			email,
@@ -774,7 +774,7 @@ export async function sendJmapMail(email, password, input) {
 		};
 	}
 
-	/* Exactly one create + one submit — never a second EmailSubmission. */
+	/* Exactly one create + one submit - never a second EmailSubmission. */
 	const res = await jmapCall(
 		apiUrl,
 		email,
@@ -917,7 +917,7 @@ export async function moveJmapEmailsToRole(email, password, emailIds, role, mail
 			}
 			update[id] = patch;
 		} else {
-			/* Unknown current boxes — replace with target only. */
+			/* Unknown current boxes - replace with target only. */
 			update[id] = { mailboxIds: { [targetId]: true } };
 		}
 	}

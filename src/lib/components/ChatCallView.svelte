@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Full-page call setup + in-call UI — replaces chat feed in the same panel slot.
+	 * Full-page call setup + in-call UI - replaces chat feed in the same panel slot.
 	 * Owns SheetTopbar (list-top is hidden while open) so X is never under shell chrome.
 	 */
 	import Camera from '$lib/components/icons/Camera.svelte';
@@ -154,7 +154,7 @@
 <style>
 	/*
 	 * Clear floating list-top while this view is mounted (X must not sit under Chat chrome).
-	 * :has is the reliable path — AppShell listTopHidden is a belt-and-suspenders.
+	 * :has is the reliable path - AppShell listTopHidden is a belt-and-suspenders.
 	 */
 	:global(.list-col:has(.call-view) > .list-top) {
 		display: none !important;

@@ -1,6 +1,6 @@
 /**
  * Space-wide bootstrap secrets on Drive (`meta/space-secrets.json`).
- * Shared family root already grants every member the same cryptree — this file
+ * Shared family root already grants every member the same cryptree - this file
  * lets invites / reinstalls hydrate mailbox + publications tokens without
  * typing them in Settings.
  *
@@ -158,7 +158,7 @@ export async function hydrateDeviceFromSpaceSecrets(session, email, deps) {
 	const pw = e && doc.mailboxes[e] ? doc.mailboxes[e] : '';
 	const localPw =
 		typeof deps.getMailboxPassword === 'function' ? String(deps.getMailboxPassword(e) || '').trim() : '';
-	/* Gap-fill only — invite redeem sets local first; boot must not clobber Niel. */
+	/* Gap-fill only - invite redeem sets local first; boot must not clobber Niel. */
 	if (pw && !localPw) deps.setMailboxPassword(e, pw);
 	const tok = doc.adminToken || '';
 	if (tok && !deps.getAdminToken()) deps.setAdminToken(tok);

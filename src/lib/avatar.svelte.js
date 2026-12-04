@@ -52,7 +52,7 @@ export async function warmAvatarUrlsFromCache() {
 	await Promise.all(
 		paths.map((p) => ensureAvatarUrl(/** @type {string} */ (p), { localOnly: true }))
 	);
-	/* Network fill-in for misses — don't block boot. */
+	/* Network fill-in for misses - don't block boot. */
 	hydrateAvatarUrls();
 }
 
@@ -111,7 +111,7 @@ export async function setMemberPicture(email, file) {
 	const session = activeSession();
 	if (!session) throw new Error('Connect Drive before setting a profile picture.');
 	const m = memberFor(email);
-	if (!m) throw new Error('Unknown member — pick a profile first.');
+	if (!m) throw new Error('Unknown member - pick a profile first.');
 	const path = await putAvatarImage(session, file);
 	await upsertMember({ ...m, picture: path });
 	await ensureAvatarUrl(path);

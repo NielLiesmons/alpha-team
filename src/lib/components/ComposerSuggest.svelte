@@ -238,7 +238,7 @@
 
 	/*
 	 * Self-bind so parents don't need component method exports.
-	 * Do NOT depend on `value` — rebinding listeners + microtask sync on every
+	 * Do NOT depend on `value` - rebinding listeners + microtask sync on every
 	 * keystroke was a main-thread tax (typing lag even with nobody else online).
 	 * Input/click/keyup already drive syncFromInput; `value` is choose() fallback.
 	 */

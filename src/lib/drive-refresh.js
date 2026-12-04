@@ -86,7 +86,7 @@ function beginTitleSpinForRoute(dirty, tipMismatch) {
 }
 
 /**
- * Urgent path — paint / refresh chat feed only.
+ * Urgent path - paint / refresh chat feed only.
  */
 export async function refreshChatUrgent() {
 	const session = activeSession();
@@ -95,7 +95,7 @@ export async function refreshChatUrgent() {
 }
 
 /**
- * Heavy domains after chat — counters, notes, mail.
+ * Heavy domains after chat - counters, notes, mail.
  * Safe to fire-and-forget once chat has settled.
  */
 export async function refreshBackgroundDrive() {
@@ -109,13 +109,13 @@ export async function refreshBackgroundDrive() {
 	}
 
 	hydrateChangeSummaryLocal(session);
-	/* Do not flip global syncing — title chrome is section-scoped via beginSync. */
+	/* Do not flip global syncing - title chrome is section-scoped via beginSync. */
 	driveSession.error = null;
 
 	try {
 		const { chatUi } = await import('./chat.svelte.js');
 		const { mailUi } = await import('./mail.svelte.js');
-		/* Yield while a send is in flight — don't steal bandwidth / thrash mail UI. */
+		/* Yield while a send is in flight - don't steal bandwidth / thrash mail UI. */
 		for (let i = 0; i < 40 && (chatUi.posting || mailUi.sending); i++) {
 			await new Promise((r) => setTimeout(r, 50));
 		}
@@ -138,7 +138,7 @@ export async function refreshBackgroundDrive() {
 			setSyncRatio(1, 1);
 			return;
 		}
-		/* No tip (offline) but we have local data — keep it. */
+		/* No tip (offline) but we have local data - keep it. */
 		if (!tip && hasLocalWorkspace()) {
 			setSyncRatio(1, 1);
 			return;
@@ -228,7 +228,7 @@ export async function refreshAllDrive() {
 	if (!session) return;
 
 	if (isOffline() && hasLocalWorkspace()) {
-		/* Still refresh chat from local cache path if any — skip network crawl. */
+		/* Still refresh chat from local cache path if any - skip network crawl. */
 		try {
 			await refreshChatFeed();
 		} catch {
@@ -240,7 +240,7 @@ export async function refreshAllDrive() {
 	}
 
 	hydrateChangeSummaryLocal(session);
-	/* Keep global syncing false — title chrome is section-scoped via beginSync. */
+	/* Keep global syncing false - title chrome is section-scoped via beginSync. */
 	driveSession.error = null;
 
 	try {
@@ -257,7 +257,7 @@ export async function refreshAllDrive() {
 		/* Title chrome: spin the open section for the whole refresh (boot). */
 		const route = currentSection();
 		if (route) beginSync('', [route]);
-		/* Chat always first — never wait on workspace crawl. */
+		/* Chat always first - never wait on workspace crawl. */
 		await refreshChatFeed();
 		setSyncRatio(0.18, 1);
 		void refreshMembersAndAvatars().catch(() => {});

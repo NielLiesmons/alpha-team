@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Heart — Zapstore path (author geometry), stroked outline (not filled).
+	 * Heart - Zapstore path (author geometry), stroked outline (not filled).
 	 * Stroke width matches Reply (1.4).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */

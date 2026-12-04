@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Add Profile — paste invite / profile code (WelcomeGate UX) inside DS Modal.
+	 * Add Profile - paste invite / profile code (WelcomeGate UX) inside DS Modal.
 	 * Admin account creation lives in Team → Create member, not here.
 	 */
 	import { tick } from 'svelte';
@@ -132,7 +132,7 @@
 		try {
 			const session = await decodeInvite(invitePayload, invitePass);
 			if (!session.email) {
-				throw new Error('This invite has no profile — ask for a new member invite QR.');
+				throw new Error('This invite has no profile - ask for a new member invite QR.');
 			}
 			progressPct = 40;
 			const ok = await health(session);

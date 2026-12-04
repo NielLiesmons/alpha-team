@@ -8,7 +8,7 @@
  */
 export function formatMetricValue(value, unit) {
 	const n = typeof value === 'number' ? value : Number(value);
-	if (!Number.isFinite(n)) return '—';
+	if (!Number.isFinite(n)) return ' - ';
 	const u = String(unit || '').trim();
 	if (isEurUnit(u)) {
 		return new Intl.NumberFormat(undefined, {

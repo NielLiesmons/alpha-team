@@ -24,7 +24,7 @@
 	/* Design-px → rem so stack geometry tracks --ui-scale with ProfilePic. */
 	const overlapRem = $derived(`${metrics.overlap / 16}rem`);
 	const heightRem = $derived(`${metrics.height / 16}rem`);
-	/* Keep numeric 0 — `{#if text}` is false for number 0. */
+	/* Keep numeric 0 - `{#if text}` is false for number 0. */
 	const pillLabel = $derived(text == null || text === '' ? '' : String(text));
 </script>
 
@@ -155,7 +155,7 @@
 		font-size: 0.8125rem;
 		font-weight: 600;
 		line-height: 1;
-		/* Never monospace / tabular figures — counts use the same UI type as labels. */
+		/* Never monospace / tabular figures - counts use the same UI type as labels. */
 		font-variant-numeric: normal;
 		font-family: inherit;
 		color: var(--white66, var(--fg-66, color-mix(in srgb, var(--fg, var(--ink)) 66%, transparent)));

@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Pointy-top hexagon for a project.
-	 * Lifecycle: active | archived — stroke is always neutral (no accent).
+	 * Lifecycle: active | archived - stroke is always neutral (no accent).
 	 */
 	import { isProjectImageIcon } from '$lib/project-status.js';
 

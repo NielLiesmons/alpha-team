@@ -18,12 +18,12 @@
 }
 
 /*
- * Alpha Team — poles, glass, accents: @alpha/ui/tokens.css (no local duplicate).
+ * Alpha Team - poles, glass, accents: @alpha/ui/tokens.css (no local duplicate).
  * Ovo for letter-mail hero preview. Legacy --white* / --ink* live in tokens.
  */
 
 :root {
-	/* UI scale — set by ui-scale.svelte.js; rem root (no CSS zoom) */
+	/* UI scale - set by ui-scale.svelte.js; rem root (no CSS zoom) */
 	--ui-scale: 1;
 }
 
@@ -34,7 +34,7 @@
 	:root[data-theme='light'] {
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		/* --scrim: inherit desktop ink/bg recipe from tokens — no light --bg wash */
+		/* --scrim: inherit desktop ink/bg recipe from tokens - no light --bg wash */
 	}
 }
 
@@ -46,13 +46,13 @@
 }
 
 /*
- * UI scale (Settings → Appearance) — single source of truth.
- * Factors: ui-scale.svelte.js — Mobile Normal 1.07 · Desktop Normal 1.00
+ * UI scale (Settings → Appearance) - single source of truth.
+ * Factors: ui-scale.svelte.js - Mobile Normal 1.07 · Desktop Normal 1.00
  * (Small 0.95 / Large 1.18). Applied as --ui-scale on :root / html.
  *
  * Rem-root scales type + rem chrome together. Prefer rem / --chrome-* tokens
- * for paddings, pills, icons — not rem text with fixed px chrome.
- * Never set a fixed px font-size on html/body/.app — that resets the scale.
+ * for paddings, pills, icons - not rem text with fixed px chrome.
+ * Never set a fixed px font-size on html/body/.app - that resets the scale.
  * Not CSS zoom (breaks FloatPanel / overlays / clientX).
  */
 html {
@@ -96,7 +96,7 @@ label {
 }
 
 /*
- * Count / badge / numeric chrome — Inter only.
+ * Count / badge / numeric chrome - Inter only.
  * Culprit: Ovo (letter-mail display) + tabular/oldstyle figure features
  * leaking onto counts made "1" look like a serif display face. Keep Ovo
  * scoped to MailHeroEditor; force Inter + lining figures everywhere else.
@@ -257,7 +257,7 @@ h2 {
 	align-items: center;
 	gap: 10px;
 	width: auto;
-	/* Equal L/R inset — same as card-stack outer gutter (+ header’s own pad). */
+	/* Equal L/R inset - same as card-stack outer gutter (+ header’s own pad). */
 	margin: 0 10px;
 	padding: 6px 10px;
 	border: 0;
@@ -628,9 +628,9 @@ table.data tr.selected td {
 	padding: 0;
 }
 
-/* List column scrollport — pad so rows clear then pass under floating list-top.
+/* List column scrollport - pad so rows clear then pass under floating list-top.
    Structure: .list-col > .ptr > .pane-inner > .feed|.fill
-   Exclude chat `.messages` — it owns composer clearance via --composer-clear. */
+   Exclude chat `.messages` - it owns composer clearance via --composer-clear. */
 .list-col:has(.feed) .feed:not(.messages),
 .list-col:has(.fill) .fill,
 .pane:has(.feed) .feed:not(.messages),
@@ -652,7 +652,7 @@ table.data tr.selected td {
 	overflow: hidden;
 }
 
-/* Selected feed rows — always --fg-4 (Chat / Notes / Tasks / …). See ADR §3c. */
+/* Selected feed rows - always --fg-4 (Chat / Notes / Tasks / …). See ADR §3c. */
 .task-card.selected,
 .project-card.selected,
 .enterprise-card.selected,
@@ -703,7 +703,7 @@ table.data tr.selected td {
  * Swipe-left archive reveal (Mail / Tasks / Notes feed rows).
  * Action inserts .swipe-archive-reveal; width = opened gap only (JS).
  * --swipe-p is 0..1 toward maxPx; --swipe-fade is 0..1 over first ~24px.
- * Filled Archive only, subtle ink — never a label, never under the card, never accent-3.
+ * Filled Archive only, subtle ink - never a label, never under the card, never accent-3.
  */
 .swipe-archive-reveal {
 	position: absolute;

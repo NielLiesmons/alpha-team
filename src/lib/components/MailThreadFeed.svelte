@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Mail thread panels only — private chat lives in CommentThread (FAB panel),
+	 * Mail thread panels only - private chat lives in CommentThread (FAB panel),
 	 * same pattern as Tasks / Notes / Projects.
 	 */
 	import { tick } from 'svelte';
@@ -487,7 +487,7 @@
 										onclick={(e) => toggleRecipientsMenu(quoteId, e.currentTarget, e)}
 									>
 										<span class="to-label">{t('mail.to')}:</span>
-										{toLine || '—'}
+										{toLine || ' - '}
 										{#if ccPeople.length}
 											<span class="cc-count"
 												>{t('mail.ccCount', { count: ccPeople.length })}</span
@@ -496,9 +496,7 @@
 									</button>
 								{:else}
 									<p class="mail-panel-to static">
-										<span class="to-label">{t('mail.to')}:</span>
-										—
-									</p>
+										<span class="to-label">{t('mail.to')}:</span> - </p>
 								{/if}
 							</div>
 						</div>
@@ -717,7 +715,7 @@
 
 	@media (max-width: 767px) {
 		.mail-feed {
-			/* Same as Notes/Tasks .body — not full ChromeMobileBar 88px (that overshoots) */
+			/* Same as Notes/Tasks .body - not full ChromeMobileBar 88px (that overshoots) */
 			padding: var(--detail-scroll-pad-top-mobile, calc(56px + env(safe-area-inset-top, 0px)))
 				14px
 				max(
@@ -1148,7 +1146,7 @@
 		margin-bottom: 0;
 	}
 
-	/* Accidental trailing empties from clients — hide leftover chrome. */
+	/* Accidental trailing empties from clients - hide leftover chrome. */
 	.mail-prose :global(br:last-child),
 	.mail-prose :global(div:last-child:empty),
 	.mail-prose :global(p:last-child:empty) {
@@ -1286,7 +1284,7 @@
 	}
 
 	.mail-reply-field:hover {
-		/* No hover wash — field chrome stays quiet */
+		/* No hover wash - field chrome stays quiet */
 		color: var(--fg-33);
 		background: color-mix(in srgb, var(--fg) 2.5%, transparent);
 	}

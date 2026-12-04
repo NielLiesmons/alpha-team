@@ -261,7 +261,7 @@
 		if (!nextSubject || !nextBody) return;
 		const slug = siteSlug;
 		if (!slug) {
-			err = 'No public post slug yet — publish the letter first so it lands on the site.';
+			err = 'No public post slug yet - publish the letter first so it lands on the site.';
 			return;
 		}
 		busy = true;
@@ -376,7 +376,7 @@
 							<span>{p.name}</span>
 						</button>
 					{/each}
-					<p class="publisher-note">Sends from news@… — picker is attribution only.</p>
+					<p class="publisher-note">Sends from news@… - picker is attribution only.</p>
 				</div>
 			{/snippet}
 		</MailHeroEditor>
@@ -405,7 +405,7 @@
 				{#each audiences as a (a.id)}
 					<option value={a.id}>
 						{a.title}{#if a.is_default}
-							({t('aud.default')}){/if} — {a.member_count ?? 0}
+							({t('aud.default')}){/if} - {a.member_count ?? 0}
 					</option>
 				{:else}
 					<option value="subscribers">{t('aud.default')}</option>
@@ -431,7 +431,7 @@
 		<p class="err" role="alert">{err}</p>
 	{/if}
 	{#if editingPostSlug || editingCampaign?.status === 'sent'}
-		<p class="hint">Saves the website article only — subscribers are not re-emailed.</p>
+		<p class="hint">Saves the website article only - subscribers are not re-emailed.</p>
 	{/if}
 
 	<div class="sheet-bottom">

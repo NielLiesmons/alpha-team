@@ -1,5 +1,5 @@
 /**
- * Chat A/V calls — LiveKit media + realtime bus signaling (ADR-chat-calls).
+ * Chat A/V calls - LiveKit media + realtime bus signaling (ADR-chat-calls).
  */
 
 import { Room, RoomEvent, Track } from 'livekit-client';
@@ -59,7 +59,7 @@ function spaceId() {
 async function callsApi(path, init = {}) {
 	const token = await resolveAdminToken();
 	if (!token) {
-		throw new Error('Admin API token required — open Settings → Publications and paste the token once');
+		throw new Error('Admin API token required - open Settings → Publications and paste the token once');
 	}
 	return adminApi(path, init);
 }

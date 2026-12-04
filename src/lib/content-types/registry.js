@@ -3,7 +3,7 @@
  * Packages live in alpha-drive/content-types/; this module mirrors them for the Admin host.
  *
  * Chat cards: icon + type_name + title + optional summary / activity only.
- * No custom bubble JS/CSS from packages — see ADR-content-type-packages.
+ * No custom bubble JS/CSS from packages - see ADR-content-type-packages.
  */
 
 /** @typedef {'native' | 'frame'} OpenMode */
@@ -173,7 +173,7 @@ export const FIRST_PARTY_CONTENT_TYPES = [
 		entity_schema: 'alpha.git_repo/1',
 		drive_root: 'git_repos/',
 		first_party: true,
-		/* Opens the forge (git.{apex} or external) — packfiles are not on Drive. */
+		/* Opens the forge (git.{apex} or external) - packfiles are not on Drive. */
 		open: { mode: 'native', native_route: '{web_url}' },
 		chat: {
 			schema: 'alpha.content_type_chat/1',

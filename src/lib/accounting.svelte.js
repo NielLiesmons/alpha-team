@@ -1,5 +1,5 @@
 /**
- * Accounting browse — Player-style categories in the list column; detail shows the list.
+ * Accounting browse - Player-style categories in the list column; detail shows the list.
  */
 
 import { buildMetricContext, resolveEnterpriseOutput } from './table-metrics.js';

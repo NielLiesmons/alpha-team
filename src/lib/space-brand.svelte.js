@@ -1,8 +1,8 @@
 /**
- * Space brand icon — square PNG on Drive, used for welcome / favicon / PWA / nav.
+ * Space brand icon - square PNG on Drive, used for welcome / favicon / PWA / nav.
  *
  * Layout:
- *   meta/brand.json       alpha.brand/1 — icon_path + optional name
+ *   meta/brand.json       alpha.brand/1 - icon_path + optional name
  *   meta/space-icon.png   square PNG (512, transparency kept)
  */
 
@@ -88,7 +88,7 @@ export async function encodeSpaceIconPng(file, size = SPACE_ICON_SIZE) {
 			const img = await new Promise((resolve, reject) => {
 				const el = new Image();
 				el.onload = () => resolve(el);
-				el.onerror = () => reject(new Error('Couldn’t read that image — try a square PNG'));
+				el.onerror = () => reject(new Error('Couldn’t read that image - try a square PNG'));
 				el.src = url;
 			});
 			width = img.naturalWidth || img.width;
@@ -164,7 +164,7 @@ async function persistPublicSpaceIcon(data) {
 			})
 		);
 	} catch {
-		/* ignore — apple-touch still gets a data URL below */
+		/* ignore - apple-touch still gets a data URL below */
 	}
 }
 
@@ -225,7 +225,7 @@ export function applyDocumentIcons(url) {
 		el.href = linkHref;
 	}
 
-	/* Tab favicons can keep blob:/http — iOS homescreen cannot. */
+	/* Tab favicons can keep blob:/http - iOS homescreen cannot. */
 	upsertLink('icon', '192x192');
 	upsertLink('icon', '512x512');
 
@@ -237,7 +237,7 @@ export function applyDocumentIcons(url) {
 
 	const paintManifest = (/** @type {string} */ iconSrc) => {
 		/*
-		 * Homescreen icon must not be blob: — iOS Add to Home cannot fetch it.
+		 * Homescreen icon must not be blob: - iOS Add to Home cannot fetch it.
 		 * Prefer data: (iOS 26+ / embedded) and same-origin Cache/SW path.
 		 */
 		const publicSrc =
@@ -391,7 +391,7 @@ export async function loadSpaceBrand(session) {
 		space.iconUrl = url;
 		applyDocumentIcons(url);
 	} catch {
-		/* No brand yet — keep host favicon / bundled default. */
+		/* No brand yet - keep host favicon / bundled default. */
 		syncSpaceBrandDefaults();
 	} finally {
 		spaceBrand.ready = true;

@@ -149,7 +149,7 @@
 	}
 
 	const selection = $derived(ui.selection);
-	/** Chat detail only while actually on /chat — never leak notifs into Mail/Photos. */
+	/** Chat detail only while actually on /chat - never leak notifs into Mail/Photos. */
 	const onChatSection = $derived($page.url.pathname.startsWith('/chat'));
 	const chatNotifsOpen = $derived(
 		onChatSection &&
@@ -739,13 +739,13 @@
 			void persistDraft();
 		}
 		clearSelection();
-		/* Chat feed lives in the list column — don't reopen it as a detail pane. */
+		/* Chat feed lives in the list column - don't reopen it as a detail pane. */
 	}
 
 	/** Keep body mounted through the mobile slide-out so the panel doesn’t blank mid-transition. */
 	let renderBody = $state(false);
 	let panelOpen = $state(false);
-	/** Notifications filter (Chat 3rd column) — same chrome filter pattern as list pages. */
+	/** Notifications filter (Chat 3rd column) - same chrome filter pattern as list pages. */
 	let activityFilter = $state(/** @type {'all' | 'reaction' | 'reply' | 'assigned'} */ ('all'));
 
 	const activityFilterOptions = $derived.by(() => {
@@ -861,7 +861,7 @@
 			const dy = touch.clientY - startY;
 			if (!claimed) {
 				if (Math.abs(dx) < CLAIM && Math.abs(dy) < CLAIM) return;
-				/* Vertical wins — abandon (scroll / PTR). */
+				/* Vertical wins - abandon (scroll / PTR). */
 				if (Math.abs(dy) >= Math.abs(dx) * 0.85 || dx < 0) {
 					tracking = false;
 					detailDrag = null;
@@ -887,7 +887,7 @@
 			detailDrag = null;
 			if (!shouldClose) return;
 			/*
-			 * Comments overlay owns the top history entry — one back closes
+			 * Comments overlay owns the top history entry - one back closes
 			 * comments only; leave the publication / detail open.
 			 */
 			if (commentsHistoryActive()) {
@@ -913,7 +913,7 @@
 		const section = sectionForPath(
 			typeof location !== 'undefined' ? location.pathname : ''
 		);
-		/* Section-local only — never spin off global driveSession.syncing. */
+		/* Section-local only - never spin off global driveSession.syncing. */
 		return Boolean(section && isSectionSyncing(section));
 	});
 </script>
@@ -1859,7 +1859,7 @@
 				<p class="prose">{ledger.memo}</p>
 			{/if}
 			<p class="muted">
-				{ledger.account_code} — {ledger.account_title}
+				{ledger.account_code} - {ledger.account_title}
 				{#if ledger.cost_behavior && ledger.cost_behavior !== 'none'}
 					· {ledger.cost_behavior}
 				{/if}
@@ -2317,7 +2317,7 @@
 		word-break: break-word;
 	}
 
-	/* Match chat-channel-body: zero body pad — feed owns clear + fades under chrome */
+	/* Match chat-channel-body: zero body pad - feed owns clear + fades under chrome */
 	.body.mail-thread-body {
 		overflow: hidden;
 		padding: 0;
@@ -2378,7 +2378,7 @@
 		overflow: hidden;
 	}
 
-	/* Floating detail header — solid control row; fade veil only as content scrolls under.
+	/* Floating detail header - solid control row; fade veil only as content scrolls under.
 	   :global so Table/Metric/View detail children share the same chrome. */
 	:global(.detail .detail-top) {
 		position: absolute;
@@ -2573,7 +2573,7 @@
 	}
 
 	.note-editor-pad {
-		/* Match task .prose — 4px under meta pills; FAB clearance via .body padding */
+		/* Match task .prose - 4px under meta pills; FAB clearance via .body padding */
 		padding: 4px 0 16px;
 		flex: 1;
 		min-height: 0;
@@ -2603,7 +2603,7 @@
 		gap: 6px;
 	}
 
-	/* Glass chrome only on detail top-bar hits — not status/priority pickers in the body */
+	/* Glass chrome only on detail top-bar hits - not status/priority pickers in the body */
 	:global(.detail .detail-top .icon-hit) {
 		width: 28px;
 		height: 28px;
@@ -2665,7 +2665,7 @@
 		gap: 0;
 	}
 
-	/* Nested entity bodies (View/Table/Metric/Form) — desktop side inset */
+	/* Nested entity bodies (View/Table/Metric/Form) - desktop side inset */
 	:global(.detail > .body) {
 		box-sizing: border-box;
 	}
@@ -2704,7 +2704,7 @@
 		min-height: 0;
 	}
 
-	/* Notifications = list feed in the 3rd col — same zero inset as chat-channel. */
+	/* Notifications = list feed in the 3rd col - same zero inset as chat-channel. */
 	.body.chat-activity-body {
 		overflow: hidden;
 		width: 100%;
@@ -2848,7 +2848,7 @@
 		box-sizing: border-box;
 	}
 
-	/* Overlay FAB — floats on panel; clearance via last-row pad (no glass/stroke/hover). */
+	/* Overlay FAB - floats on panel; clearance via last-row pad (no glass/stroke/hover). */
 	.view-all-fab {
 		position: absolute;
 		right: 10px;
@@ -3010,7 +3010,7 @@
 		white-space: pre-wrap;
 	}
 
-	/* Placeholder only — never put this on aside.detail (was colliding with vacant). */
+	/* Placeholder only - never put this on aside.detail (was colliding with vacant). */
 	.empty-state {
 		flex: 1;
 		display: flex;
@@ -3054,7 +3054,7 @@
 		width: 100%;
 	}
 
-	/* Same gutters as list-top — not entity detail 24px. */
+	/* Same gutters as list-top - not entity detail 24px. */
 	:global(.detail .detail-top.notifs-top) {
 		padding: 0 10px 0 16px !important;
 	}
@@ -3092,7 +3092,7 @@
 			max-height: var(--app-height, 100dvh);
 			z-index: 55;
 			width: 100%;
-			/* Match mobile shell (desktop sidebar) — stay mounted off-screen for slide */
+			/* Match mobile shell (desktop sidebar) - stay mounted off-screen for slide */
 			background: var(--shell);
 			/* Progress 0 = off-screen right; 1 = fully covering. List underlay uses the same var. */
 			transform: translate3d(calc((1 - var(--detail-progress, 0)) * 100%), 0, 0)
@@ -3122,14 +3122,14 @@
 			transition: none;
 		}
 
-		/* Keep off-screen panel in the layer tree (no display:none — that kills slide) */
+		/* Keep off-screen panel in the layer tree (no display:none - that kills slide) */
 		.detail.vacant {
 			display: flex;
 		}
 
 		.bento {
 			grid-template-columns: 1fr;
-			/* Body already has 14px side inset — don’t double-pad */
+			/* Body already has 14px side inset - don’t double-pad */
 			padding: 8px 0 0;
 			gap: 10px;
 		}
@@ -3152,7 +3152,7 @@
 				);
 		}
 
-		/* Player feed scrolls under the mobile bar — pad inside PlayerDetail.feed */
+		/* Player feed scrolls under the mobile bar - pad inside PlayerDetail.feed */
 		.body.player-body {
 			padding-top: 0;
 			padding-bottom: 0;

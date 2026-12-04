@@ -249,7 +249,7 @@ export function isComposerWireEmpty(wire) {
 
 /**
  * Contenteditable empty chrome: browsers leave `<br>`, `<div><br></div>`, or ZWSP
- * after focus/blur/backspace — that inflates scrollHeight and trips multi-line layout.
+ * after focus/blur/backspace - that inflates scrollHeight and trips multi-line layout.
  * Clear to a truly empty root when wire has no visible text. Returns whether DOM changed.
  * @param {HTMLElement | null | undefined} root
  */

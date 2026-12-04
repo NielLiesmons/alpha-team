@@ -2,16 +2,16 @@
 
 Operator UI for an Alpha **Space** (team / family / SMB): Chat, Mail, Files, Tasks, Notes, Websites.
 
-Alpha = private Drive + Mail + Chat on your domain — open protocols, self-hostable where it matters.
+Alpha = private Drive + Mail + Chat on your domain - open protocols, self-hostable where it matters.
 
 ## Stack
 
 | Layer | Tech |
 |-------|------|
 | App | SvelteKit (static adapter) + Vite |
-| UI | `@alpha/ui` (tokens, shell, sheets, icons) — vendored or `file:` |
-| Private data | **alpha-drive** — browser encrypt/decrypt; server holds ciphertext only |
-| Public content | **alpha-api** — posts, RSS, audiences, campaigns |
+| UI | `@alpha/ui` (tokens, shell, sheets, icons) - vendored or `file:` |
+| Private data | **alpha-drive** - browser encrypt/decrypt; server holds ciphertext only |
+| Public content | **alpha-api** - posts, RSS, audiences, campaigns |
 | Mail | Stalwart JMAP via same-origin `/jmap` proxy → `mail.{apex}` |
 | Realtime | WebSocket bus on alpha-api (`/v1/realtime`) for chat tips / ephemeral |
 | Auth | Drive session cookie on `.{apex}` (shared with Player) |

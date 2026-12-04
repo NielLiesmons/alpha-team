@@ -38,7 +38,7 @@ export function syncThemeColor(surface = '--shell') {
 export function applyTheme(choice) {
 	const resolved = resolveTheme(choice);
 	document.documentElement.dataset.theme = resolved;
-	/* Nav drawer owns theme-color while open — don't fight it. */
+	/* Nav drawer owns theme-color while open - don't fight it. */
 	if (!document.documentElement.classList.contains('nav-menu-open')) {
 		syncThemeColor('--shell');
 	}

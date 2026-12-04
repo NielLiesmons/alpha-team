@@ -19,10 +19,10 @@
 	let projectIds = $state([]);
 	/** @type {string | null} */
 	let seededFor = $state(null);
-	/** Client id for this composer open — reused if Create is hit twice. */
+	/** Client id for this composer open - reused if Create is hit twice. */
 	let draftId = $state(/** @type {string | null} */ (null));
 	let saving = $state(false);
-	/** Latches until the next composer seed — survives sheet-outro double taps. */
+	/** Latches until the next composer seed - survives sheet-outro double taps. */
 	let submitted = $state(false);
 	let saveError = $state('');
 	/** @type {null | 'projects'} */
@@ -45,7 +45,7 @@
 			seededFor = null;
 			saveError = '';
 			bottomMenu = null;
-			/* Keep saving/submitted across close — sheet outro can still receive a
+			/* Keep saving/submitted across close - sheet outro can still receive a
 			 * second click; clearing flags here was double-creating Drive notes. */
 			return;
 		}

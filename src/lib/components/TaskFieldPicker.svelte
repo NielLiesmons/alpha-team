@@ -53,7 +53,7 @@
 	const ariaLabel = $derived(field === 'status' ? 'Set task status' : 'Set priority');
 	const valueLabel = $derived(options.find((o) => o.value === value)?.label ?? value);
 	const iconSize = $derived(variant === 'pill' ? 20 : size);
-	/** Unset TaskBox only — priority can exist on mail without a task. */
+	/** Unset TaskBox only - priority can exist on mail without a task. */
 	const statusUnset = $derived(field === 'status' && !taskId && Boolean(mailThread?.id));
 	const boxState = $derived(field === 'status' ? (statusUnset ? 'empty' : value) : value);
 	const priorityQuiet = $derived(field === 'priority' && !taskId && (value === 'none' || !value));
@@ -83,7 +83,7 @@
 				await patchTask(taskId, field === 'status' ? { status: next } : { priority: next });
 			} else if (mailThread?.id) {
 				if (field === 'priority') {
-					/* Mail-only urgency — do not promote to a task. */
+					/* Mail-only urgency - do not promote to a task. */
 					setMailPriority(mailThread.id, next);
 				} else {
 					/* Status / TaskBox is the only promote path. */
@@ -179,7 +179,7 @@
 		background: var(--fg-4);
 	}
 
-	/* Match DetailMetaPills .meta-pill — 32px like Publish / action buttons */
+	/* Match DetailMetaPills .meta-pill - 32px like Publish / action buttons */
 	.pill-hit {
 		gap: 6px;
 		height: 32px;

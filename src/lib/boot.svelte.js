@@ -5,7 +5,7 @@
  * Returning PWAs unlock the shell synchronously from localStorage so BootSplash
  * never blocks airplane-mode / warm opens. Prerender must not bake BootSplash
  * into static HTML (see +layout.svelte). app.html keeps the pre-module wave
- * until `.shell` mounts — hiding it on warm-boot left a blank screen (worse).
+ * until `.shell` mounts - hiding it on warm-boot left a blank screen (worse).
  */
 
 import { actor, loadActor } from './actor.svelte.js';
@@ -62,7 +62,7 @@ export function endInviteOnboarding() {
 	appBoot.onboarding = { active: false, spaceName: appBoot.onboarding.spaceName || '' };
 }
 
-/** Drive connected and identity chosen — show the operator shell. */
+/** Drive connected and identity chosen - show the operator shell. */
 export function isSignedIn() {
 	return Boolean(driveSession.connected && actor.email);
 }
@@ -110,13 +110,13 @@ export function unlockShellFromLocalSession() {
 	appBoot.error = '';
 	appBoot.stuck = false;
 	appBoot.ready = true;
-	/* Don’t gate Notes/Tasks/Chat lists on async IDB — cache hydrate already ran. */
+	/* Don’t gate Notes/Tasks/Chat lists on async IDB - cache hydrate already ran. */
 	appBoot.listsReady = true;
 	return true;
 }
 
 /**
- * Best-effort network work with a hard deadline — never block shell / offline.
+ * Best-effort network work with a hard deadline - never block shell / offline.
  * @template T
  * @param {Promise<T>} promise
  * @param {number} ms
@@ -138,7 +138,7 @@ function withTimeout(promise, ms) {
 export async function bootApp() {
 	appBoot.error = '';
 	appBoot.stuck = false;
-	/** Never leave BootSplash forever — blank dark/gray shell after crash. */
+	/** Never leave BootSplash forever - blank dark/gray shell after crash. */
 	const stuckTimer =
 		typeof window !== 'undefined'
 			? window.setTimeout(() => {
@@ -192,7 +192,7 @@ export async function bootApp() {
 			return;
 		}
 
-		// Player handoff: cookies already written — bounce back same-tab.
+		// Player handoff: cookies already written - bounce back same-tab.
 		if (isSignedIn() && redirectToReturnToIfAny()) {
 			appBoot.listsReady = true;
 			appBoot.stuck = false;
@@ -208,7 +208,7 @@ export async function bootApp() {
 			console.warn('chat cache hydrate', e);
 		}
 		try {
-			/* Sync before any notifications UI — hard refresh must not see seenAt=0. */
+			/* Sync before any notifications UI - hard refresh must not see seenAt=0. */
 			hydratePersonCursorsLocal();
 			void loadPersonCursors(activeSession());
 		} catch (e) {
@@ -232,12 +232,12 @@ export async function bootApp() {
 		}
 
 		try {
-			/* IDB can hang on some iOS PWA resumes — never block listsReady. */
+			/* IDB can hang on some iOS PWA resumes - never block listsReady. */
 			await withTimeout(hydrateWorkspaceFromCache(), 3_000);
 		} catch {
 			/* ignore */
 		}
-		/* Warm PFPs from IndexedDB before unlocking lists — small team, few blobs. */
+		/* Warm PFPs from IndexedDB before unlocking lists - small team, few blobs. */
 		try {
 			await withTimeout(warmAvatarUrlsFromCache(), 2_000);
 		} catch {
@@ -245,14 +245,14 @@ export async function bootApp() {
 		}
 		appBoot.listsReady = true;
 		ensurePendingFlushListeners();
-		/* Notification tap queued before session — open Chat + tip-wake ASAP. */
+		/* Notification tap queued before session - open Chat + tip-wake ASAP. */
 		try {
 			const { flushPendingPushOpen } = await import('./chat-sync.svelte.js');
 			flushPendingPushOpen();
 		} catch {
 			/* ignore */
 		}
-		/* Local-* outbox left pending after hard refresh — finish Drive persist. */
+		/* Local-* outbox left pending after hard refresh - finish Drive persist. */
 		try {
 			void resumeChatOutbox();
 		} catch {
@@ -266,12 +266,12 @@ export async function bootApp() {
 		if (isOffline()) {
 			driveSession.syncing = false;
 			driveSession.loading = false;
-			/* Empty IDB is still “ready” offline — show empty states, not forever skeleton. */
+			/* Empty IDB is still “ready” offline - show empty states, not forever skeleton. */
 			ui.entitiesReady = true;
 			return;
 		}
 
-		/* Online: secrets + feed catch-up in background — do not block shell. */
+		/* Online: secrets + feed catch-up in background - do not block shell. */
 		void (async () => {
 			try {
 				try {
@@ -319,7 +319,7 @@ export async function bootApp() {
 					console.warn('space secrets hydrate', e);
 				}
 
-				/* Session is up — pull Primary approvals from Drive so phone/desktop match. */
+				/* Session is up - pull Primary approvals from Drive so phone/desktop match. */
 				try {
 					const { syncApprovedContactsFromDrive } = await import('./mail-contacts.svelte.js');
 					await withTimeout(syncApprovedContactsFromDrive(), 4_000);
@@ -346,7 +346,7 @@ export async function bootApp() {
 					/* ignore */
 				}
 				void refreshBackgroundDrive().then(() => {
-					/* Opt-in demo seed only — never auto-seed customer Spaces. */
+					/* Opt-in demo seed only - never auto-seed customer Spaces. */
 					const seedEggs =
 						typeof import.meta !== 'undefined' &&
 						String(import.meta.env?.PUBLIC_SEED_EGGS_EXAMPLE || '').trim() === '1';
@@ -355,7 +355,7 @@ export async function bootApp() {
 					}
 				});
 			} catch {
-				/* errors land on driveSession / chatUi — local data stays */
+				/* errors land on driveSession / chatUi - local data stays */
 			}
 		})();
 	} catch (e) {

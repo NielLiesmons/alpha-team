@@ -76,7 +76,7 @@
 	/** @type {{ channelId?: string }} */
 	let { channelId = 'general' } = $props();
 
-	/* Sync before first paint — onMount is one frame too late (empty flash over cache). */
+	/* Sync before first paint - onMount is one frame too late (empty flash over cache). */
 	hydrateChatFeedFromCache();
 
 	let draft = $state('');
@@ -101,12 +101,12 @@
 	let voicePaused = $state(false);
 	let voiceLockArmed = $state(false);
 
-	/** Sticky pin — cleared when user scrolls away; gates auto-follow + resize snap. */
+	/** Sticky pin - cleared when user scrolls away; gates auto-follow + resize snap. */
 	let pinBottom = $state(true);
 	let showScrollFab = $state(false);
 	let pendingNewCount = $state(0);
 	/**
-	 * Visit-scoped unread boundary (captured on channel open) — in-feed chip + open scroll.
+	 * Visit-scoped unread boundary (captured on channel open) - in-feed chip + open scroll.
 	 * Survives deferred read-receipt writes for this visit.
 	 */
 	/** @type {string | null} */
@@ -121,12 +121,12 @@
 	let snapLock = 0;
 	/**
 	 * Only clear pinBottom after intentional leave-bottom gestures (wheel up / touch drag).
-	 * Tip-wake remounts clamp scrollTop→0 and must not unpin — that was the jump-to-top bug.
+	 * Tip-wake remounts clamp scrollTop→0 and must not unpin - that was the jump-to-top bug.
 	 */
 	let leaveBottomIntent = false;
 	/** @type {number | null} */
 	let touchY0 = null;
-	/** Finger down on the feed — suppress pin-resize snaps (rubber-band fight). */
+	/** Finger down on the feed - suppress pin-resize snaps (rubber-band fight). */
 	let feedTouching = false;
 	/** Briefly highlight a jumped-to quoted message. */
 	let highlightId = $state(/** @type {string | null} */ (null));
@@ -193,7 +193,7 @@
 		if (sel.kind === 'chat' && String(sel.id) === 'notifications') return false;
 		return true;
 	});
-	/** Pad morph only after a compact toggle — not on first enter to Chat. */
+	/** Pad morph only after a compact toggle - not on first enter to Chat. */
 	let wasCompact = $state(false);
 	$effect(() => {
 		if (compact) wasCompact = true;
@@ -214,7 +214,7 @@
 		return out;
 	}
 
-	/** Bubbles only — create-events are tip chrome, not cards. */
+	/** Bubbles only - create-events are tip chrome, not cards. */
 	function panelBubbles(/** @type {any[]} */ messages) {
 		return (messages || []).filter((m) => m?.kind !== 'event');
 	}
@@ -241,7 +241,7 @@
 		const seq = first?.ref?.seq;
 		if (typeof seq === 'number' && Number.isFinite(seq)) return seq > 0;
 
-		/* Legacy messages without seq — fall back to loaded comment thread. */
+		/* Legacy messages without seq - fall back to loaded comment thread. */
 		if (!refKey) return false;
 		commentsByKey; /* reactive */
 		const all = visibleChatMessages(commentsByKey[refKey] ?? []).filter(
@@ -271,7 +271,7 @@
 
 	onMount(() => {
 		mountedChannel = channelId;
-		/* Arm quiet tip poll only — open catch-up below owns the title wave. */
+		/* Arm quiet tip poll only - open catch-up below owns the title wave. */
 		startChatTipPoll({ skipForce: true });
 		/* Open WS + cache realtime module before first Send (hint/tip-wake stay sync). */
 		prefetchChatRealtime();
@@ -290,7 +290,7 @@
 		void refreshChatFeed({
 			/*
 			 * Local-first paint already happened above. This open catch-up always
-			 * tips the mailbox and shows the title wave once — even with warm cache.
+			 * tips the mailbox and shows the title wave once - even with warm cache.
 			 * Tip polls / live wakes stay quiet after this settles.
 			 */
 			quiet: false,
@@ -298,12 +298,12 @@
 		}).then(() => {
 			const nextTail = chronological.at(-1)?.id ? String(chronological.at(-1).id) : '';
 			lastTailId = nextTail;
-			/* Push deep-link still pending — keep trying; don't clobber with unread/bottom. */
+			/* Push deep-link still pending - keep trying; don't clobber with unread/bottom. */
 			if (peekPushScrollTarget()) {
 				void fulfillPushScroll();
 				return;
 			}
-			/* Re-anchor after hydrate — prefer first unread when still at open boundary. */
+			/* Re-anchor after hydrate - prefer first unread when still at open boundary. */
 			if (visitBoundaryChannel !== channelId || !visitFirstNewId) {
 				void anchorOpenScroll();
 			} else if (pinBottom) {
@@ -344,7 +344,7 @@
 		}
 		for (const key of keys) {
 			const [type, id] = key.split(':');
-			/* Skip only when a full load already settled — seed alone still needs reconcile. */
+			/* Skip only when a full load already settled - seed alone still needs reconcile. */
 			if (commentsByKey[key] != null && commentsSettledByKey[key]) continue;
 			/* untrack: loadComments must not re-subscribe this effect to commentsByKey writes. */
 			untrack(() => {
@@ -370,7 +370,7 @@
 	});
 
 	/*
-	 * iOS WebKit ignores overscroll-behavior on overflow:auto — rubber-band past
+	 * iOS WebKit ignores overscroll-behavior on overflow:auto - rubber-band past
 	 * the tip + pin-snap fight ≈ 2s hang. Non-passive touchmove clamps at max.
 	 */
 	$effect(() => {
@@ -391,7 +391,7 @@
 				touchY0 = null;
 				feedTouching = false;
 				/*
-				 * Wait out iOS rubber-band settle before remeasure — immediate
+				 * Wait out iOS rubber-band settle before remeasure - immediate
 				 * measure + pin-snap was the ~2s stale hang past the tip.
 				 */
 				setTimeout(() => measureScroll(), 120);
@@ -431,9 +431,8 @@
 
 	/*
 	 * Desktop: autofocus the composer once per channel open/switch so the caret
-	 * is ready without an extra click. Do not re-focus on tip-wake remounts —
-	 * that yanked the cursor mid-type whenever the catch-up wave ran.
-	 * Skip mobile — don’t fight the kb.
+	 * is ready without an extra click. Do not re-focus on tip-wake remounts - * that yanked the cursor mid-type whenever the catch-up wave ran.
+	 * Skip mobile - don’t fight the kb.
 	 */
 	let composerFocusedChannel = '';
 	$effect(() => {
@@ -458,7 +457,7 @@
 		});
 	});
 
-	/** Only follow the tail when pinned — never on reactions / mid-feed edits. */
+	/** Only follow the tail when pinned - never on reactions / mid-feed edits. */
 	$effect(() => {
 		const msgs = chronological;
 		const tail = msgs.at(-1);
@@ -469,7 +468,7 @@
 		}
 		if (!lastTailId) {
 			lastTailId = tailId;
-			/* First paint — prefer first-unread anchor over blind bottom. */
+			/* First paint - prefer first-unread anchor over blind bottom. */
 			void anchorOpenScroll();
 			return;
 		}
@@ -487,7 +486,7 @@
 		}
 	});
 
-	/* Typing rows grow the stack — keep pinned feeds on the bottom. */
+	/* Typing rows grow the stack - keep pinned feeds on the bottom. */
 	$effect(() => {
 		const n = presence.length;
 		if (!n || !pinBottom) return;
@@ -499,7 +498,7 @@
 		if (e.deltaY < 0) leaveBottomIntent = true;
 		const el = messagesEl;
 		if (!el) return;
-		/* Desktop wheel past tip — clamp (touch path uses attachFeedBottomClamp). */
+		/* Desktop wheel past tip - clamp (touch path uses attachFeedBottomClamp). */
 		if (e.deltaY > 0) {
 			const max = Math.max(0, el.scrollHeight - el.clientHeight);
 			if (el.scrollTop >= max - 1) {
@@ -516,7 +515,7 @@
 		if (pinBottom && !near && !leaveBottomIntent) {
 			/*
 			 * Tip-wake / keyed remounts clamp scrollTop→0. Stay pinned; ResizeObserver
-			 * + MutationObserver in attachFeedPinResize snap back — do not unpin here.
+			 * + MutationObserver in attachFeedPinResize snap back - do not unpin here.
 			 */
 			showScrollFab = false;
 			return;
@@ -568,7 +567,7 @@
 	async function fulfillPushScroll() {
 		const mid = peekPushScrollTarget();
 		if (!mid) return false;
-		/* Prefer cache paint — tip wake may still be in flight. */
+		/* Prefer cache paint - tip wake may still be in flight. */
 		if (!chatFeed.length) hydrateChatFeedFromCache();
 		pinBottom = false;
 		leaveBottomIntent = true;
@@ -597,7 +596,7 @@
 		if (peekPushScrollTarget()) {
 			const hit = await fulfillPushScroll();
 			if (hit) return;
-			/* Mid not in feed yet — stay unpinned; tip wake + effect will retry. */
+			/* Mid not in feed yet - stay unpinned; tip wake + effect will retry. */
 			pinBottom = false;
 			leaveBottomIntent = true;
 			return;
@@ -621,7 +620,7 @@
 			pinBottom = false;
 			leaveBottomIntent = true;
 			/*
-			 * Acknowledge as soon as we present the unread boundary — optimistic
+			 * Acknowledge as soon as we present the unread boundary - optimistic
 			 * local read_by + durable flush so leave/re-enter does not replay FAB.
 			 */
 			void flushReadReceipts();
@@ -647,7 +646,7 @@
 		const root = messagesEl;
 		const target = root?.querySelector(`[data-chat-bubble="${CSS.escape(id)}"]`);
 		if (!(target instanceof HTMLElement)) {
-			/* Bubble may be inside a panel — try anchor wrappers. */
+			/* Bubble may be inside a panel - try anchor wrappers. */
 			const anchor = root?.querySelector(`[data-msg-id="${CSS.escape(id)}"]`);
 			if (anchor instanceof HTMLElement) {
 				snapLock++;
@@ -805,7 +804,7 @@
 		leaveBottomIntent = false;
 		showScrollFab = false;
 		pendingNewCount = 0;
-		/* Sync snap only — goBottom’s tick()/double-rAF/measureScroll fought first paint. */
+		/* Sync snap only - goBottom’s tick()/double-rAF/measureScroll fought first paint. */
 		if (messagesEl) {
 			messagesEl.scrollTop = Math.max(0, messagesEl.scrollHeight - messagesEl.clientHeight);
 		}
@@ -1173,7 +1172,7 @@
 		overflow: auto;
 		-webkit-overflow-scrolling: touch;
 		/*
-		 * none alone is insufficient on iOS WebKit — attachFeedBottomClamp
+		 * none alone is insufficient on iOS WebKit - attachFeedBottomClamp
 		 * preventDefaults past the tip. Keep none as a desktop/Chrome assist.
 		 */
 		overscroll-behavior-y: none;
@@ -1181,7 +1180,7 @@
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;
-		/* No class "feed" — app.css list feed-pad would crush bottom to 36px. */
+		/* No class "feed" - app.css list feed-pad would crush bottom to 36px. */
 		padding: 56px 24px var(--composer-clear, calc(120px + env(safe-area-inset-bottom, 0px)));
 	}
 
@@ -1257,7 +1256,7 @@
 	.stack {
 		display: flex;
 		flex-direction: column;
-		/* Tight like alpha-chat — stack groups use card margins, not a fat gap. */
+		/* Tight like alpha-chat - stack groups use card margins, not a fat gap. */
 		gap: 0;
 		padding: 8px 0 12px;
 	}
@@ -1417,7 +1416,7 @@
 
 	.view-more-row:not(.mine) {
 		justify-content: flex-start;
-		/* 6px left of prior 40px — tracks incoming bubble start with 26px avatar. */
+		/* 6px left of prior 40px - tracks incoming bubble start with 26px avatar. */
 		padding-left: 34px;
 	}
 
@@ -1474,7 +1473,7 @@
 		white-space: nowrap;
 	}
 
-	/* Ephemeral typing — mirrors incoming ChatFeedCard row; fixed bubble box. */
+	/* Ephemeral typing - mirrors incoming ChatFeedCard row; fixed bubble box. */
 	.typing-anchor {
 		margin-top: 2px;
 		pointer-events: none;
@@ -1509,7 +1508,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		/* Fixed bubble — wave travels inside MetaballLoader box only. */
+		/* Fixed bubble - wave travels inside MetaballLoader box only. */
 		--loader-ink: var(--fg-33);
 		color: var(--fg-33);
 		line-height: 0;
@@ -1544,7 +1543,7 @@
 	}
 
 	.new-chip {
-		/* Whisper accent mark — not a filled CTA */
+		/* Whisper accent mark - not a filled CTA */
 		color: var(--accent-1);
 		background: color-mix(in srgb, var(--accent-1) 12%, var(--fg-8));
 	}
@@ -1622,7 +1621,7 @@
 		color: var(--fg-66);
 	}
 
-	/* Hold-to-lock latch — same element, content swap only. */
+	/* Hold-to-lock latch - same element, content swap only. */
 	div.scroll-fab {
 		cursor: default;
 		pointer-events: none;
@@ -1674,7 +1673,7 @@
 		box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-1) 35%, transparent);
 	}
 
-	/* Soft veil behind composer — fixed band (not tied to clear pad). */
+	/* Soft veil behind composer - fixed band (not tied to clear pad). */
 	.composer-fade {
 		position: absolute;
 		left: 0;
@@ -1693,7 +1692,7 @@
 		);
 	}
 
-	/* Float over feed — feed scrolls underneath (z-index) */
+	/* Float over feed - feed scrolls underneath (z-index) */
 	.composer-dock {
 		position: absolute;
 		left: 0;

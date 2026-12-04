@@ -1,5 +1,5 @@
 /**
- * Emoji catalog (emojibase compact) — searchable by name/keywords.
+ * Emoji catalog (emojibase compact) - searchable by name/keywords.
  * Custom/image emoji can plug into the same string field later.
  */
 
@@ -78,7 +78,7 @@ export function defaultEmojiPanel(limit = 64) {
 }
 
 /**
- * Ranked search — name/keyword prefix preferred over loose includes.
+ * Ranked search - name/keyword prefix preferred over loose includes.
  * @param {string} query
  * @param {number} [limit]
  * @returns {EmojiItem[]}

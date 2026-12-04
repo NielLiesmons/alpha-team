@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Forward — mirrored Reply glyph (same Zapstore path).
+	 * Forward - mirrored Reply glyph (same Zapstore path).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	import Reply from './Reply.svelte';

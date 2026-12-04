@@ -1,5 +1,5 @@
 <script>
-	/** Player queue / playlist grip — alpha-ui/icons/drag.svg */
+	/** Player queue / playlist grip - alpha-ui/icons/drag.svg */
 	/** @type {{ size?: number }} */
 	let { size = 18 } = $props();
 	const h = $derived(Math.round((size * 12) / 20));

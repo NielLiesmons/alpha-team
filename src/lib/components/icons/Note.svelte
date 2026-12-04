@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Note — alpha-ui/icons/note.svg verbatim (author paths only).
+	 * Note - alpha-ui/icons/note.svg verbatim (author paths only).
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 17, className = '', strokeWidth = undefined } = $props();

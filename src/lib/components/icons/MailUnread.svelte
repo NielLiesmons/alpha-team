@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Mark-unread — closed envelope outline.
+	 * Mark-unread - closed envelope outline.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 14, className = '', strokeWidth = 1.45 } = $props();

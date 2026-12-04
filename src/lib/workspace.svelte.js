@@ -58,7 +58,7 @@ export const tasks = $state([]);
 export const projects = $state([]);
 /** @type {any[]} */
 export const notes = $state([]);
-/** Calendar / Planning slices (alpha.moment/1) — optional task_id */
+/** Calendar / Planning slices (alpha.moment/1) - optional task_id */
 /** @type {any[]} */
 export const moments = $state([]);
 /** @type {any[]} */
@@ -99,7 +99,7 @@ export const ui = $state({
 	/** @type {'none' | 'drive'} */
 	source: 'none',
 	/**
-	 * True after local entity cache hydrate or first Drive crawl — chat tips must
+	 * True after local entity cache hydrate or first Drive crawl - chat tips must
 	 * not show “Deleted Note/Task” before this flips.
 	 */
 	entitiesReady: false
@@ -305,7 +305,7 @@ export function openComposer(kind, id, status, seed = {}) {
 }
 
 /**
- * O(1) after O(n) scan — tasks already in memory from workspace load.
+ * O(1) after O(n) scan - tasks already in memory from workspace load.
  * @param {string | null | undefined} threadId
  * @returns {any | null}
  */
@@ -322,7 +322,7 @@ export function taskByMailThreadId(threadId) {
 }
 
 /**
- * Open TaskCreate for a mail thread — edit existing linked task, or seed a new one.
+ * Open TaskCreate for a mail thread - edit existing linked task, or seed a new one.
  * Pass `_priority` / `priority` on the thread when mail-only urgency should seed the draft.
  * @param {{ id: string, subject?: string, body?: string, flagged?: boolean, _priority?: string, priority?: string }} thread
  */
@@ -348,7 +348,7 @@ export function openMailTaskComposer(thread) {
 
 /**
  * Promote a mail thread into its linked task (or patch the existing one) without
- * opening TaskCreate. Does not navigate — mail chrome stays on the thread.
+ * opening TaskCreate. Does not navigate - mail chrome stays on the thread.
  * @param {{ id: string, subject?: string, body?: string, flagged?: boolean, _priority?: string, priority?: string }} thread
  * @param {{ status?: string, priority?: string }} [patch]
  */
@@ -490,7 +490,7 @@ function mergeConfirmed(local, saved) {
 		_drive: saved?._drive ?? local?._drive,
 		_pending: false
 	};
-	/* Optimistic table drafts often lack column.id — never clobber server columns. */
+	/* Optimistic table drafts often lack column.id - never clobber server columns. */
 	if (Array.isArray(saved?.columns) && saved.columns.some((c) => c?.id)) {
 		merged.columns = saved.columns;
 	}
@@ -712,7 +712,7 @@ export async function hydrateWorkspaceFromCache() {
 	replaceArray(captureForms, Array.isArray(snap.captureForms) ? snap.captureForms : []);
 	replaceArray(dataViews, Array.isArray(snap.dataViews) ? snap.dataViews : []);
 	ui.source = 'drive';
-	/* Only mark ready when we actually painted something — empty cache ≠ confirmed empty Space. */
+	/* Only mark ready when we actually painted something - empty cache ≠ confirmed empty Space. */
 	ui.entitiesReady = Boolean(hasAny);
 	return hasAny || Array.isArray(snap.tasks);
 }
@@ -745,7 +745,7 @@ export async function refreshFromDrive(opts = {}) {
 	const ownProgress = !opts.outerProgress;
 	if (ownProgress) {
 		driveSession.syncing = true;
-		/* Title spinner is section-scoped via drive-refresh — no global Updating. */
+		/* Title spinner is section-scoped via drive-refresh - no global Updating. */
 	}
 	driveSession.error = null;
 	try {
@@ -758,7 +758,7 @@ export async function refreshFromDrive(opts = {}) {
 					return;
 				}
 			} catch {
-				/* Tip unreachable — keep local workspace. */
+				/* Tip unreachable - keep local workspace. */
 				if (hadLocal) {
 					ui.entitiesReady = true;
 					if (ownProgress) setSyncRatio(1, 1);
@@ -767,7 +767,7 @@ export async function refreshFromDrive(opts = {}) {
 			}
 		}
 
-		/* Keep deferred offline rows across the crawl — flush uploads them when online. */
+		/* Keep deferred offline rows across the crawl - flush uploads them when online. */
 		const pendingLocals = snapshotPendingLocals();
 		await ensureSpace(session, 'Space');
 		const [{ buckets, tip }, alist] = await Promise.all([
@@ -780,7 +780,7 @@ export async function refreshFromDrive(opts = {}) {
 			ensureDefaultAccounts(session),
 			ensureMembers(session).then(() => hydrateAvatarUrls())
 		]);
-		/* Cursors are local-first — never block workspace boot on Drive get/put. */
+		/* Cursors are local-first - never block workspace boot on Drive get/put. */
 		loadPersonCursors(session);
 		const plist = buckets.project;
 		replaceArray(
@@ -918,7 +918,7 @@ export async function patchEnterprise(id, patch) {
 }
 
 /**
- * Persist a new or edited task. Optimistic UI — feed updates immediately.
+ * Persist a new or edited task. Optimistic UI - feed updates immediately.
  * @param {any} draft
  * @param {boolean} isNew
  */
@@ -995,7 +995,7 @@ export function syncTaskStatusFromMoments(taskId) {
 		scheduleWorkspacePersist();
 		return;
 	}
-	/* Background confirm — mergeConfirmed keeps local status */
+	/* Background confirm - mergeConfirmed keeps local status */
 	void putTask(session, fromUiTask({ ...tasks[i] }))
 		.then((saved) => {
 			const j = tasks.findIndex((x) => x.id === taskId || x.id === saved.id);
@@ -1053,7 +1053,7 @@ export async function saveMoment(draft, isNew) {
 			syncTaskStatusFromMoments(created.task_id ?? draft.task_id);
 			return moments.find((m) => m.id === created.id) ?? created;
 		} catch (e) {
-			/* Keep optimistic row — mark pending for later sync */
+			/* Keep optimistic row - mark pending for later sync */
 			const i = moments.findIndex((m) => m.id === tempId);
 			if (i >= 0) {
 				moments[i]._pending = true;
@@ -1205,7 +1205,7 @@ export async function saveTask(draft, isNew, opts = {}) {
 const noteCreateInflight = new Map();
 
 /**
- * Persist a new or edited note. Optimistic UI — feed updates immediately.
+ * Persist a new or edited note. Optimistic UI - feed updates immediately.
  * New notes keep one stable id (putNote, not createNote) so detail autosave /
  * flushPending / double-submit cannot mint a twin leaf.
  * @param {any} draft
@@ -1249,7 +1249,7 @@ export async function saveNote(draft, isNew) {
 			}
 
 			try {
-				/* Same id as optimistic — matches flushPending; createNote would mint another. */
+				/* Same id as optimistic - matches flushPending; createNote would mint another. */
 				const created = await putNote(session, fromUiNote({ ...optimistic, author }));
 				const plist = projects.map((p) => p._drive ?? p);
 				const uiNote = {

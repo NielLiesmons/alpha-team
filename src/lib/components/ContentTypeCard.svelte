@@ -2,7 +2,7 @@
 	/**
 	 * Declarative content-type tip for the chat feed.
 	 * Renders only: icon + type name + title (+ optional summary).
-	 * Packages never supply bubble JS/CSS — host chrome only.
+	 * Packages never supply bubble JS/CSS - host chrome only.
 	 */
 	import TipTypeIcon from './TipTypeIcon.svelte';
 

@@ -1,7 +1,7 @@
 /**
  * Deep-link sync for Entreprises (static-host safe query params).
  * Prefers stable keys (enterprise.key / table.key / metric.key) so URLs stay readable.
- * Uses history.replaceState — never goto — so AppShell section effects don't wipe selection.
+ * Uses history.replaceState - never goto - so AppShell section effects don't wipe selection.
  *
  *   /entreprises
  *   /entreprises?e=eggs

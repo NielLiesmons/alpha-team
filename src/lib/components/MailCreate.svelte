@@ -906,7 +906,7 @@
 		box-sizing: border-box;
 	}
 
-	/* Whole split fades like a normal PrimaryButton — avoid double-dimming children. */
+	/* Whole split fades like a normal PrimaryButton - avoid double-dimming children. */
 	.send-split.is-disabled {
 		opacity: 0.5;
 	}

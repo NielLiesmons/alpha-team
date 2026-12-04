@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Family chat bubble — Alpha Chat look.
+	 * Family chat bubble - Alpha Chat look.
 	 * Mobile: tap or long-press → reaction/actions overlay.
 	 * Desktop: right-click (or hover rail) → same overlay.
 	 */
@@ -33,7 +33,7 @@
 	const REACTION_PFP_MAX = 3;
 	/** @type {Record<string, string>} path → object URL for remote attachments */
 	let attUrls = $state(/** @type {Record<string, string>} */ ({}));
-	/** Soft fail counts — tip lag must not permanently stick on a filename chip. */
+	/** Soft fail counts - tip lag must not permanently stick on a filename chip. */
 	let attFailCount = $state(/** @type {Record<string, number>} */ ({}));
 	const ATT_FAIL_MAX = 6;
 
@@ -81,7 +81,7 @@
 	let overlayOpen = $state(false);
 	let overlayX = $state(0);
 	let overlayY = $state(0);
-	/** Explicit Select action — default bubbles suppress selection / callout. */
+	/** Explicit Select action - default bubbles suppress selection / callout. */
 	let textSelectable = $state(false);
 	/** @type {HTMLElement | undefined} */
 	let bubbleEl = $state();
@@ -119,7 +119,7 @@
 		const author = String(msg.author || '').trim().toLowerCase();
 		return Boolean(me && author && me === author);
 	});
-	/** Threaded layout (smaller left avatar) is incoming-only — never flip outgoing. */
+	/** Threaded layout (smaller left avatar) is incoming-only - never flip outgoing. */
 	const useThreaded = $derived(Boolean(threaded) && !isMine);
 	const reactions = $derived(reactionsForMessage(msg.id));
 	/**
@@ -164,7 +164,7 @@
 	const hasAttachments = $derived(
 		Array.isArray(msg.attachments) && msg.attachments.length > 0
 	);
-	/** Body shown under media as caption — skip duplicate text block. */
+	/** Body shown under media as caption - skip duplicate text block. */
 	const bodyMirroredInCaptions = $derived.by(() => {
 		const body = String(msg.body || '').trim();
 		if (!body || !Array.isArray(msg.attachments) || msg.attachments.length !== 1) return false;
@@ -178,7 +178,7 @@
 		if (hasAttachments) return null;
 		return emojiOnlyInfo(msg.body);
 	});
-	/** Transparent sticker shell — only when there is no quote to host. */
+	/** Transparent sticker shell - only when there is no quote to host. */
 	const emojiSticker = $derived(Boolean(emojiOnly) && !isReply);
 	const bodyTokens = $derived.by(() => {
 		members.length;
@@ -223,7 +223,7 @@
 		textSelectable = false;
 		overlayX = x;
 		overlayY = y;
-		/* Open synchronously — avoid a frame of empty overlay before place. */
+		/* Open synchronously - avoid a frame of empty overlay before place. */
 		overlayOpen = true;
 	}
 
@@ -251,7 +251,7 @@
 		);
 	}
 
-	/** Soft keyboard + composer CE focused — keep open when arming message actions. */
+	/** Soft keyboard + composer CE focused - keep open when arming message actions. */
 	function isComposerFocused() {
 		if (typeof document === 'undefined') return false;
 		const ae = document.activeElement;
@@ -292,7 +292,7 @@
 		holdOrigin = { x: e.clientX, y: e.clientY };
 		activePointerId = e.pointerId;
 		/*
-		 * Never capture on voice controls — setPointerCapture on the card steals
+		 * Never capture on voice controls - setPointerCapture on the card steals
 		 * the play/wave button’s click, so the actions overlay “wins” the tap.
 		 * Wave scrubbing captures on the wave element itself.
 		 */
@@ -309,7 +309,7 @@
 		holdTimer = setTimeout(() => {
 			holdArmed = true;
 			holdTimer = null;
-			/* Suppress iOS callout / selection — open happens on pointerup. */
+			/* Suppress iOS callout / selection - open happens on pointerup. */
 			try {
 				window.getSelection()?.removeAllRanges();
 			} catch {
@@ -352,7 +352,7 @@
 			return;
 		}
 		/*
-		 * Open on pointerup only — tap OR long-press. Never open under a still-down
+		 * Open on pointerup only - tap OR long-press. Never open under a still-down
 		 * finger (that was landing accidental reactions on the first release).
 		 */
 		if (wasHold || !wasMoved) openOverlayAt(ox, oy);
@@ -465,7 +465,7 @@
 		const session = activeSession();
 		/*
 		 * Tip lag / peer replication can fail the first few fetches. Voice must
-		 * never stick on a filename chip — keep retrying past ATT_FAIL_MAX with
+		 * never stick on a filename chip - keep retrying past ATT_FAIL_MAX with
 		 * a capped backoff. Image/video still soft-cap so broken media falls back.
 		 */
 		const need = atts.filter((a) => {
@@ -475,7 +475,7 @@
 			const kind = inferMediaKind(a);
 			if (kind === 'file') return false;
 			if (kind !== 'voice' && (attFailCount[path] || 0) >= ATT_FAIL_MAX) return false;
-			/* Non-blob remote URL already displayable — skip fetch. blob: still needs Drive resolve. */
+			/* Non-blob remote URL already displayable - skip fetch. blob: still needs Drive resolve. */
 			if (a.url && !isBlobPreview(a.url)) return false;
 			return true;
 		});
@@ -510,7 +510,7 @@
 		}
 		return () => {
 			ac.abort();
-			/* object URLs are owned by media-cache — do not revoke here */
+			/* object URLs are owned by media-cache - do not revoke here */
 		};
 	});
 </script>
@@ -677,7 +677,7 @@
 									onRequestActions={(x, y) => openOverlayAt(x, y)}
 								/>
 							{:else if mediaKind === 'voice'}
-								<!-- Never fall through to a filename chip — keep a voice-shaped loader. -->
+								<!-- Never fall through to a filename chip - keep a voice-shaped loader. -->
 								<div
 									class="att-media-loading voice"
 									aria-busy="true"
@@ -1055,7 +1055,7 @@
 		z-index: 0;
 		width: fit-content;
 		max-width: min(85vw, 100%);
-		/* Vertical shell only — text vs quote use different horizontal insets (Alpha Chat). */
+		/* Vertical shell only - text vs quote use different horizontal insets (Alpha Chat). */
 		padding: 6px 0 7px;
 		border: 0;
 		border-radius: 16px 16px 16px 4px;
@@ -1122,7 +1122,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		/* No shell pad — pics/vids use quote-like inset; chips/captions pad themselves. */
+		/* No shell pad - pics/vids use quote-like inset; chips/captions pad themselves. */
 		padding: 0;
 	}
 
@@ -1206,7 +1206,7 @@
 		height: 140px;
 	}
 
-	/* Voice: row-shaped pulse — never the 180×120 image skeleton. */
+	/* Voice: row-shaped pulse - never the 180×120 image skeleton. */
 	.att-media-loading.voice {
 		width: min(400px, 80%);
 		max-width: 100%;
@@ -1294,7 +1294,7 @@
 		padding: 0 11px 1px;
 	}
 
-	/* Outside sticker bubble — no bubble inset, quiet grayscale receipt */
+	/* Outside sticker bubble - no bubble inset, quiet grayscale receipt */
 	.meta-out-sticker {
 		margin-top: 2px;
 		padding: 0;
@@ -1326,7 +1326,7 @@
 		display: flex;
 		min-width: 0;
 		width: calc(100% - 12px);
-		/* Tighter than paragraph inset (11px) — matches Alpha Chat ChatQuoteBubblePadH. */
+		/* Tighter than paragraph inset (11px) - matches Alpha Chat ChatQuoteBubblePadH. */
 		margin: 0 6px 6px;
 		padding: 0;
 		border: 0;
@@ -1445,7 +1445,7 @@
 		white-space: nowrap;
 	}
 
-	/* Quoted reply keeps bubble chrome — inset large emoji like body text. */
+	/* Quoted reply keeps bubble chrome - inset large emoji like body text. */
 	.bubble.quoted .text.emoji-only-text {
 		padding: 0 11px !important;
 	}
@@ -1547,7 +1547,7 @@
 		}
 	}
 
-	/* Shared pill chrome: @alpha/ui/reaction-pills.css — only chat alignment here. */
+	/* Shared pill chrome: @alpha/ui/reaction-pills.css - only chat alignment here. */
 	.card.mine:not(.threaded) .reaction-pills {
 		left: auto;
 		padding-left: 0;

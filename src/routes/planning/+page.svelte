@@ -810,7 +810,7 @@
 		min-width: 100%;
 	}
 
-	/* Full-height now line over the whole chart (may peek at sticky seams — OK for now) */
+	/* Full-height now line over the whole chart (may peek at sticky seams - OK for now) */
 	.today-line {
 		position: absolute;
 		top: 0;

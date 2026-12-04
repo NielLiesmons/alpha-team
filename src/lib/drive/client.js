@@ -24,16 +24,15 @@ import {
 /** @type {{ key: string, tip: string, dir: any } | null} */
 let rootDirCache = null;
 
-/** Chat mailbox tip (named tip `chat`) — append-once chain, not a cryptree dir. */
+/** Chat mailbox tip (named tip `chat`) - append-once chain, not a cryptree dir. */
 /** @type {{ key: string, tip: string } | null} */
 let mailboxTipCache = null;
 /**
  * Materialized chat mailbox feed.
  * `complete` = last walk reached genesis (prev empty) or incremental merge onto
- * a contiguous complete chain. Incomplete IDB snaps must never warm-hit —
- * phones otherwise stick on a truncated tip-matched cache.
+ * a contiguous complete chain. Incomplete IDB snaps must never warm-hit - * phones otherwise stick on a truncated tip-matched cache.
  * `holesAccepted` = genesis walk still missing reply_to parents (retracted /
- * legacy) — do not keep forcing deep heal walks for those.
+ * legacy) - do not keep forcing deep heal walks for those.
  * @type {{
  *   key: string,
  *   tip: string,
@@ -49,7 +48,7 @@ let mailboxFeedCache = null;
 /** @type {Map<string, any>} */
 const mailboxEntryCache = new Map();
 
-/** Coalesce concurrent GET /v1/tip — browsers only allow ~6 connections/host. */
+/** Coalesce concurrent GET /v1/tip - browsers only allow ~6 connections/host. */
 /** @type {Map<string, Promise<string>>} */
 const tipInflight = new Map();
 
@@ -63,7 +62,7 @@ const namedTipInflight = new Map();
 let tipWriteChain = Promise.resolve();
 
 /**
- * Priority mailbox tip queue — messages jump ahead of pending receipts /
+ * Priority mailbox tip queue - messages jump ahead of pending receipts /
  * retracts / tombstones so mark-read CAS cannot starve an in-flight send.
  * In-flight op still finishes (cannot preempt mid-CAS); priority is among queued.
  * @type {{
@@ -146,7 +145,7 @@ function mailboxFeedIdbKey(session) {
 }
 
 /**
- * In-memory tip from last successful load/put — no network.
+ * In-memory tip from last successful load/put - no network.
  * @param {DriveSession} session
  */
 export function peekCachedTip(session) {
@@ -156,7 +155,7 @@ export function peekCachedTip(session) {
 }
 
 /**
- * In-memory chat mailbox tip — no network.
+ * In-memory chat mailbox tip - no network.
  * @param {DriveSession} session
  */
 export function peekCachedChatTip(session) {
@@ -166,7 +165,7 @@ export function peekCachedChatTip(session) {
 }
 
 /**
- * In-memory tip + root dir — no network. Used to skip a getTip RTT on chat send.
+ * In-memory tip + root dir - no network. Used to skip a getTip RTT on chat send.
  * @param {DriveSession} session
  * @returns {{ tip: string, dir: any } | null}
  */
@@ -221,7 +220,7 @@ function rememberMailboxFeed(session, tip, messages, meta = {}) {
 }
 
 /**
- * In-memory mailbox feed integrity meta (tip / count / complete / holes) — no network.
+ * In-memory mailbox feed integrity meta (tip / count / complete / holes) - no network.
  * @param {DriveSession} session
  * @returns {{
  *   tip: string,
@@ -262,12 +261,12 @@ export function invalidateMailboxFeedCache(session) {
 	const key = sessionCacheKey(session);
 	if (mailboxFeedCache?.key === key) mailboxFeedCache = null;
 	if (mailboxTipCache?.key === key) mailboxTipCache = null;
-	/* Delete — never persist tip+[] or a later stopAt===tip resume will poison the feed. */
+	/* Delete - never persist tip+[] or a later stopAt===tip resume will poison the feed. */
 	void idbDel(mailboxFeedIdbKey(session)).catch(() => {});
 }
 
 /**
- * Last known root dir (memory, then IDB) — never invent an empty tree on tip failure.
+ * Last known root dir (memory, then IDB) - never invent an empty tree on tip failure.
  * @param {DriveSession} session
  */
 async function fallbackRootDir(session) {
@@ -339,7 +338,7 @@ export async function getTip(session, signal) {
 			headers,
 			signal
 		});
-		/* Empty Drive — no tip yet (genesis). */
+		/* Empty Drive - no tip yet (genesis). */
 		if (res.status === 404) return '';
 		if (!res.ok) throw new Error(`GET /v1/tip: ${res.status}`);
 		const body = await res.json();
@@ -556,7 +555,7 @@ function materializeMailboxMessages(newestFirst, limit, seedMessages = []) {
  * Messages get more CAS retries + tip re-read on 409; receipts stay short-lived
  * so they cannot exhaust the sender’s message tip under peer mark-read pressure.
  * @param {DriveSession} session
- * @param {any} entry — { kind:'message', message } | receipts | tombstone | retract
+ * @param {any} entry - { kind:'message', message } | receipts | tombstone | retract
  * @param {{ prevTip?: string, onProgress?: () => void }} [opts]
  * @returns {Promise<string>} new tip hash
  */
@@ -616,8 +615,7 @@ export async function appendMailboxEntry(session, entry, opts = {}) {
 					/*
 					 * CAS 409 retry: peer leaves sit between new tip and our old tip.
 					 * Prepending only our entry (or advancing a receipt tip) while
-					 * keeping complete:true poisoned warm-hit / stopAt forever —
-					 * catch-up then only painted the last few messages.
+					 * keeping complete:true poisoned warm-hit / stopAt forever - * catch-up then only painted the last few messages.
 					 */
 					const raced = attempt > 0;
 					/** @type {any[]} */
@@ -667,7 +665,7 @@ export async function appendMailboxEntry(session, entry, opts = {}) {
 						});
 					} else if (entry?.kind === 'receipts') {
 						/*
-						 * Keep warm materialization — receipt tip advances used to wipe
+						 * Keep warm materialization - receipt tip advances used to wipe
 						 * tip:'' and force a fat mailbox rebuild every ~few seconds (title
 						 * wave + composer jank). Apply read_by locally and advance tip.
 						 */
@@ -695,7 +693,7 @@ export async function appendMailboxEntry(session, entry, opts = {}) {
 							holesAccepted: nextHolesAccepted
 						});
 					} else {
-						/* Retract / tombstone — invalidate; next pull rebuilds. */
+						/* Retract / tombstone - invalidate; next pull rebuilds. */
 						mailboxFeedCache = {
 							...mailboxFeedCache,
 							tip: '',
@@ -725,7 +723,7 @@ export async function appendMailboxEntry(session, entry, opts = {}) {
 				} catch {
 					current = '';
 				}
-				/* Always re-read tip when 409 body is empty — never retry with stale prev. */
+				/* Always re-read tip when 409 body is empty - never retry with stale prev. */
 				if (!current) {
 					try {
 						current = String((await getNamedTip(session, CHAT_TIP_NAME)) || '');
@@ -736,7 +734,7 @@ export async function appendMailboxEntry(session, entry, opts = {}) {
 				prev = current || prev;
 				bump();
 				/*
-				 * Soft backoff only after several 409s — early retries should stay
+				 * Soft backoff only after several 409s - early retries should stay
 				 * tight so ✓ latency matches last week under light contention.
 				 */
 				if (isMessage && attempt >= 5) {
@@ -813,7 +811,7 @@ export async function loadMailboxMessages(session, opts = {}) {
 				snap.messages.length > 0
 			) {
 				/*
-				 * Legacy snaps lack `complete` — treat as incomplete so tip-matched
+				 * Legacy snaps lack `complete` - treat as incomplete so tip-matched
 				 * truncated phones reconcile to the full server chain once.
 				 */
 				const complete = snap.complete === true;
@@ -888,7 +886,7 @@ export async function loadMailboxMessages(session, opts = {}) {
 			: null;
 
 	/*
-	 * Do not rememberMailboxTip until a warm hit or successful walk — advancing
+	 * Do not rememberMailboxTip until a warm hit or successful walk - advancing
 	 * tip cache on entry made failed/timeout pulls stamp lastTip without leaves
 	 * and skip later tipChanged polls (cross-device self messages vanished).
 	 */
@@ -966,8 +964,7 @@ export async function loadMailboxMessages(session, opts = {}) {
 		hash = prev;
 		/*
 		 * Mid-walk paint is for full tip→prev walks only (cold / incomplete).
-		 * Incremental tip→stopAt catch-up must NOT paint the tip leaf alone —
-		 * that made reopen flash newest-first, then older missed leaves above.
+		 * Incremental tip→stopAt catch-up must NOT paint the tip leaf alone - * that made reopen flash newest-first, then older missed leaves above.
 		 * Hold until walk end (final onPartial below) for one coherent merge.
 		 * Live single-leaf tip wakes still finish after one decrypt + stopAt,
 		 * so final apply stays as fast as the old msgCount===1 path.
@@ -1011,7 +1008,7 @@ export async function loadMailboxMessages(session, opts = {}) {
 			: tailHash
 		: tailHash;
 	/*
-	 * Never persist tip+[] from a truncated incremental walk — that becomes a
+	 * Never persist tip+[] from a truncated incremental walk - that becomes a
 	 * permanent warm hit and hides remigrated history until hard cache wipe.
 	 */
 	if (messages.length > 0 || !walkStop) {
@@ -1042,7 +1039,7 @@ export async function loadMailboxMessages(session, opts = {}) {
 }
 
 /**
- * @deprecated cryptree chat tip — mailbox cutover. Returns empty dir shape for any stray caller.
+ * @deprecated cryptree chat tip - mailbox cutover. Returns empty dir shape for any stray caller.
  * @param {DriveSession} session
  * @param {AbortSignal} [signal]
  */
@@ -1102,7 +1099,7 @@ function rememberRootDir(dir, tip, session) {
 
 /**
  * Load tip + decrypted root dir once per tip (cached in memory + IDB).
- * Offline / tip failure returns the last good dir — never an empty wipe.
+ * Offline / tip failure returns the last good dir - never an empty wipe.
  * @param {DriveSession} session
  * @param {AbortSignal} [signal]
  * @returns {Promise<{ tip: string, dir: any }>}
@@ -1122,7 +1119,7 @@ export async function loadRootDirWithTip(session, signal) {
 	if (!tip) {
 		const local = await fallbackRootDir(session);
 		if (local) return local;
-		/* Brand-new Space: no tip on server and no device cache — empty root for genesis writes. */
+		/* Brand-new Space: no tip on server and no device cache - empty root for genesis writes. */
 		const empty = { schema: 'alpha.dir/1', children: {} };
 		return { tip: '', dir: empty };
 	}
@@ -1249,7 +1246,7 @@ async function putPathsUnlocked(session, entries, opts = {}) {
 		let tipAtLoad = '';
 		let fresh = /** @type {any} */ (null);
 		/*
-		 * Chat send already resolved tip+dir — reuse on attempt 0 to skip a getTip RTT
+		 * Chat send already resolved tip+dir - reuse on attempt 0 to skip a getTip RTT
 		 * (~400–700ms on admin.bley.farm). Retries always re-load.
 		 */
 		if (
@@ -1325,7 +1322,7 @@ async function putPathsUnlocked(session, entries, opts = {}) {
 		dirHash = await sha256Hex(dirCt);
 		await putBlock(session, dirHash, dirCt);
 
-		/* Tip moved under us — rematerialize indexes and retry. */
+		/* Tip moved under us - rematerialize indexes and retry. */
 		if (attempt < 2 && !opts.skipTipProbe) {
 			let tipNow = tipAtLoad;
 			try {
@@ -1371,10 +1368,10 @@ async function putPathsUnlocked(session, entries, opts = {}) {
 			void putCachedLeaf(hash, doc);
 		}
 	} catch {
-		/* non-JSON blobs (media) — ignore */
+		/* non-JSON blobs (media) - ignore */
 	}
 
-	/* Skinny space-meta watermarks — peers get ASAP badges without fat rematerialize. */
+	/* Skinny space-meta watermarks - peers get ASAP badges without fat rematerialize. */
 	try {
 		const { bumpChangeSummaryFromPuts } = await import('./change-summary.svelte.js');
 		void bumpChangeSummaryFromPuts(session, current);

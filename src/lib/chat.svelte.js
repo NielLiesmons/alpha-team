@@ -1,5 +1,5 @@
 /**
- * Family Chat — Drive-backed feed + comments (Chatmail notify later).
+ * Family Chat - Drive-backed feed + comments (Chatmail notify later).
  */
 
 import { untrack } from 'svelte';
@@ -45,7 +45,7 @@ import { getContentType, resolveContentTypeCard } from './content-types/index.js
 import { t } from './i18n.svelte.js';
 
 /**
- * Cached dynamic import of realtime — avoids chat↔realtime cycle while keeping
+ * Cached dynamic import of realtime - avoids chat↔realtime cycle while keeping
  * publishMessageHint / publishTipWake near-sync after the first load.
  * @type {Promise<typeof import('./realtime.svelte.js')> | null}
  */
@@ -83,7 +83,7 @@ export const chatFeed = $state([]);
 
 /**
  * Reaction aggregates keyed by target message id.
- * Cards subscribe to this — NOT raw `chatFeed` — so a normal Send unshift
+ * Cards subscribe to this - NOT raw `chatFeed` - so a normal Send unshift
  * does not re-scan the full feed inside every ChatFeedCard.
  * @type {{
  *   epoch: number,
@@ -100,7 +100,7 @@ const EMPTY_REACTIONS = Object.freeze([]);
 
 /**
  * Rebuild reaction chip aggregates. Call after reaction rows change or a full
- * feed replace — never from plain chat Send (that path must stay O(1) per card).
+ * feed replace - never from plain chat Send (that path must stay O(1) per card).
  */
 export function reindexChatReactions() {
 	const me = (activePerson().email || '').trim().toLowerCase();
@@ -143,14 +143,14 @@ export function reindexChatReactions() {
 export const commentsByKey = $state({});
 
 /**
- * Instant YES/NO “has comments?” for cards — rebuilt from feed + comment loads.
+ * Instant YES/NO “has comments?” for cards - rebuilt from feed + comment loads.
  * Mailbox remains SoT; this + entity `comments.json` are the fast index.
  * @type {Record<string, boolean>}
  */
 export const hasCommentsByKey = $state({});
 
 /**
- * Keys that finished at least one network load — FAB/panel treat unset as
+ * Keys that finished at least one network load - FAB/panel treat unset as
  * “unknown” (spinner), never a lying empty/0 before settle.
  * @type {Record<string, boolean>}
  */
@@ -196,19 +196,19 @@ export const chatUi = $state({
 	posting: false,
 	/**
 	 * True after a successful Drive refresh (or a warm cache hydrate).
-	 * Until then the panel shows skeleton — never a false empty flash.
+	 * Until then the panel shows skeleton - never a false empty flash.
 	 */
 	settled: false,
 	/**
 	 * Remote tip/feed catch-up while local cache already paints the shell.
-	 * Drives the Chat title-pill Metaball — never a full-screen splash.
+	 * Drives the Chat title-pill Metaball - never a full-screen splash.
 	 */
 	syncing: false,
 	/** Active chat id (list + detail). Default shared feed. */
 	activeChannelId: 'general',
 	/**
 	 * When set, CommentThread on that entity opens its sheet once.
-	 * Used by chat feed “view more comments” — does not expand inline in the feed.
+	 * Used by chat feed “view more comments” - does not expand inline in the feed.
 	 * Shape: `{ key: 'mail:id', scrollToId?: string }` or legacy `'mail:id'` string.
 	 * @type {null | string | { key: string, scrollToId?: string | null }}
 	 */
@@ -276,7 +276,7 @@ export const chatChannels = $state([
 ]);
 
 /**
- * Ephemeral presence (typing / recording / agent) — realtime later; not Drive SoT.
+ * Ephemeral presence (typing / recording / agent) - realtime later; not Drive SoT.
  * Shape: alpha.chat_ephemeral/1
  * @type {any[]}
  */
@@ -356,14 +356,14 @@ export function channelById(id) {
 }
 
 /**
- * @deprecated Chat feed lives in the list column — kept for call-site compat.
+ * @deprecated Chat feed lives in the list column - kept for call-site compat.
  */
 export function ensureChatFeedOpen() {
 	setActiveChannel(chatUi.activeChannelId || 'general');
 }
 
 /**
- * Remember the active channel id. Does not open a detail pane — the Chat section
+ * Remember the active channel id. Does not open a detail pane - the Chat section
  * owns the feed in the list column.
  * @param {string} [id]
  */
@@ -419,7 +419,7 @@ export function isCommentEntityType(type) {
 }
 
 /**
- * Mark entity as having comments (local fast index — no network).
+ * Mark entity as having comments (local fast index - no network).
  * @param {string} type
  * @param {string} entityId
  */
@@ -429,7 +429,7 @@ export function markEntityHasComments(type, entityId) {
 }
 
 /**
- * Uberfast YES/NO — feed projection / seeded comments, no mailbox walk.
+ * Uberfast YES/NO - feed projection / seeded comments, no mailbox walk.
  * @param {string} type
  * @param {string} entityId
  */
@@ -469,7 +469,7 @@ const CHAT_FEED_LIMIT = 2000;
 
 /** Bumped on each refresh / settle so stale fetches cannot clobber newer state. */
 let feedFetchGen = 0;
-/** Single-flight mailbox catch-up — open/boot/poll used to stampede 3 walks. */
+/** Single-flight mailbox catch-up - open/boot/poll used to stampede 3 walks. */
 let feedRefreshInflight = /** @type {Promise<void> | null} */ (null);
 /** @type {{ tip?: string, catchUp?: boolean, quiet?: boolean } | null} */
 let feedRefreshQueued = null;
@@ -485,7 +485,7 @@ function readChatCache() {
 }
 
 /**
- * blob: object URLs die on reload — never persist them or feed hydrate shows broken imgs / skips Drive fetch.
+ * blob: object URLs die on reload - never persist them or feed hydrate shows broken imgs / skips Drive fetch.
  * @param {any[]} list
  */
 function stripEphemeralAttachments(list) {
@@ -511,7 +511,7 @@ let cacheWritePending = null;
 /** @type {number | ReturnType<typeof setTimeout> | 0} */
 let cacheWriteTimer = 0;
 
-/** Sync localStorage write — prefer `writeChatCache` so send paint isn’t blocked. */
+/** Sync localStorage write - prefer `writeChatCache` so send paint isn’t blocked. */
 function writeChatCacheNow(list) {
 	if (typeof localStorage === 'undefined') return;
 	try {
@@ -553,7 +553,7 @@ function writeChatCache(list) {
 	}
 }
 
-/** Stable feed ids excluding optimistic locals — skips a GET on send. */
+/** Stable feed ids excluding optimistic locals - skips a GET on send. */
 function knownFeedIds() {
 	return chatFeed.map((m) => String(m.id)).filter((id) => id && !String(id).startsWith('local-'));
 }
@@ -602,7 +602,7 @@ export function hydrateChatFeedFromCache() {
 	return true;
 }
 
-/** Peers lack personal mail tip cache — seed subjects from chat mail refs. */
+/** Peers lack personal mail tip cache - seed subjects from chat mail refs. */
 function hydrateMailTipsFromFeed(list) {
 	if (!Array.isArray(list) || !list.length) return;
 	for (const m of list) {
@@ -655,7 +655,7 @@ function rowIsDeleted(m) {
 
 /**
  * Sticky delete: local tombstone wins over a stale non-deleted tip/leaf payload
- * until the server acks deleted. No undo path — deleted stays deleted.
+ * until the server acks deleted. No undo path - deleted stays deleted.
  * @param {any} local
  * @param {any} incoming
  */
@@ -718,7 +718,7 @@ function mergeFeedRows(list, prev) {
 				byId.set(id, next);
 				continue;
 			}
-			/* Tip listed this id — prefer server row; keep in-memory previewUrls (incl. live blob:). */
+			/* Tip listed this id - prefer server row; keep in-memory previewUrls (incl. live blob:). */
 			if (Array.isArray(m.attachments)) {
 				const prevAtt = m.attachments;
 				const nextAtt = Array.isArray(server.attachments) ? server.attachments : [];
@@ -765,14 +765,14 @@ function mergeFeedRows(list, prev) {
 	}
 
 	/*
-	 * Do not trust feed.json / server row order — tip LWW prepend races.
+	 * Do not trust feed.json / server row order - tip LWW prepend races.
 	 * Extra locals (pending) included; durable sort by created_at + id.
 	 */
 	return sortChatMessagesNewestFirst([...byId.values()]);
 }
 
 /**
- * Cheap identity check — skip feed splice when a quiet tip pull found nothing new.
+ * Cheap identity check - skip feed splice when a quiet tip pull found nothing new.
  * @param {any[]} a
  * @param {any[]} b
  */
@@ -802,14 +802,14 @@ function feedRowsEquivalent(a, b) {
 
 /**
  * @param {{ tip?: string, catchUp?: boolean, quiet?: boolean }} [opts]
- * — bus tip hash skips a raced getNamedTip.
- * — catchUp: title-pill wave for this open/resume catch-up (even with warm cache).
- * — quiet: never flash the wave (tip-poll / receipt echo / live peer wake).
+ * - bus tip hash skips a raced getNamedTip.
+ * - catchUp: title-pill wave for this open/resume catch-up (even with warm cache).
+ * - quiet: never flash the wave (tip-poll / receipt echo / live peer wake).
  */
 export async function refreshChatFeed(opts = {}) {
 	const session = activeSession();
 	if (!session) {
-		/* Keep cache / in-memory — never wipe to an empty flash. */
+		/* Keep cache / in-memory - never wipe to an empty flash. */
 		if (chatFeed.length === 0) hydrateChatFeedFromCache();
 		chatUi.loading = false;
 		chatUi.syncing = false;
@@ -817,7 +817,7 @@ export async function refreshChatFeed(opts = {}) {
 		return;
 	}
 	if (chatFeed.length === 0) hydrateChatFeedFromCache();
-	/* Airplane mode: never await Drive — warm or empty, shell must stay usable. */
+	/* Airplane mode: never await Drive - warm or empty, shell must stay usable. */
 	if (isNavigatorOffline()) {
 		chatUi.loading = false;
 		chatUi.syncing = false;
@@ -871,7 +871,7 @@ export async function refreshChatFeed(opts = {}) {
  * @param {{ tip?: string, catchUp?: boolean, quiet?: boolean }} opts
  */
 async function refreshChatFeedOnce(session, opts) {
-	/* Skeleton only when we have nothing to paint — never clear the feed mid-fetch. */
+	/* Skeleton only when we have nothing to paint - never clear the feed mid-fetch. */
 	chatUi.loading = chatFeed.length === 0;
 	/*
 	 * Open/resume catch-up waves even with warm local-first paint. Tip polls and
@@ -905,7 +905,7 @@ async function refreshChatFeedOnce(session, opts) {
 	};
 	/**
 	 * Merge walked leaves into the live feed. Additive merges still apply when
-	 * a newer gen superseded us — otherwise open stampedes dropped the delta
+	 * a newer gen superseded us - otherwise open stampedes dropped the delta
 	 * while rememberMailboxTip advanced and later polls skipped the gap.
 	 * @param {any[]} list
 	 * @param {{ allowStale?: boolean }} [applyOpts]
@@ -962,7 +962,7 @@ async function refreshChatFeedOnce(session, opts) {
 			chatUi.loading = false;
 			chatUi.settled = true;
 		}
-		/* Keep pending/failed locals — stripping them made reopen vanish sends. */
+		/* Keep pending/failed locals - stripping them made reopen vanish sends. */
 		writeChatCache(merged);
 		rebuildHasCommentsIndex(merged);
 		reindexChatReactions();
@@ -978,7 +978,7 @@ async function refreshChatFeedOnce(session, opts) {
 				catchUp: opts.catchUp === true,
 				...(busTip ? { tip: busTip } : {}),
 				onPartial: (partial) => {
-					/* Leaf-cache hits / early batches — drop skeleton before network misses finish. */
+					/* Leaf-cache hits / early batches - drop skeleton before network misses finish. */
 					if (partial?.length) apply(partial, { allowStale: true });
 				}
 			}),
@@ -1032,7 +1032,7 @@ function stampCommentSeq(list) {
  * Paint comments already on the chat feed (inbox/card preview) into the
  * entity cache so FAB + CommentThread never cold-start from [].
  * Write-idempotent: keep the existing array reference when nothing new is
- * merged — callers in `$effect` must not rewrite `commentsByKey` every run or
+ * merged - callers in `$effect` must not rewrite `commentsByKey` every run or
  * they self-invalidate and thrash FAB morph / drag-resize.
  * @param {'task' | 'note' | 'project' | 'mail' | 'file' | string} type
  * @param {string} entityId
@@ -1063,7 +1063,7 @@ export function seedCommentsFromFeed(type, entityId) {
 		}
 	}
 	if (!byId.size) return prev ?? [];
-	/* Nothing new from feed — keep prior reference so effects don't loop. */
+	/* Nothing new from feed - keep prior reference so effects don't loop. */
 	if (!added && prev) return prev;
 	const list = sortChatMessagesOldestFirst([...byId.values()]);
 	commentsByKey[key] = list;
@@ -1146,7 +1146,7 @@ export async function loadComments(type, entityId) {
 	return pending;
 }
 
-/** Quick-react defaults — matches Alpha Chat `MessageReactions.DEFAULT_EMOJI`. */
+/** Quick-react defaults - matches Alpha Chat `MessageReactions.DEFAULT_EMOJI`. */
 export const REACTION_EMOJI = [
 	'👍',
 	'❤️',
@@ -1163,7 +1163,7 @@ export const REACTION_EMOJI = [
 ];
 
 /**
- * MRU first, then defaults (no dupes) — reaction stadium row.
+ * MRU first, then defaults (no dupes) - reaction stadium row.
  * @param {number} [limit]
  * @returns {string[]}
  */
@@ -1189,7 +1189,7 @@ export function quickReactionEmojis(limit = 24) {
 
 /**
  * Aggregate reaction leaves that target a message (`kind=reaction`, `reply_to`).
- * Reads `chatReactionIndex` only — plain Send must not invalidate every card.
+ * Reads `chatReactionIndex` only - plain Send must not invalidate every card.
  * @param {string} messageId
  * @returns {{ emoji: string, count: number, mine: boolean, authors: string[] }[]}
  */
@@ -1262,7 +1262,7 @@ export function isChatStatusEvent(msg) {
 
 /**
  * Announce a newly created entity in General (subtle tip-only panel).
- * Fire-and-forget — never blocks create UX.
+ * Fire-and-forget - never blocks create UX.
  * @param {'task' | 'note' | 'project' | 'enterprise'} type
  * @param {string} id
  */
@@ -1309,8 +1309,7 @@ export function announceMemberStatus(email, action = 'added', name = '') {
  * Apply a chat message hint from the realtime bus (paint before mailbox pull).
  * Durable tip-wake replaces `_hint` rows with the same mailbox id.
  * Same-author hints are skipped only when this device already has the row
- * (sender optimistic/settle). Other devices of the same actor must paint —
- * otherwise cross-device self messages stay invisible until a tip walk lands.
+ * (sender optimistic/settle). Other devices of the same actor must paint - * otherwise cross-device self messages stay invisible until a tip walk lands.
  * @param {any} hint
  */
 export function applyMessageHint(hint) {
@@ -1324,7 +1323,7 @@ export function applyMessageHint(hint) {
 	const existingIdx = chatFeed.findIndex((m) => String(m?.id || '') === id);
 	const me = (activePerson().email || '').trim().toLowerCase();
 	if (me && author.toLowerCase() === me && existingIdx >= 0) {
-		/* Sending device already has optimistic / settled row — don't re-hint. */
+		/* Sending device already has optimistic / settled row - don't re-hint. */
 		return;
 	}
 
@@ -1332,7 +1331,7 @@ export function applyMessageHint(hint) {
 	const createdAt =
 		String(hint.created_at || '') ||
 		new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-	/* Message landed — drop "is typing" under the new bubble immediately. */
+	/* Message landed - drop "is typing" under the new bubble immediately. */
 	clearChatEphemeralForActor(author, { channel_id: channelId, at: createdAt });
 
 	const attachments = Array.isArray(hint.attachments)
@@ -1478,7 +1477,7 @@ export async function toggleReaction(messageId, emoji) {
 		if (idx >= 0) chatFeed.splice(idx, 1);
 		writeChatCache(chatFeed);
 		reindexChatReactions();
-		/* Peer paint immediately — tip wake follows once retract lands. */
+		/* Peer paint immediately - tip wake follows once retract lands. */
 		publishReactionWake({
 			op: 'remove',
 			message_id: target,
@@ -1597,7 +1596,7 @@ function isReceiptEligible(m, me, channel) {
 		return false;
 	}
 	/*
-	 * Never receipt hint-only rows — that CAS-fights the sender’s still-in-flight
+	 * Never receipt hint-only rows - that CAS-fights the sender’s still-in-flight
 	 * message tip append (peer already painted from WS; tip not durable yet).
 	 */
 	if (m._hint || m._pending || m._failed) return false;
@@ -1675,7 +1674,7 @@ function receiptWritePayload(batch, me) {
 
 /**
  * Mark others' visible messages as read by this account (double-check for them).
- * One tip write for the batch — never N serial tip updates (that made sends feel multi-second).
+ * One tip write for the batch - never N serial tip updates (that made sends feel multi-second).
  * Applies local read_by first so leave/re-enter before the tip lands does not replay FAB.
  * @returns {Promise<string>} new chat tip when receipts were appended (else '').
  */
@@ -1685,7 +1684,7 @@ export async function markIncomingMessagesRead() {
 	if (!session || !me || chatUi.posting) return '';
 	const batch = incomingReceiptTargets(me).slice(0, 25);
 	if (!batch.length) return '';
-	/* Local first — remount hydrate + unreadBoundary must not replay the same FAB. */
+	/* Local first - remount hydrate + unreadBoundary must not replay the same FAB. */
 	applyLocalIncomingRead(batch, me);
 	if (receiptWriteInFlight) {
 		receiptWriteQueued = true;
@@ -1700,13 +1699,13 @@ export async function markIncomingMessagesRead() {
 			const idx = chatFeed.findIndex((m) => m.id === next.id);
 			if (idx >= 0) chatFeed[idx] = { ...chatFeed[idx], ...next };
 		}
-		/* Tip write accepted the batch — clear pending even if Drive merged no-ops. */
+		/* Tip write accepted the batch - clear pending even if Drive merged no-ops. */
 		for (const m of batch) pendingDurableReadIds.delete(String(m.id));
 		if (updated.length) writeChatCache(chatFeed);
-		/* Tip advanced locally — stamp so the 500ms poll does not full-refresh+wave. */
+		/* Tip advanced locally - stamp so the 500ms poll does not full-refresh+wave. */
 		return peekCachedChatTip(session) || '';
 	} catch {
-		/* ignore — local already stamped; leave flush / next wake retries durable */
+		/* ignore - local already stamped; leave flush / next wake retries durable */
 		return '';
 	} finally {
 		receiptWriteInFlight = false;
@@ -1754,7 +1753,7 @@ export async function postChatMessage(input) {
 	const channelId = String(input.channel_id || chatUi.activeChannelId || 'general');
 	const localId = `local-${crypto.randomUUID()}`;
 
-	/** 0-based comment index on the entity — feed uses this for instant “view more”. */
+	/** 0-based comment index on the entity - feed uses this for instant “view more”. */
 	let refWithSeq = input.ref ? { ...input.ref } : null;
 	if (refWithSeq && !isEvent && !isReaction && isCommentEntityType(refWithSeq.type)) {
 		if (typeof refWithSeq.seq !== 'number') {
@@ -1807,7 +1806,7 @@ export async function postChatMessage(input) {
 				refWithSeq = { ...refWithSeq, from_name };
 			}
 			rememberMailTipFromRef(refWithSeq);
-			/* Share after paint — never stall Send on the Drive mirror write. */
+			/* Share after paint - never stall Send on the Drive mirror write. */
 			queueMicrotask(() => {
 				void ensureSharedMailThread(live, { sharedBy: author }).catch((e) =>
 					console.warn('share mail thread', e)
@@ -1818,7 +1817,7 @@ export async function postChatMessage(input) {
 		}
 	}
 
-	/** Serializable enough to retry after reopen (paths only — not File blobs). */
+	/** Serializable enough to retry after reopen (paths only - not File blobs). */
 	const outbox = {
 		body,
 		kind,
@@ -1854,7 +1853,7 @@ export async function postChatMessage(input) {
 	};
 
 	/*
-	 * Paint immediately — never wait on Drive tip for the bubble.
+	 * Paint immediately - never wait on Drive tip for the bubble.
 	 * Hold the local tip out of feedBlocks until after first paint so the
 	 * channel panel can mount one lightweight row instead of regrouping O(n).
 	 */
@@ -1902,14 +1901,14 @@ export async function postChatMessage(input) {
 
 	/*
 	 * Encrypt / mailbox append AFTER optimistic paint.
-	 * Composer Send uses flushSync — DOM is already committed; queueMicrotask is
+	 * Composer Send uses flushSync - DOM is already committed; queueMicrotask is
 	 * enough and more reliable than double-rAF (which could stall under load and
 	 * leave bubbles stranded until the 45s watchdog → false “tap to retry”).
 	 */
 	const runDrivePersist = () => {
 	/* Warm realtime module + WS while we encrypt / append (no cycle via static import). */
 	prefetchChatRealtime();
-	/* Drive write in background — ✓ only after feed tip is committed. */
+	/* Drive write in background - ✓ only after feed tip is committed. */
 	void (async () => {
 		chatUi.posting = true;
 		/* Re-read session in case storage hydrated after the click turn. */
@@ -1934,7 +1933,7 @@ export async function postChatMessage(input) {
 		/** @type {string | null} */
 		let serverId = null;
 		/**
-		 * Tip congestion used to leave bubbles “sending” forever — surface retry.
+		 * Tip congestion used to leave bubbles “sending” forever - surface retry.
 		 * Sliding deadline: CAS retries / leaf store bump progress so we do not
 		 * false-fail while append is still making forward progress.
 		 */
@@ -1952,7 +1951,7 @@ export async function postChatMessage(input) {
 			const prevRow = chatFeed[idx];
 			if (prevRow?.delivery === 'sent' || prevRow?._failed) return;
 			/*
-			 * Soft-fail only — if tip later lands, settleFrom / tip-wake heal clears
+			 * Soft-fail only - if tip later lands, settleFrom / tip-wake heal clears
 			 * _failed. Never set settled=true here or a late success would be ignored.
 			 */
 			chatFeed[idx] = {
@@ -2009,7 +2008,7 @@ export async function postChatMessage(input) {
 					.map((a) => [String(a.name || a.path), a.previewUrl])
 			);
 
-			/** Leaf landed — keep “sending” until tip/index write finishes. */
+			/** Leaf landed - keep “sending” until tip/index write finishes. */
 			function adoptLeaf(/** @type {any} */ leafMsg) {
 				bumpSendProgress();
 				serverId = String(leafMsg.id || '') || null;
@@ -2045,7 +2044,7 @@ export async function postChatMessage(input) {
 				writeChatCache(chatFeed);
 			}
 
-			/** Tip + feed.json committed — only now show ✓. Heals soft watchdog fails. */
+			/** Tip + feed.json committed - only now show ✓. Heals soft watchdog fails. */
 			function settleFrom(/** @type {any} */ created) {
 				const settledAtt = Array.isArray(created.attachments)
 					? created.attachments.map((a) => ({
@@ -2072,7 +2071,7 @@ export async function postChatMessage(input) {
 				};
 				delete settledMsg._localId;
 				delete settledMsg._hint;
-				/* Keep _outbox until a refresh sees the id on tip — enables retry if tip lied. */
+				/* Keep _outbox until a refresh sees the id on tip - enables retry if tip lied. */
 				feedFetchGen += 1;
 				const idx = findSendIndex(String(created.id || '') || serverId);
 				if (idx >= 0) chatFeed[idx] = settledMsg;
@@ -2116,9 +2115,9 @@ export async function postChatMessage(input) {
 						leafForWake = leaf;
 						adoptLeaf(leaf);
 						/*
-						 * Peer paint ASAP (before tip CAS) — same path as reaction hints.
+						 * Peer paint ASAP (before tip CAS) - same path as reaction hints.
 						 * Tip wake below still heals Drive SoT.
-						 * loadRealtime() is cached — sync publish once the module is warm.
+						 * loadRealtime() is cached - sync publish once the module is warm.
 						 */
 						if (!isReaction && kind !== 'reaction') {
 							void loadRealtime().then(({ publishMessageHint }) => {
@@ -2126,7 +2125,7 @@ export async function postChatMessage(input) {
 							});
 						}
 					},
-					/* Tip durable — settle ✓ here (before createChatMessage returns / putPaths). */
+					/* Tip durable - settle ✓ here (before createChatMessage returns / putPaths). */
 					onTipWritten: (tip) => {
 						tipWritten = String(tip || '');
 						bumpSendProgress();
@@ -2152,7 +2151,7 @@ export async function postChatMessage(input) {
 				}
 			);
 
-			/* Fallback if onTipWritten did not run (empty tip) — still only after append success. */
+			/* Fallback if onTipWritten did not run (empty tip) - still only after append success. */
 			if (!settled) {
 				settleFrom(created);
 				settled = true;
@@ -2217,7 +2216,7 @@ export async function postChatMessage(input) {
 						}
 					}
 				} catch {
-					/* ignore — fall through to fail */
+					/* ignore - fall through to fail */
 				}
 			}
 			if (!healed) {
@@ -2242,13 +2241,13 @@ export async function postChatMessage(input) {
 		} finally {
 			clearInterval(watchdog);
 			chatUi.posting = false;
-			/* Tip wakes that arrived mid-send were queued — drain now so peers/self refresh. */
+			/* Tip wakes that arrived mid-send were queued - drain now so peers/self refresh. */
 			void import('./chat-sync.svelte.js').then(({ flushChatWake }) => flushChatWake());
 		}
 	})();
 	};
 
-	/* After flushSync paint, microtask is enough — don’t wait two animation frames. */
+	/* After flushSync paint, microtask is enough - don’t wait two animation frames. */
 	if (typeof queueMicrotask === 'function') queueMicrotask(runDrivePersist);
 	else setTimeout(runDrivePersist, 0);
 
@@ -2294,7 +2293,7 @@ export async function retryChatMessage(msg) {
 }
 
 /**
- * Soft-delete a chat bubble — leaves a muted tombstone in the feed.
+ * Soft-delete a chat bubble - leaves a muted tombstone in the feed.
  * Optimistic: paints Deleted immediately and never rolls back to body content.
  * Failed deletes keep the tombstone + `_failed` retry chrome (same as send).
  * @param {string} messageId
@@ -2306,7 +2305,7 @@ export async function softDeleteChatMessageUi(messageId) {
 	if (!id) return;
 	const idx = chatFeed.findIndex((m) => m.id === id);
 	const prev = idx >= 0 ? chatFeed[idx] : null;
-	/* Already tombstoned and ack'd — skip. Retry only when `_failed`. */
+	/* Already tombstoned and ack'd - skip. Retry only when `_failed`. */
 	if (rowIsDeleted(prev) && !prev?._failed) return;
 	const mediaAtts = Array.isArray(prev?.attachments) ? prev.attachments : [];
 	const tombstone = {
@@ -2347,7 +2346,7 @@ export async function softDeleteChatMessageUi(messageId) {
 		}
 		return saved;
 	} catch (e) {
-		/* Keep Deleted — never restore body. Surface same retry affordance as failed send. */
+		/* Keep Deleted - never restore body. Surface same retry affordance as failed send. */
 		const iFail = chatFeed.findIndex((m) => m.id === id);
 		if (iFail >= 0) {
 			chatFeed[iFail] = {
@@ -2369,15 +2368,14 @@ export async function softDeleteChatMessageUi(messageId) {
 
 /**
  * Open the entity a chat card refers to.
- * Always stay on the current route (usually /chat) and open DetailColumn —
- * never jump to /tasks|/notes|/… or Back leaves the chat feed.
+ * Always stay on the current route (usually /chat) and open DetailColumn - * never jump to /tasks|/notes|/… or Back leaves the chat feed.
  * @param {any} msg
  */
 export function openChatRef(msg) {
 	const ref = msg?.ref;
 	if (!ref?.type || !ref?.id) return;
 
-	/* Git: leave Admin for the forge URL (trust plane B — not cryptree). */
+	/* Git: leave Admin for the forge URL (trust plane B - not cryptree). */
 	if (ref.type === 'git_repo') {
 		const href = String(ref.web_url || ref.remote_url || '').trim();
 		if (href && typeof window !== 'undefined') {
@@ -2465,7 +2463,7 @@ export function chatPublicationRefKey(msg) {
  * } | null}
  */
 /**
- * Entity lists not hydrated yet — never claim Deleted for a missing id.
+ * Entity lists not hydrated yet - never claim Deleted for a missing id.
  * Touch reactive workspace/drive fields so tips re-resolve when ready.
  */
 function entitiesStillResolving() {
@@ -2517,7 +2515,7 @@ export function chatRefMeta(msg) {
 			kind: card?.typeName || typeName || 'Task',
 			title: card?.title || task?.title || 'Task',
 			icon: card?.icon || typeIcon || 'tasks',
-			/* First-party host status glyph — not package CSS. */
+			/* First-party host status glyph - not package CSS. */
 			box: 'task',
 			status: task?.status || 'open'
 		};

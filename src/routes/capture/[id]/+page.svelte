@@ -169,7 +169,7 @@
 							<span class="when">{row.occurred_on || row.created_at?.slice(0, 10)}</span>
 							<span class="vals">
 								{#each table.columns || [] as c (c.id)}
-									{c.label}: {row.cells?.[c.id] ?? '—'}{' '}
+									{c.label}: {row.cells?.[c.id] ?? ' - '}{' '}
 								{/each}
 							</span>
 						</li>

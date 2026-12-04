@@ -31,7 +31,7 @@ import { parentDomain } from './space-host.js';
 
 /**
  * Per-site surfaces (order fixed: Publications → Activity → Shop → Content).
- * Opened via selectEntity('pubs', selectionId) into the detail column — never
+ * Opened via selectEntity('pubs', selectionId) into the detail column - never
  * by navigating the list pane away from /website.
  * @type {{ href: string, selectionId: string, labelKey: string, icon: string, createKind?: string }[]}
  */
@@ -61,7 +61,7 @@ export const websiteChildren = [
  */
 export const websites = [];
 
-/** Display labels for the signed-in Space — brand icon from meta/brand.json. */
+/** Display labels for the signed-in Space - brand icon from meta/brand.json. */
 export const space = {
 	name: 'Space',
 	description: '',
@@ -117,7 +117,7 @@ export function syncSpaceFromHost() {
 }
 
 /**
- * Nav entries — flat sections plus optional WEBSITES group at the end.
+ * Nav entries - flat sections plus optional WEBSITES group at the end.
  * @returns {(NavItem | NavGroup)[]}
  */
 export function navForRole() {
@@ -143,7 +143,7 @@ export function navForRole() {
 	/*
 	 * Space brand icon (Settings → Appearance / meta/brand) for Website rows.
 	 * Prefer space.iconUrl (synced from spaceBrand); fall back to site favicon /
-	 * bundled PWA icon — always an <img>, never stroke NavIcon/globe.
+	 * bundled PWA icon - always an <img>, never stroke NavIcon/globe.
 	 * UiShell renders spaceBrand with round + thin stroke.
 	 */
 	const brandIcon =
@@ -180,7 +180,7 @@ export function navForRole() {
 }
 
 /**
- * Horizontal mobile pill — Chat centered; Websites hub owns Content/Shop/Publications.
+ * Horizontal mobile pill - Chat centered; Websites hub owns Content/Shop/Publications.
  * Profile / invite management lives under Settings (Add Profile), not a separate Accounts tab.
  */
 export const mobileNav = [

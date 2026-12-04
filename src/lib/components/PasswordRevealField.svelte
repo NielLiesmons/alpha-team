@@ -2,9 +2,9 @@
 	/**
 	 * Password / passphrase input with show/hide toggle.
 	 * Variants:
-	 * - bare  — chrome-less flex child (field-shell + CTA)
-	 * - pill  — Settings / DriveInvite bordered round field
-	 * - panel — Welcome / Add Profile centered passphrase
+	 * - bare - chrome-less flex child (field-shell + CTA)
+	 * - pill - Settings / DriveInvite bordered round field
+	 * - panel - Welcome / Add Profile centered passphrase
 	 */
 	import Eye from './icons/Eye.svelte';
 	import EyeOff from './icons/EyeOff.svelte';

@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Soft five-point star for an Enterprise.
-	 * Stroke is always neutral (no accent) — dashed when not active.
+	 * Stroke is always neutral (no accent) - dashed when not active.
 	 */
 	import { isProjectImageIcon } from '$lib/project-status.js';
 	import { ENTERPRISE_STAR_24 } from '$lib/star-path.js';

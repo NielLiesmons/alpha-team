@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Sandboxed open-with frame for content-type packages (`alpha.frame/1`).
-	 * Host chrome only — packages never style the chat feed.
+	 * Host chrome only - packages never style the chat feed.
 	 */
 	import { onDestroy } from 'svelte';
 	import {

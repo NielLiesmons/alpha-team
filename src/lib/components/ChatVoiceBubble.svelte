@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Telegram/WhatsApp-style voice row — play + waveform + speed/time.
+	 * Telegram/WhatsApp-style voice row - play + waveform + speed/time.
 	 * Play/pause via the play control. Waveform scrub only while actually playing;
 	 * when idle/paused, tap/long-press (except play) opens message actions.
 	 * Controls use data-voice-control so ChatFeedCard can still long-press → actions.
@@ -76,7 +76,7 @@
 	/** @param {PointerEvent} e */
 	function onCtrlPointerDown(e) {
 		ptrDownAt = Date.now();
-		/* Do not stopPropagation — bubble long-press arms on the card. */
+		/* Do not stopPropagation - bubble long-press arms on the card. */
 	}
 
 	function wasLongPress() {
@@ -120,7 +120,7 @@
 	}
 
 	/**
-	 * Seek while this clip is actively playing (scrub only — never while idle/paused).
+	 * Seek while this clip is actively playing (scrub only - never while idle/paused).
 	 * @param {number} fraction
 	 */
 	function seekToFraction(fraction) {
@@ -139,7 +139,7 @@
 	function onWavePointerDown(e) {
 		onCtrlPointerDown(e);
 		if (!src || (e.button != null && e.button !== 0)) return;
-		/* Scrub only while playing — idle/paused taps open message actions instead. */
+		/* Scrub only while playing - idle/paused taps open message actions instead. */
 		if (!playing) return;
 		waveDragging = true;
 		wavePointerId = e.pointerId;
@@ -192,7 +192,7 @@
 			return;
 		}
 		e.stopPropagation();
-		/* Idle/paused: treat like the rest of the bubble — open actions. */
+		/* Idle/paused: treat like the rest of the bubble - open actions. */
 		if (!playing) {
 			onRequestActions?.(e.clientX, e.clientY);
 			return;
@@ -355,7 +355,7 @@
 	.voice.mine .bar {
 		background: rgba(255, 255, 255, 0.28);
 	}
-	/* Played = fuller ink only — never accent (whisper is for checks, not wave chrome). */
+	/* Played = fuller ink only - never accent (whisper is for checks, not wave chrome). */
 	.bar-col.on .bar {
 		background: color-mix(in srgb, var(--fg) 66%, transparent);
 	}

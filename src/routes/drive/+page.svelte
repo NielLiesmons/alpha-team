@@ -165,7 +165,7 @@
 	}
 
 	/*
-	 * Load once when Drive is available — never track filesView.entries here or
+	 * Load once when Drive is available - never track filesView.entries here or
 	 * assigning the list re-fires the effect into an infinite tip/fetch loop.
 	 */
 	$effect(() => {
@@ -199,7 +199,7 @@
 	function onItem(item) {
 		selected = item.path;
 		touchRecent(item.path);
-		/* Folders + files open in the detail (3rd) column — never replace the list. */
+		/* Folders + files open in the detail (3rd) column - never replace the list. */
 		selectEntity('file', item.path);
 	}
 

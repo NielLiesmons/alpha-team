@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Junk / spam — circle with slash.
+	 * Junk / spam - circle with slash.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
 	let { size = 14, className = '', strokeWidth = 1.45 } = $props();

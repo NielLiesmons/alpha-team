@@ -1,5 +1,5 @@
 /**
- * Personal Mail — Stalwart JMAP when mailbox password is set; else Drive interim leaves.
+ * Personal Mail - Stalwart JMAP when mailbox password is set; else Drive interim leaves.
  */
 
 import { activePerson, actor } from './actor.svelte.js';
@@ -38,11 +38,11 @@ export const mailUi = $state({
 	sending: false
 });
 
-/** localStorage list cache — paint folder threads before JMAP/Drive (chat feed pattern). */
+/** localStorage list cache - paint folder threads before JMAP/Drive (chat feed pattern). */
 const MAIL_LIST_CACHE_KEY = 'alpha.mail.list.v1';
 
 /**
- * Slim rows for cache — drop heavy HTML / raw JMAP so quota stays healthy.
+ * Slim rows for cache - drop heavy HTML / raw JMAP so quota stays healthy.
  * @param {any} msg
  */
 function thinMailMessage(msg) {
@@ -155,7 +155,7 @@ function readMailListCache(email, folder) {
 }
 
 /**
- * Paint cached folder threads immediately (hard refresh) — mirror hydrateChatFeedFromCache.
+ * Paint cached folder threads immediately (hard refresh) - mirror hydrateChatFeedFromCache.
  * @param {string} [email]
  * @param {string} [folder]
  * @returns {boolean}
@@ -235,7 +235,7 @@ function jmapIdsForSeen(thread, seen, preferIds) {
 	const msgs = Array.isArray(thread?.messages) ? thread.messages : thread ? [thread] : [];
 	const me = mailActorEmail();
 	if (seen) {
-		/* Mark whole thread read — every real Email id in the conversation. */
+		/* Mark whole thread read - every real Email id in the conversation. */
 		return msgs.map((m) => String(m.id || '')).filter(Boolean);
 	}
 	const inbound = [...msgs].reverse().find((m) => normEmail(m?.from) !== me) || msgs[msgs.length - 1];
@@ -339,7 +339,7 @@ export function mailThreadsForCurrentFolder() {
 		return list;
 	}
 
-	/* Drive interim — filter then thread by subject */
+	/* Drive interim - filter then thread by subject */
 	const filtered = list.filter((m) => {
 		const archived = Boolean(m.archived);
 		if (folder === 'archive') return archived;
@@ -434,7 +434,7 @@ function threadAuthorEmails(thread) {
  * Transactional senders still auto-file to Other.
  *
  * Multi-recipient follow-ups: if *any* prior author on the thread is already
- * bucketed (Accept / News / Other), inherit that bucket — do not re-file the
+ * bucketed (Accept / News / Other), inherit that bucket - do not re-file the
  * conversation into Requests when a different participant replies.
  * @param {any} thread
  * @returns {import('./mail-view.svelte.js').MailCategory}
@@ -619,7 +619,7 @@ export function rememberMailTip(thread) {
 		(prev && Object.prototype.hasOwnProperty.call(prev, 'priority')
 			? normalizeMailPriority(prev.priority) || 'none'
 			: '');
-	/* Skip no-op writes — chat feed derived tracks mailTipCache; rewriting loops forever. */
+	/* Skip no-op writes - chat feed derived tracks mailTipCache; rewriting loops forever. */
 	if (
 		prev &&
 		prev.subject === subject &&
@@ -774,7 +774,7 @@ export function findMailOrTip(id) {
 
 /**
  * Resolve subject/from for chat tips (live list → tip cache → null).
- * Read-only — never write tip cache from derived/render paths.
+ * Read-only - never write tip cache from derived/render paths.
  * @param {string} id
  */
 export function mailTipFor(id) {
@@ -900,7 +900,7 @@ function sharedMailFingerprint(doc) {
 
 /**
  * Mirror a personal (JMAP) thread into Space Drive so Chat tip peers can open it.
- * Best-effort — never blocks comment send UX. Skips no-op re-puts.
+ * Best-effort - never blocks comment send UX. Skips no-op re-puts.
  * @param {any} thread
  * @param {{ sharedBy?: string, force?: boolean }} [opts]
  */
@@ -1002,7 +1002,7 @@ export function refreshMailForStubOnce(id) {
 }
 
 /**
- * Only in-flight sends survive refresh — never re-paint completed duplicates.
+ * Only in-flight sends survive refresh - never re-paint completed duplicates.
  * @returns {{ threadId: string, msgs: any[] }[]}
  */
 function snapshotOptimisticMail() {
@@ -1056,11 +1056,11 @@ function mailMsgSame(a, b) {
 /** @type {Promise<void> | null} */
 let refreshMailInflight = null;
 let refreshMailQueued = false;
-/** Last folder painted into mailMessages — swap cache on folder change. */
+/** Last folder painted into mailMessages - swap cache on folder change. */
 let paintedMailFolder = '';
 
 export async function refreshMail() {
-	/* Never clobber an in-flight send — that caused cards to flicker / duplicate. */
+	/* Never clobber an in-flight send - that caused cards to flicker / duplicate. */
 	if (mailUi.sending) {
 		refreshMailQueued = true;
 		return;
@@ -1083,7 +1083,7 @@ export async function refreshMail() {
 			}
 		}
 		const folder = mailView.folder;
-		/* Folder switch or cold start — paint that folder’s cache before network. */
+		/* Folder switch or cold start - paint that folder’s cache before network. */
 		if (folder !== paintedMailFolder || mailMessages.length === 0) {
 			const cached = readMailListCache(me, folder);
 			if (Array.isArray(cached) && cached.length) {
@@ -1166,7 +1166,7 @@ export async function refreshMail() {
 				reapplyUnreadOverrides();
 				if (me && !pw) {
 					mailUi.error =
-						'Mailbox passphrase missing on this device — re-open your invite or ask an admin to rotate it in Settings.';
+						'Mailbox passphrase missing on this device - re-open your invite or ask an admin to rotate it in Settings.';
 				}
 				return;
 			}
@@ -1186,7 +1186,7 @@ export async function refreshMail() {
 			writeMailListCache(me, folder, mailMessages);
 			if (me && !pw) {
 				mailUi.error =
-					'Showing Drive drafts only — mailbox passphrase not on this device yet. Re-open your invite, or ask an admin (Settings → member profile).';
+					'Showing Drive drafts only - mailbox passphrase not on this device yet. Re-open your invite, or ask an admin (Settings → member profile).';
 			}
 		} catch (e) {
 			if (!hadLocal) {
@@ -1285,7 +1285,7 @@ function upsertMailMessage(msg, replaceId = '') {
 	return row;
 }
 
-/** In-flight + recent send fingerprints — hard stop on double submit. */
+/** In-flight + recent send fingerprints - hard stop on double submit. */
 /** @type {Set<string>} */
 const sendInflight = new Set();
 /** @type {Map<string, number>} */
@@ -1348,7 +1348,7 @@ export function sendMail(input) {
 	const fp = sendFingerprint({ to, cc, bcc, subject, body, threadId: input.threadId });
 	const recentAt = recentSendFp.get(fp) || 0;
 	if (sendInflight.has(fp) || Date.now() - recentAt < SEND_DEDUP_MS) {
-		/* Same send already in flight / just completed — do not submit again. */
+		/* Same send already in flight / just completed - do not submit again. */
 		const existing =
 			mailMessages.find((t) => String(t.threadId || t.id) === String(input.threadId || '')) ||
 			mailMessages[0];
@@ -1481,7 +1481,7 @@ export async function markMailRead(id) {
 
 	/*
 	 * Reopen / explicit mark-read always wins. The unread override only exists so
-	 * list refresh does not paint-stale $seen before JMAP catches up — it must
+	 * list refresh does not paint-stale $seen before JMAP catches up - it must
 	 * not stick after the user opens the thread again.
 	 */
 	const ovKey = String(id);
@@ -1581,7 +1581,7 @@ export async function markMailUnread(id) {
 
 /**
  * Inbox convo stack: only when the thread grew past the first message.
- * Last message author first, then other unique authors (max 3 — ProfilePicStack also caps).
+ * Last message author first, then other unique authors (max 3 - ProfilePicStack also caps).
  * @param {any} thread
  * @returns {{ name: string, email: string, pictureUrl: string | null }[]}
  */
@@ -1821,7 +1821,7 @@ export async function moveMailThread(id, folder) {
 		return true;
 	}
 
-	/* Drive interim — archive flag syncs via putMailMessage. */
+	/* Drive interim - archive flag syncs via putMailMessage. */
 	if (folder === 'archive') {
 		const next = { ...thread, archived: true };
 		const session = activeSession();

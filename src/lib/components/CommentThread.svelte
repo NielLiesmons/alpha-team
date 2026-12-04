@@ -1,8 +1,7 @@
 <script>
 	/**
 	 * FAB → chronological comment feed (same bubble language as chat panels).
-	 * Morphs from the floating comments pill (bottom-right inset). No scrim —
-	 * content behind stays scrollable. Close via X, drag-under-min,
+	 * Morphs from the floating comments pill (bottom-right inset). No scrim - * content behind stays scrollable. Close via X, drag-under-min,
 	 * swipe-right, or Android/browser back.
 	 */
 	import Drag from './icons/Drag.svelte';
@@ -54,7 +53,7 @@
 	/** @type {'fab' | 'opening' | 'open' | 'closing'} */
 	let phase = $state('fab');
 	const sheetVisible = $derived(phase !== 'fab');
-	/** Fully expanded metrics — `opening` still uses FAB box for one frame. */
+	/** Fully expanded metrics - `opening` still uses FAB box for one frame. */
 	const expanded = $derived(phase === 'open');
 
 	let draft = $state('');
@@ -72,7 +71,7 @@
 	let composerBar = $state();
 	/** Explicit sheet height (px); 0 = CSS default until user resizes. */
 	let sheetHeight = $state(0);
-	/** Collapsed FAB width (px) — opening/closing morph back to this, not a fixed rem. */
+	/** Collapsed FAB width (px) - opening/closing morph back to this, not a fixed rem. */
 	let fabWidth = $state(0);
 	let resizing = $state(false);
 	/** Skip bottom-snap once when opening from chat “view more”. */
@@ -91,7 +90,7 @@
 		[...visibleChatMessages(allMessages)].sort(compareChatMessageAsc)
 	);
 	const byId = $derived(new Map(messages.map((m) => [m.id, m])));
-	/** Unknown/loading with no seed — spinner, never a lying 0. */
+	/** Unknown/loading with no seed - spinner, never a lying 0. */
 	const commentsPending = $derived(!settled && messages.length === 0);
 
 	const commentRef = $derived.by(() => {
@@ -127,7 +126,7 @@
 
 	function pushCommentsHistory() {
 		if (!isMobileNav() || typeof history === 'undefined' || pushedHistory) return;
-		/* Dedicated overlay flag on top of the detail layer — not a new route. */
+		/* Dedicated overlay flag on top of the detail layer - not a new route. */
 		ignorePop = true;
 		setDetailPopIgnore(true);
 		history.pushState({ ...(history.state || {}), alphaComments: key }, '');
@@ -224,7 +223,7 @@
 	});
 
 	/*
-	 * Network reconcile once per entity — untrack so loadComments/session work
+	 * Network reconcile once per entity - untrack so loadComments/session work
 	 * doesn't re-subscribe to commentsByKey writes (morph/drag thrash).
 	 */
 	$effect(() => {
@@ -523,11 +522,11 @@
 		return s || undefined;
 	});
 
-	/** Hide count pill when empty — collapsed FAB is chat icon only. */
+	/** Hide count pill when empty - collapsed FAB is chat icon only. */
 	const fabCountLabel = $derived(messages.length > 0 ? String(messages.length) : '');
 	const showFabStack = $derived(messages.length > 0);
 	const showFabSpinner = $derived(commentsPending);
-	/** Round (icon-only) while loading/empty unknown — no pill/width flash. */
+	/** Round (icon-only) while loading/empty unknown - no pill/width flash. */
 	const fabIconOnly = $derived(!showFabStack);
 </script>
 
@@ -662,12 +661,12 @@
 <style>
 	/*
 	 * Single host morphs FAB ↔ sheet from bottom-right (same inset as the old pill).
-	 * No scrim — pointer-events only on the panel itself so detail scrolls behind.
+	 * No scrim - pointer-events only on the panel itself so detail scrolls behind.
 	 */
 	.panel {
 		/*
 		 * Fixed --comments-radius per breakpoint so FAB ↔ sheet morph only
-		 * animates width/height/position — never transition border-radius.
+		 * animates width/height/position - never transition border-radius.
 		 * Desktop: half of 44px FAB → 22px (full rounded floating card).
 		 * Mobile: --radius-hero (34px) concentric with chrome buttons.
 		 */
@@ -708,7 +707,7 @@
 	}
 
 	.panel.fab {
-		/* Hug chat icon + ProfilePicStack — no min-width padding glitch. */
+		/* Hug chat icon + ProfilePicStack - no min-width padding glitch. */
 		width: max-content;
 		height: 44px;
 		min-height: 44px;
@@ -742,7 +741,7 @@
 	}
 
 	.panel.closing {
-		/* Width comes from measured fabWidth inline style — no rem jump. */
+		/* Width comes from measured fabWidth inline style - no rem jump. */
 		height: 44px !important;
 		min-height: 44px;
 		max-height: 44px;
@@ -777,7 +776,7 @@
 	}
 
 	.chat-pill.icon-only {
-		/* Fixed circle — loading + empty share the same footprint (no pill/count expand). */
+		/* Fixed circle - loading + empty share the same footprint (no pill/count expand). */
 		width: 44px;
 		min-width: 44px;
 		padding: 0;
@@ -789,7 +788,7 @@
 		color: var(--fg);
 	}
 
-	/* Wave replaces chat icon — title-loader ink, stay round via .icon-only. */
+	/* Wave replaces chat icon - title-loader ink, stay round via .icon-only. */
 	.chat-pill.loading {
 		--loader-ink: var(--fg-66);
 		color: var(--fg-66);
@@ -817,7 +816,7 @@
 		right: 0;
 		top: 0;
 		z-index: 5;
-		/* 10 + 28btn + 10 — top pad matches horizontal pad of the button row. */
+		/* 10 + 28btn + 10 - top pad matches horizontal pad of the button row. */
 		height: 48px;
 		display: grid;
 		grid-template-columns: 28px 1fr 28px;
@@ -851,7 +850,7 @@
 		pointer-events: none;
 	}
 
-	/* ChromeActionButton hosts — enable hit + drag resize. */
+	/* ChromeActionButton hosts - enable hit + drag resize. */
 	.sheet-top :global(.chrome-btn) {
 		pointer-events: auto;
 	}
@@ -973,14 +972,14 @@
 
 		.panel.expanded {
 			position: fixed;
-			/* Grow from FAB (bottom-right) — keep right-anchored; width → 100%. */
+			/* Grow from FAB (bottom-right) - keep right-anchored; width → 100%. */
 			left: auto;
 			right: 0;
 			/* Sit on the visualViewport bottom so the keyboard doesn't shove the top off-screen. */
 			bottom: max(0px, calc(100dvh - var(--vv-top, 0px) - var(--app-height, 100dvh)));
 			width: 100%;
 			max-width: none;
-			/* Mobile sheet: top radii only, no stroke (edge-to-edge). Radius snaps — not transitioned. */
+			/* Mobile sheet: top radii only, no stroke (edge-to-edge). Radius snaps - not transitioned. */
 			border: 0;
 			border-radius: var(--comments-radius) var(--comments-radius) 0 0;
 			height: min(78svh, calc(var(--app-height, 100dvh) - 8px), 640px);
@@ -1003,7 +1002,7 @@
 		}
 
 		.sheet-top {
-			/* 12 + 36 modal btn + 12 — top pad matches horizontal pad on mobile. */
+			/* 12 + 36 modal btn + 12 - top pad matches horizontal pad on mobile. */
 			height: 60px;
 			grid-template-columns: 36px 1fr 36px;
 			padding: 12px;

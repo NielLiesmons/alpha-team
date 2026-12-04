@@ -53,7 +53,7 @@ export function setLastAppliedTip(session, tip) {
 }
 
 /**
- * After a local write that advanced the tip — mark applied so we don't re-crawl.
+ * After a local write that advanced the tip - mark applied so we don't re-crawl.
  * @param {{ url: string, token: string, rootKey: string }} session
  * @param {string} tip
  */

@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Quiet PWA install panel for the nav sidebar trail (with voice player).
-	 * Not a page-bottom dock — stays in menu chrome so invitees can install without
+	 * Not a page-bottom dock - stays in menu chrome so invitees can install without
 	 * covering the feed.
 	 */
 	import {
@@ -13,7 +13,7 @@
 	import { t } from '$lib/i18n.svelte.js';
 
 	let open = $state(false);
-	/** iOS has no beforeinstallprompt — reveal Share steps after Install. */
+	/** iOS has no beforeinstallprompt - reveal Share steps after Install. */
 	let showIosSteps = $state(false);
 
 	$effect(() => {
@@ -118,7 +118,7 @@
 		color: var(--fg-66);
 	}
 
-	/* Primary CTA: --button-primary-* (quiet ink-on-bg) — never solid --fg wash. */
+	/* Primary CTA: --button-primary-* (quiet ink-on-bg) - never solid --fg wash. */
 	.install-cta {
 		display: flex;
 		align-items: center;

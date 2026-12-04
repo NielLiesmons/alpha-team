@@ -6,7 +6,7 @@
 	 * Collapsed strip: emoji scroll + plus sit side-by-side (glued, not overlaid).
 	 * Right-edge fade on the emoji row (toward plus); plus inset equally top/right/bottom.
 	 * Plus expands the reactions pill in place (width/height only; fixed radius) into
-	 * an emoji browser — never a second overlay panel. Opens stay until an explicit
+	 * an emoji browser - never a second overlay panel. Opens stay until an explicit
 	 * act (react / action / scrim). First pointer release after open is ignored so
 	 * the open gesture never hits a reaction.
 	 *
@@ -67,7 +67,7 @@
 	let browserOpen = $state(false);
 	/** Blocks reaction/action hits until the opening pointer is fully done. */
 	let interactive = $state(false);
-	/** True after first layout — avoids painting at 0,0. */
+	/** True after first layout - avoids painting at 0,0. */
 	let placed = $state(false);
 	/** Low tap → actions above reactions (Kotlin lowerZone). */
 	let actionsAbove = $state(false);
@@ -156,7 +156,7 @@
 		 * Flex column + gap owns the distance; we only place the stack as a unit.
 		 */
 		const measuredReactH = reactionsEl?.offsetHeight || reactH;
-		/* Expanded emoji browser hides the actions panel — no gap for a missing sibling. */
+		/* Expanded emoji browser hides the actions panel - no gap for a missing sibling. */
 		const measuredActionsH = browserOpen
 			? 0
 			: actionsEl?.offsetHeight || actionsHEstimate;
@@ -201,7 +201,7 @@
 		quick = quickReactionEmojis(24);
 	});
 
-	/* Re-layout when expand / Seen-by changes — do not re-arm inert window. */
+	/* Re-layout when expand / Seen-by changes - do not re-arm inert window. */
 	$effect(() => {
 		if (!open) return;
 		seenCount;
@@ -211,7 +211,7 @@
 	});
 
 	/*
-	 * Arm hits ASAP. Desktop (mouse context-menu) has no residual click — arm
+	 * Arm hits ASAP. Desktop (mouse context-menu) has no residual click - arm
 	 * next frame. Touch keeps a short inert window so long-press pointerup
 	 * cannot land on a reaction. Never re-arm when expanding the emoji browser.
 	 */
@@ -314,7 +314,7 @@
 		style:--stack-gap="{STACK_GAP}px"
 	>
 		<!--
-			Non-focusable dismiss target — a <button> would steal focus from the
+			Non-focusable dismiss target - a <button> would steal focus from the
 			composer CE and slam the soft keyboard when the overlay opens.
 		-->
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
@@ -351,7 +351,7 @@
 			>
 				{#if browserOpen}
 					<div class="browser-body">
-						<!-- No autofocus — keep composer caret / avoid keyboard pop on expand. -->
+						<!-- No autofocus - keep composer caret / avoid keyboard pop on expand. -->
 						<EmojiPicker onselect={pickFromBrowser} allowCustom={true} autofocus={false} />
 					</div>
 				{:else}
@@ -525,7 +525,7 @@
 		pointer-events: none;
 	}
 
-	/* Hold invisible until first layout — no fly-from-origin. */
+	/* Hold invisible until first layout - no fly-from-origin. */
 	.overlay-root:not(.placed) .panels-stack {
 		visibility: hidden;
 	}
@@ -536,16 +536,16 @@
 		border: 0;
 		padding: 0;
 		margin: 0;
-		/* No visible modal wash — dismiss hit-target only */
+		/* No visible modal wash - dismiss hit-target only */
 		background: transparent;
 		cursor: default;
 		/*
 		 * Hit-test only once armed. The brief open inert window used to keep a
-		 * full-viewport catcher alive — that blocked nav / composer / scroll if
+		 * full-viewport catcher alive - that blocked nav / composer / scroll if
 		 * arming raced a remount or tip-wake refresh.
 		 */
 		pointer-events: none;
-		/* Never take focus — opening actions must not close the keyboard. */
+		/* Never take focus - opening actions must not close the keyboard. */
 		outline: none;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -557,7 +557,7 @@
 
 	/*
 	 * Single stack owns the gap between reactions + actions.
-	 * column-reverse when actions above — same STACK_GAP either way.
+	 * column-reverse when actions above - same STACK_GAP either way.
 	 */
 	.panels-stack {
 		position: absolute;
@@ -572,7 +572,7 @@
 		min-width: var(--react-w, 280px);
 		box-sizing: border-box;
 		pointer-events: none;
-		/* No left/top transition — open is instant at computed position. */
+		/* No left/top transition - open is instant at computed position. */
 	}
 
 	.panels-stack.above {
@@ -586,7 +586,7 @@
 		align-items: center;
 		width: var(--react-w, 280px);
 		height: var(--react-h, 48px);
-		/* Fixed radius — only width/height animate (comments FAB rule). */
+		/* Fixed radius - only width/height animate (comments FAB rule). */
 		border-radius: var(--reactions-radius, 24px);
 		overflow: hidden;
 		pointer-events: none;
@@ -616,7 +616,7 @@
 		height: 100%;
 	}
 
-	/* Emoji row + plus glued — no gap, no overlay. */
+	/* Emoji row + plus glued - no gap, no overlay. */
 	.collapsed-strip {
 		display: flex;
 		flex-direction: row;

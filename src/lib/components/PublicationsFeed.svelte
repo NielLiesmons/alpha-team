@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Publications list for the Website detail column (pubs hub).
-	 * Selecting a row opens newsletter/post via selectEntity — list stays in col 2.
+	 * Selecting a row opens newsletter/post via selectEntity - list stays in col 2.
 	 */
 	import { onMount } from 'svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';

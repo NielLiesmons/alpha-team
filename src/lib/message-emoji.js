@@ -78,11 +78,11 @@ export function emojiOnlyInfo(body) {
  */
 
 const URL_START_RE = /^https?:\/\//i;
-/** Bare http(s) URL — trim common trailing punctuation after the match. */
+/** Bare http(s) URL - trim common trailing punctuation after the match. */
 const URL_BODY_RE = /^https?:\/\/[^\s<>"'`]+/i;
 
 /**
- * Safe http(s) href only — rejects javascript: and other schemes.
+ * Safe http(s) href only - rejects javascript: and other schemes.
  * @param {string} raw
  * @returns {string | null}
  */
@@ -172,7 +172,7 @@ export function tokenizeChatBody(body, opts = {}) {
 			}
 		}
 
-		/* @mention — only when it resolves to a known person */
+		/* @mention - only when it resolves to a known person */
 		if (raw[i] === '@') {
 			const m = raw.slice(i).match(/^@([A-Za-z0-9._\-]+)/);
 			if (m) {

@@ -57,7 +57,7 @@
 {#if mode === 'home'}
 	<div class="empty desktop-empty">
 		<p class="empty-title">{t('acc.pickCategory')}</p>
-		<p class="empty-body">Ledger, Costs, Sales, or Enterprises — pick a category in the list.</p>
+		<p class="empty-body">Ledger, Costs, Sales, or Enterprises - pick a category in the list.</p>
 	</div>
 {:else}
 	<header class="detail-top desktop-head">

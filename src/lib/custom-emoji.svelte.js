@@ -1,5 +1,5 @@
 /**
- * Space custom emoji — square PNG on Drive, shortcodes in chat/reactions.
+ * Space custom emoji - square PNG on Drive, shortcodes in chat/reactions.
  *
  * Layout:
  *   media/emoji/index.json   alpha.custom_emoji_index/1
@@ -46,7 +46,7 @@ const FAIL_RETRY_MAX = 5;
 /** @type {CustomEmoji[]} */
 export const customEmojis = $state([]);
 
-/** @type {Record<string, string>} path → object URL (media-cache owned — never revoke) */
+/** @type {Record<string, string>} path → object URL (media-cache owned - never revoke) */
 const urlByPath = $state(/** @type {Record<string, string>} */ ({}));
 
 /** @type {Map<string, Promise<string | null>>} */
@@ -127,7 +127,7 @@ export async function encodeCustomEmojiPng(file) {
 			const img = await new Promise((resolve, reject) => {
 				const el = new Image();
 				el.onload = () => resolve(el);
-				el.onerror = () => reject(new Error('Couldn’t read that image — try PNG or WebP'));
+				el.onerror = () => reject(new Error('Couldn’t read that image - try PNG or WebP'));
 				el.src = url;
 			});
 			width = img.naturalWidth || img.width;
@@ -183,7 +183,7 @@ async function readIndex(session) {
 		};
 	} catch (e) {
 		const msg = String(e?.message || e || '');
-		/* Missing index = empty Space — success. Network/decrypt errors stay !ok. */
+		/* Missing index = empty Space - success. Network/decrypt errors stay !ok. */
 		if (/path not found/i.test(msg)) return { ok: true, items: [] };
 		return { ok: false, items: [] };
 	}
@@ -248,7 +248,7 @@ export async function refreshCustomEmojis(opts = {}) {
 			failedAt.clear();
 			failCount.clear();
 			bumpUi();
-			/* Lazy URL resolve — ChatEmoji / picker kick ensure; avoid decrypt stampede. */
+			/* Lazy URL resolve - ChatEmoji / picker kick ensure; avoid decrypt stampede. */
 			return items;
 		} finally {
 			refreshInflight = null;
@@ -394,7 +394,7 @@ export async function uploadCustomEmoji(file, name) {
 	}
 	if (!loaded) await refreshCustomEmojis({ force: true });
 	if (customEmojis.some((e) => e.name === n)) {
-		throw new Error(`:${n}: already exists — pick another name.`);
+		throw new Error(`:${n}: already exists - pick another name.`);
 	}
 
 	const bytes = await encodeCustomEmojiPng(file);

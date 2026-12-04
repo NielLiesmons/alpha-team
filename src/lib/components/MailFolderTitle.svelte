@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * List chrome title for Mail — plain In / Out / Drafts / … (no chevron / dropdown).
+	 * List chrome title for Mail - plain In / Out / Drafts / … (no chevron / dropdown).
 	 * Folder picks live as nested sub-items under the Mail nav title row.
 	 */
 	import { mailFolderLabel, mailView } from '$lib/mail-view.svelte.js';
@@ -10,7 +10,7 @@
 	import MetaballLoader from '@alpha/ui/MetaballLoader.svelte';
 
 	const label = $derived(mailFolderLabel(mailView.folder) || t('mail.mailbox'));
-	/* Section-local only — never spin off global driveSession.syncing. */
+	/* Section-local only - never spin off global driveSession.syncing. */
 	const syncing = $derived(isSectionSyncing('mail') || mailUi.loading);
 </script>
 

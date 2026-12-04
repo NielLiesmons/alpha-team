@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Chat notifications — Notes-density rows in the detail column.
+	 * Chat notifications - Notes-density rows in the detail column.
 	 * Body chrome is zeroed; only card-stack gutters + top clear for detail-top.
 	 * PFP 36px; badge sits further right with less overlap than the old 44px stack.
 	 */
@@ -34,7 +34,7 @@
 	let { filter = 'all', embedded = false } = $props();
 
 	/**
-	 * Visit-scoped unread boundary. null until cursors hydrate — never freeze at 0
+	 * Visit-scoped unread boundary. null until cursors hydrate - never freeze at 0
 	 * (hard refresh used to paint every row unread before localStorage applied).
 	 * @type {number | null}
 	 */
@@ -112,7 +112,7 @@
 
 	/** @param {import('$lib/chat-activity.svelte.js').ChatActivityItem} item */
 	function isUnread(item) {
-		/* While hydrating, do not claim unread — avoids hard-refresh all-unread flash. */
+		/* While hydrating, do not claim unread - avoids hard-refresh all-unread flash. */
 		if (seenAtOpen == null) return false;
 		return item.at > seenAtOpen;
 	}
@@ -206,13 +206,13 @@
 		box-sizing: border-box;
 		width: 100%;
 		margin: 0;
-		/* Clear floating detail-top control row only — no entity 24px sides */
+		/* Clear floating detail-top control row only - no entity 24px sides */
 		padding: 48px 0 0;
 		overflow: auto;
 		-webkit-overflow-scrolling: touch;
 	}
 
-	/* Vertical stack gutters only — horizontal inset matches top-bar back */
+	/* Vertical stack gutters only - horizontal inset matches top-bar back */
 	.card-stack {
 		display: flex;
 		flex-direction: column;
@@ -255,12 +255,12 @@
 		line-height: 0;
 	}
 
-	/* Mute only the avatar — not the badge (opacity on .pfp killed glass on read). */
+	/* Mute only the avatar - not the badge (opacity on .pfp killed glass on read). */
 	.row.read .pfp :global(.profile-pic) {
 		opacity: 0.66;
 	}
 
-	/* 28×28 chrome glass disc — same pattern as ChromeMobileBar / icon-hit.
+	/* 28×28 chrome glass disc - same pattern as ChromeMobileBar / icon-hit.
 	   Always full-opacity glass for read and unread. */
 	.badge {
 		position: absolute;
@@ -294,7 +294,7 @@
 		line-height: 0;
 	}
 
-	/* Mute glyph only — glass .badge background stays full opacity. */
+	/* Mute glyph only - glass .badge background stays full opacity. */
 	.row.read .badge-glyph,
 	.row.read .task-mark {
 		opacity: 0.66;
@@ -306,7 +306,7 @@
 		line-height: 1;
 	}
 
-	/* Assigned keeps bare TaskBox — no glass badge circle */
+	/* Assigned keeps bare TaskBox - no glass badge circle */
 	.task-mark {
 		position: absolute;
 		right: -6px;
@@ -410,7 +410,7 @@
 	@media (max-width: 767px) {
 		.activity {
 			/*
-			 * Match Tasks/Files .shell.feed-pad eyebrow clearance — not inherited
+			 * Match Tasks/Files .shell.feed-pad eyebrow clearance - not inherited
 			 * --feed-pad-top (chat list uses the tighter 52px shell pad).
 			 */
 			padding: calc(62px + env(safe-area-inset-top, 0px)) 0

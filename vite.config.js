@@ -46,7 +46,7 @@ export default defineConfig({
 				]
 			},
 			workbox: {
-				// App shell only — never intercept Drive API / cross-origin traffic.
+				// App shell only - never intercept Drive API / cross-origin traffic.
 				/* Query busts stale importScripts after pages seed + immutable adopt. */
 				importScripts: ['/push-sw.js?v=16'],
 				/*
@@ -58,13 +58,13 @@ export default defineConfig({
 				 * fall back to last cached page within ~0.35s (and immediately offline).
 				 * push-sw.js seeds `/` + primary sections (incl. /mail) so airplane
 				 * kill-reopen is not stuck on an empty runtime cache after a version bump.
-				 * Never cross-serve /chat HTML for /mail — wrong kit node_ids blank the UI.
+				 * Never cross-serve /chat HTML for /mail - wrong kit node_ids blank the UI.
 				 */
 				/* null → no cache-only NavigationRoute (see NetworkFirst below). */
 				navigateFallback: null,
 				navigationPreload: false,
 				/*
-				 * Keep the prior workbox precache — push-sw trims to 2 generations.
+				 * Keep the prior workbox precache - push-sw trims to 2 generations.
 				 * Aggressive cleanup deleted modules that cached HTML still referenced,
 				 * which is the warm-offline “Still opening offline” death spiral.
 				 */
@@ -77,11 +77,11 @@ export default defineConfig({
 				 * PWAs after deploy. Pages use NetworkFirst (alpha-pages-v13) instead.
 				 */
 				globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff,woff2,webmanifest}'],
-				/* Kit appends prerendered HTML globs — ignore so SPA shells stay out of precache. */
+				/* Kit appends prerendered HTML globs - ignore so SPA shells stay out of precache. */
 				globIgnores: ['**/api/recover.html', 'prerendered/**'],
 				runtimeCaching: [
 					{
-						/* Kit emits _app/env.js after Workbox’s precache glob — cache it explicitly. */
+						/* Kit emits _app/env.js after Workbox’s precache glob - cache it explicitly. */
 						urlPattern: ({ url }) =>
 							url.pathname === '/_app/env.js' || url.pathname === '/_app/version.json',
 						handler: 'StaleWhileRevalidate',
@@ -99,7 +99,7 @@ export default defineConfig({
 						handler: 'NetworkFirst',
 						options: {
 							cacheName: 'alpha-pages-v13',
-							/* 0.35s — local-first: prefer cached shell quickly; was 1s. */
+							/* 0.35s - local-first: prefer cached shell quickly; was 1s. */
 							networkTimeoutSeconds: 0.35,
 							expiration: {
 								maxEntries: 64,
@@ -144,7 +144,7 @@ export default defineConfig({
 										/**
 										 * Exact path first. Cross-route HTML (e.g. /chat for /mail)
 										 * carries the wrong kit.start node_ids and blanks the app.
-										 * `/` is the SPA fallback (start without node_ids) — safe.
+										 * `/` is the SPA fallback (start without node_ids) - safe.
 										 * @param {Cache} cache
 										 */
 										const fromCache = async (cache) =>
@@ -215,7 +215,7 @@ export default defineConfig({
 	server: {
 		port: 5174,
 		strictPort: false,
-		/* Same-origin JMAP — browser cannot call mail.{apex} (no CORS). */
+		/* Same-origin JMAP - browser cannot call mail.{apex} (no CORS). */
 		proxy: {
 			'/jmap': {
 				target: process.env.ALPHA_JMAP_PROXY || 'http://127.0.0.1:8080',

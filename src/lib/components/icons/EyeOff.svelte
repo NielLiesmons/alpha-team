@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Crossed eye — hide password (currentColor fill).
+	 * Crossed eye - hide password (currentColor fill).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 18, className = '' } = $props();

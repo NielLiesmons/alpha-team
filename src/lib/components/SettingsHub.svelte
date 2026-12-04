@@ -41,7 +41,7 @@
 
 	/**
 	 * Operator power from the signed-in profile or any unlocked device profile
-	 * (same pattern as SettingsSectionDetail — switching away from admin must not
+	 * (same pattern as SettingsSectionDetail - switching away from admin must not
 	 * lose Space-directory visibility).
 	 */
 	const isOperator = $derived.by(() => {
@@ -75,7 +75,7 @@
 	 * Prior behavior (d2a7778 / 06be3fd): connected Drive → full Space directory so
 	 * admins/operators can switch to any profile. The stacked rewrite gated this on
 	 * `canManageMembers(actor.email)` only, which fell through to device-only (often
-	 * just self) when role hydrate lagged — restore full directory for operators,
+	 * just self) when role hydrate lagged - restore full directory for operators,
 	 * device profiles for everyone else.
 	 */
 	const roster = $derived.by(() => {
@@ -398,7 +398,7 @@
 <AddProfileSheet bind:open={addProfileOpen} onclose={() => (addProfileOpen = false)} />
 
 <style>
-	/* Match Tasks feed card-stack inset — feed already owns top/bottom chrome pad */
+	/* Match Tasks feed card-stack inset - feed already owns top/bottom chrome pad */
 	.hub {
 		padding: 0.25rem 0.375rem 0.625rem;
 		box-sizing: border-box;
@@ -417,7 +417,7 @@
 		padding-inline: 8px;
 		gap: 0;
 		box-sizing: border-box;
-		/* Face min-height — used so under-cards can pull up into a real stack */
+		/* Face min-height - used so under-cards can pull up into a real stack */
 		--card-h: 5.25rem;
 		--peek: 0.7rem;
 		transition: gap 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -448,7 +448,7 @@
 			box-shadow 0.22s ease;
 	}
 
-	/* Add a Profile — quieter fill + the only deck stroke (single edge, no specular) */
+	/* Add a Profile - quieter fill + the only deck stroke (single edge, no specular) */
 	.deck-card.add {
 		background: color-mix(
 			in srgb,
@@ -458,7 +458,7 @@
 		border: 1px solid var(--glass-border, color-mix(in srgb, var(--fg) 12%, transparent));
 	}
 
-	/* Selected slightly larger — grow inward so stack L/R pad stays */
+	/* Selected slightly larger - grow inward so stack L/R pad stays */
 	.deck-card.main.selected {
 		transform: scale(1.02);
 		width: calc(100% / 1.02);
@@ -490,7 +490,7 @@
 
 	.stack:not(.open) .deck-card.other.buried,
 	.stack:not(.open) .deck-card.add.buried {
-		/* Fully under the deck — still in the transform tree so expand morphs */
+		/* Fully under the deck - still in the transform tree so expand morphs */
 		margin-top: calc(0px - var(--card-h));
 		opacity: 0;
 		transform: scale(0.9);
@@ -577,7 +577,7 @@
 		font-weight: 600;
 	}
 
-	/* Leading plus — same footprint as ProfilePic (52) */
+	/* Leading plus - same footprint as ProfilePic (52) */
 	.add-plus.glass-action {
 		width: 52px;
 		height: 52px;
@@ -614,7 +614,7 @@
 		color: var(--fg-33, var(--white44));
 	}
 
-	/* Glass round / pill chrome — scale only on hover (no color wash) */
+	/* Glass round / pill chrome - scale only on hover (no color wash) */
 	.chev,
 	.select-pill,
 	.glass-action {
@@ -691,7 +691,7 @@
 		overflow: hidden;
 	}
 
-	/* Expanded profiles owns the page — hub sections animate away */
+	/* Expanded profiles owns the page - hub sections animate away */
 	.sections.away {
 		opacity: 0;
 		transform: translateY(0.75rem) scale(0.98);
@@ -717,7 +717,7 @@
 		box-sizing: border-box;
 	}
 
-	/* No hover wash — selection is grayscale fill only when open in detail */
+	/* No hover wash - selection is grayscale fill only when open in detail */
 	.section-row:hover {
 		background: transparent;
 	}
@@ -745,7 +745,7 @@
 		position: relative;
 	}
 
-	/* Crown SVG gets accent-2 gradient — square stays glass */
+	/* Crown SVG gets accent-2 gradient - square stays glass */
 	.section-ico.admin {
 		color: transparent;
 	}
@@ -771,7 +771,7 @@
 	/*
 	 * Notifications glyph = small rounded square + centered badge.
 	 * Outer `.section-ico` keeps the same glass tile as Profile / Appearance;
-	 * inner square is a faded muted glyph fill (--fg-66 @ 33%) — not glass.
+	 * inner square is a faded muted glyph fill (--fg-66 @ 33%) - not glass.
 	 */
 	.notif-inner {
 		position: relative;

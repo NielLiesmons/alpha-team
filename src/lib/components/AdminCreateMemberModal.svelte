@@ -38,7 +38,7 @@
 	let error = $state('');
 	let qr = $state('');
 	let inviteLink = $state('');
-	/** Existing mailbox passphrase for this local-part (space-secrets) — skip re-entry. */
+	/** Existing mailbox passphrase for this local-part (space-secrets) - skip re-entry. */
 	let existingPass = $state('');
 	let copied = $state(false);
 	/** @type {ReturnType<typeof setTimeout> | undefined} */

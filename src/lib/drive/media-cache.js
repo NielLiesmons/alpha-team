@@ -2,13 +2,13 @@
  * Decrypted Drive media cache for chat / Player.
  *
  * Zapstore caches HTTP images via the service worker Cache API. Alpha media is
- * encrypted Drive plaintext, so we cache *after* decrypt — same idea as
+ * encrypted Drive plaintext, so we cache *after* decrypt - same idea as
  * leaf-cache, but for binary blobs + stable object URLs.
  *
  * Layers:
- *  1. Memory — object URL + lastUsed (instant re-render across bubbles)
- *  2. IndexedDB — ArrayBuffer bytes (survives hard refresh)
- *  3. Network — getPath / getMediaBlob
+ *  1. Memory - object URL + lastUsed (instant re-render across bubbles)
+ *  2. IndexedDB - ArrayBuffer bytes (survives hard refresh)
+ *  3. Network - getPath / getMediaBlob
  *
  * LRU eviction by entry count + total bytes. Object URLs are shared; callers
  * must not revoke them.
@@ -25,7 +25,7 @@ import {
 
 const IDB_NAME = 'alpha.drive.media.v1';
 const IDB_STORE = 'blobs';
-/** Soft caps — chat thumbs + voice clips; large video still works via miss. */
+/** Soft caps - chat thumbs + voice clips; large video still works via miss. */
 const MAX_ENTRIES = 280;
 const MAX_TOTAL_BYTES = 220 * 1024 * 1024;
 
@@ -213,7 +213,7 @@ function remember(key, buffer, type, kind) {
 
 /**
  * Resolve a displayable object URL for a Drive attachment.
- * Shared across components — do not revoke the returned URL.
+ * Shared across components - do not revoke the returned URL.
  *
  * @param {import('./client.js').DriveSession} session
  * @param {{
@@ -242,7 +242,7 @@ export async function getAttachmentObjectUrl(session, att, opts = {}) {
 
 	if (opts.signal?.aborted) return null;
 
-	/* Boot / PFP warm — memory + IndexedDB only; never share inflight with network. */
+	/* Boot / PFP warm - memory + IndexedDB only; never share inflight with network. */
 	if (opts.localOnly) {
 		const cached = await idbGetBlob(key);
 		if (!cached?.buffer) return null;
@@ -262,7 +262,7 @@ export async function getAttachmentObjectUrl(session, att, opts = {}) {
 		return res;
 	}
 
-	/* Once started, finish + cache even if the first waiter unmounts — shared inflight. */
+	/* Once started, finish + cache even if the first waiter unmounts - shared inflight. */
 	const work = (async () => {
 		const cached = await idbGetBlob(key);
 		if (cached?.buffer) {

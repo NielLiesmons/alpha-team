@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * Shared chat/comment composer: plus menu, attachments, voice, quote, send.
-	 * Used by ChatChannelPanel and CommentThread — one UX, wired send paths.
+	 * Used by ChatChannelPanel and CommentThread - one UX, wired send paths.
 	 */
 	import { flushSync, onDestroy, onMount, tick } from 'svelte';
 	import AlphaLogo from '$lib/components/icons/AlphaLogo.svelte';
@@ -84,7 +84,7 @@
 	let attachOpen = $state(false);
 	/** Active content-type tab inside the shared expand slot. */
 	let attachTab = $state('photo');
-	/** Keep original / larger quality on image upload — default compressed. */
+	/** Keep original / larger quality on image upload - default compressed. */
 	let uploadHd = $state(false);
 
 	/**
@@ -150,20 +150,20 @@
 	/** True from mic pointerdown until start() resolves or the gesture aborts. */
 	let voiceStarting = false;
 	/**
-	 * pointercancel from keyboard/viewport animation — keep recording; wait for a
+	 * pointercancel from keyboard/viewport animation - keep recording; wait for a
 	 * real touchend/pointerup (any id) instead of aborting as a user cancel.
 	 */
 	let holdCaptureLost = false;
 	/**
 	 * True only when the soft keyboard was already up at mic-down (CE focused +
-	 * visualViewport shrunk). Preserve that state — never force-open a closed kb.
+	 * visualViewport shrunk). Preserve that state - never force-open a closed kb.
 	 */
 	let holdKeepKeyboard = false;
 	/**
 	 * Full-viewport capture layer while the hold gesture is live.
 	 * Portaled to document.body so z-index beats feed + ChatBubbleOverlay
 	 * (composer dock stacking context would trap an in-tree fixed scrim).
-	 * Never focusable — must not steal focus from the CE (keyboard keep-open).
+	 * Never focusable - must not steal focus from the CE (keyboard keep-open).
 	 */
 	let voiceGestureActive = $state(false);
 	/** @type {HTMLElement | null} */
@@ -238,7 +238,7 @@
 
 	/**
 	 * Blur-recovery only when the keyboard was already open at mic-down.
-	 * Never call from mic-down itself — preventDefault keeps focus; calling
+	 * Never call from mic-down itself - preventDefault keeps focus; calling
 	 * focus() with a closed keyboard opens it (forbidden).
 	 */
 	function restoreComposerKeyboardIfKept() {
@@ -274,7 +274,7 @@
 	let wysiwygApplying = false;
 	/** Last wire string painted into the CE (avoid rebuild loops). */
 	let wysiwygPainted = '';
-	/** IME composition — don't re-chip mid-key. */
+	/** IME composition - don't re-chip mid-key. */
 	let wysiwygComposing = false;
 
 	const composerPeople = $derived.by(() => {
@@ -289,7 +289,7 @@
 		pendingFiles.filter((f) => f.kind !== 'image' && f.kind !== 'video')
 	);
 	/**
-	 * Keep Send mounted through the press flash — clearing draft would swap to Mic
+	 * Keep Send mounted through the press flash - clearing draft would swap to Mic
 	 * before :active/:pressed can paint (mobile “zero scale”).
 	 */
 	let sendPressed = $state(false);
@@ -302,7 +302,7 @@
 
 	/**
 	 * Keep the contenteditable focused so the soft keyboard never slides out.
-	 * Same pattern as mic — preventDefault on pointerdown stops the button from
+	 * Same pattern as mic - preventDefault on pointerdown stops the button from
 	 * stealing focus before click fires.
 	 * @param {PointerEvent} [e]
 	 */
@@ -578,7 +578,7 @@
 			...(f.caption?.trim() ? { caption: f.caption.trim() } : {})
 		}));
 		const isComment = Boolean(opts.pubRef);
-		/* postChatMessage paints the local bubble sync, then returns — don’t gate on session. */
+		/* postChatMessage paints the local bubble sync, then returns - don’t gate on session. */
 		await postChatMessage({
 			body: opts.body,
 			kind: isComment ? 'comment' : 'chat',
@@ -626,7 +626,7 @@
 		if (!textOnly && !media.length && !docs.length) return;
 
 		/*
-		 * Instant Send critical path — do NOT wait on press animation, focus,
+		 * Instant Send critical path - do NOT wait on press animation, focus,
 		 * composer resize, or goBottom remeasure. Clear + optimistic unshift in
 		 * one flushSync so the bubble + empty field paint this frame.
 		 * sendFlash keeps the Send control mounted (avoids Mic swap) without delaying.
@@ -688,7 +688,7 @@
 					sends.push(sendOne({ body: textOnly, files: [], parent, pubRef }));
 				}
 			});
-			/* Pin only — sync scrollTop inside onSent. Keep CE focused this frame
+			/* Pin only - sync scrollTop inside onSent. Keep CE focused this frame
 			 * so iOS never dismisses+reopens the keyboard between sends. */
 			onSent();
 			const el = inputEl;
@@ -809,8 +809,7 @@
 
 	/**
 	 * Block scroll / feed pan only while the finger is still down.
-	 * After pointercancel, holdCaptureLost stays true for detached release —
-	 * never keep preventDefault then, or the whole shell (nav / composer /
+	 * After pointercancel, holdCaptureLost stays true for detached release - * never keep preventDefault then, or the whole shell (nav / composer /
 	 * feed) stays touch-dead until remount.
 	 */
 	/** @param {TouchEvent} e */
@@ -946,7 +945,7 @@
 			void finishVoiceRecording(true);
 			return;
 		}
-		/* Still awaiting getUserMedia — stash intent for beginHoldRecording. */
+		/* Still awaiting getUserMedia - stash intent for beginHoldRecording. */
 		if (wasStarting) {
 			holdReleaseIntent = intent;
 			holdPointerAlive = false;
@@ -1083,7 +1082,7 @@
 		e.stopPropagation();
 		/*
 		 * Snapshot before capture/chrome work. CE focused alone is not enough
-		 * (iOS can leave focus after kb dismiss) — require a shrunk viewport.
+		 * (iOS can leave focus after kb dismiss) - require a shrunk viewport.
 		 * Never focus() here; that opens a closed keyboard.
 		 */
 		holdKeepKeyboard = isComposerActive() && isSoftKeyboardOpen();
@@ -1117,7 +1116,7 @@
 				/* window capture-phase listeners still track the gesture */
 			}
 		}
-		/* Blur recovery only — no unconditional focus after capture. */
+		/* Blur recovery only - no unconditional focus after capture. */
 		restoreComposerKeyboardIfKept();
 		void beginHoldRecording();
 	}
@@ -1142,14 +1141,13 @@
 
 	/**
 	 * Keyboard / visualViewport resize often cancels the pointer mid-hold.
-	 * Don’t treat that as user-abort — keep recording and wait for a real
+	 * Don’t treat that as user-abort - keep recording and wait for a real
 	 * finger-up (detached listeners). If none arrives, promote to locked so
 	 * the take isn’t stranded without chrome controls.
 	 *
 	 * CRITICAL: drop the body-level capture scrim + touchmove preventDefault
 	 * immediately. A prior path left those armed whenever voiceMode wasn’t
-	 * already `holding` at the 320ms timeout (getUserMedia still pending) —
-	 * that froze nav, composer, and feed scroll until a full remount.
+	 * already `holding` at the 320ms timeout (getUserMedia still pending) - * that froze nav, composer, and feed scroll until a full remount.
 	 * @param {PointerEvent} e
 	 */
 	function onHoldPointerCancel(e) {
@@ -1159,7 +1157,7 @@
 		holdCaptureLost = true;
 		holdPointerAlive = false;
 		releaseHoldCapture(holdPointerId);
-		/* Unlock chrome now — detached release still tracks finger-up. */
+		/* Unlock chrome now - detached release still tracks finger-up. */
 		voiceGestureActive = false;
 		if (voiceCaptureEl) voiceCaptureEl.style.pointerEvents = 'none';
 		window.removeEventListener('pointermove', onHoldPointerMove, true);
@@ -1205,7 +1203,7 @@
 
 	/**
 	 * One-line outer height from computed pad + line-height (tracks rem / --ui-scale).
-	 * Used so empty and single-char drafts share the same footprint — a fixed px
+	 * Used so empty and single-char drafts share the same footprint - a fixed px
 	 * threshold (e.g. 28) falsely marked one line as “tall” and flipped chrome.
 	 * @param {HTMLElement} el
 	 */
@@ -1230,7 +1228,7 @@
 	}
 
 	/**
-	 * CE is source of truth while typing — batch `draft` to rAF so parent
+	 * CE is source of truth while typing - batch `draft` to rAF so parent
 	 * bind + ComposerSuggest don’t re-render on every keystroke.
 	 * Empty↔nonempty commits sync so Send/Mic swaps without a frame of lag.
 	 * @param {string} wire
@@ -1261,7 +1259,7 @@
 		let wire = serializeComposer(el);
 		if (isComposerWireEmpty(wire)) {
 			wire = '';
-			/* Empty chrome only — skip serialize-twice normalize on every keystroke. */
+			/* Empty chrome only - skip serialize-twice normalize on every keystroke. */
 			normalizeComposerEmpty(el);
 		}
 		commitDraft(wire);
@@ -1282,7 +1280,7 @@
 		fieldTall = tall;
 		/*
 		 * Empty + single line: clear inline height so CSS (min-height + field-sizing)
-		 * matches fresh open — setting scrollHeight as px was what jumped the row.
+		 * matches fresh open - setting scrollHeight as px was what jumped the row.
 		 * Multi-line: pin height so the field grows and plus/send stay flex-end.
 		 */
 		el.style.height = tall ? `${next}px` : '';
@@ -1297,7 +1295,7 @@
 		});
 	}
 
-	/** Ephemeral typing off the keystroke path — timer/WS must not block CE. */
+	/** Ephemeral typing off the keystroke path - timer/WS must not block CE. */
 	function scheduleSignalTyping() {
 		if (!signalPresence) return;
 		const wire = draftPending != null ? draftPending : draft;
@@ -1318,7 +1316,7 @@
 		scheduleSignalTyping();
 	}
 
-	/** After blur, browsers often leave a caret `<br>` — strip so empty chrome stays centered. */
+	/** After blur, browsers often leave a caret `<br>` - strip so empty chrome stays centered. */
 	function onComposerBlur() {
 		/*
 		 * During hold / starting with an already-open keyboard: restore focus
@@ -1349,7 +1347,7 @@
 	function onKey(e) {
 		/*
 		 * Send = button or Cmd/Ctrl+Enter (desktop). Plain Enter inserts a
-		 * newline in the contenteditable — never submits.
+		 * newline in the contenteditable - never submits.
 		 */
 		if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
 			e.preventDefault();
@@ -1387,7 +1385,7 @@
 		if (!el?.isContentEditable) return;
 		if (wysiwygApplying) return;
 		if (wire === wysiwygPainted) {
-			/* Parent cleared draft but CE still has empty chrome — strip it. */
+			/* Parent cleared draft but CE still has empty chrome - strip it. */
 			if (!wire && normalizeComposerEmpty(el)) queueMicrotask(() => resizeComposerField());
 			return;
 		}
@@ -1668,7 +1666,7 @@
 				<div class="composer-field" class:fade-top={fadeTop} class:fade-bottom={fadeBottom}>
 					<!--
 						Placeholder is a sibling behind the CE (z-index) so the caret paints
-						above it — ::before on the CE covered the caret when empty+focused.
+						above it - ::before on the CE covered the caret when empty+focused.
 					-->
 					{#if !draft.trim()}
 						<span class="composer-placeholder" aria-hidden="true">
@@ -1763,7 +1761,7 @@
 		/*
 		 * Single-line control height = composer-input pad + line-height.
 		 * Must track rem/--ui-scale so plus, send/mic, wave pill, and delete
-		 * share one padding box — fixed 33px left the rem-scaled field taller
+		 * share one padding box - fixed 33px left the rem-scaled field taller
 		 * and idle→holding shrank the row (hold gesture slips off the mic).
 		 */
 		--composer-control-h: calc(0.375rem + 1.25rem + 0.4375rem);
@@ -1783,7 +1781,7 @@
 		overflow: visible;
 	}
 
-	/* Shared expand slot (attach tabs XOR media stage) — sits in the composer family. */
+	/* Shared expand slot (attach tabs XOR media stage) - sits in the composer family. */
 	.composer-expand {
 		position: relative;
 		z-index: 2;
@@ -1808,7 +1806,7 @@
 		/* Empty + single line: center plus / field / send together (same as fresh open). */
 		align-items: center;
 		gap: 0.4375rem;
-		/* border-box: min-height includes pad — same chrome idle ↔ voice. */
+		/* border-box: min-height includes pad - same chrome idle ↔ voice. */
 		min-height: var(--composer-row-h);
 		padding: var(--composer-row-pad-y);
 		box-sizing: border-box;
@@ -1828,7 +1826,7 @@
 	/*
 	 * Park the CE under voice chrome without unmounting it. Must keep a real
 	 * box (not display:none / 0×0) so iOS leaves the keyboard up. No aria-hidden
-	 * — focusing inside aria-hidden can force blur on WebKit.
+	 * - focusing inside aria-hidden can force blur on WebKit.
 	 */
 	.composer-row.voice-kb-park {
 		position: absolute;
@@ -1871,24 +1869,24 @@
 		-webkit-tap-highlight-color: transparent;
 		touch-action: none;
 		user-select: none;
-		/* Never take focus — CE must stay focused so the keyboard stays up. */
+		/* Never take focus - CE must stay focused so the keyboard stays up. */
 		-webkit-user-select: none;
 	}
 
 	.side-btn.send {
 		background: var(--gradient-accent-1);
 		color: #fff;
-		/* Match chrome CTAs — scale only, no color wash. */
+		/* Match chrome CTAs - scale only, no color wash. */
 		transition: transform 0.15s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
 	}
 
 	/*
-	 * Pointer `.pressed` — not :hover/:active alone. iOS often skips :active, and
+	 * Pointer `.pressed` - not :hover/:active alone. iOS often skips :active, and
 	 * draft clear unmounts Send before :active can paint (8c99420 looked live but
 	 * felt like zero scale on mobile).
-	 * Press scales UP (not down) — finger feedback reads as “armed / launching”.
+	 * Press scales UP (not down) - finger feedback reads as “armed / launching”.
 	 */
 	.side-btn.send:hover:not(.pressed) {
 		transform: scale(1.06);
@@ -2077,7 +2075,7 @@
 	.voice-pill {
 		flex: 1 1 auto;
 		min-width: 0;
-		/* Same padding box as .side-btn.plus — no idle→holding vertical reflow. */
+		/* Same padding box as .side-btn.plus - no idle→holding vertical reflow. */
 		height: var(--composer-control-h);
 		display: flex;
 		align-items: center;
@@ -2103,7 +2101,7 @@
 		box-sizing: border-box;
 	}
 
-	/* Same footprint as the glowing dot — no extra padding that shrinks the wave. */
+	/* Same footprint as the glowing dot - no extra padding that shrinks the wave. */
 	button.voice-dot.voice-dot-btn {
 		display: grid;
 		place-items: center;
@@ -2227,7 +2225,7 @@
 		border-radius: 999px;
 		cursor: pointer;
 		color: #fff;
-		/* Main accent gradient — rouge only when slide-to-delete is armed. */
+		/* Main accent gradient - rouge only when slide-to-delete is armed. */
 		background: var(--gradient-accent-1);
 		box-shadow: 0 0 16px 4px color-mix(in srgb, var(--accent-1, #5c5fff) 38%, transparent);
 		-webkit-tap-highlight-color: transparent;
@@ -2257,7 +2255,7 @@
 	}
 
 	/*
-	 * Same row as wave pill — matching height/fill; full pill tucked under the mic
+	 * Same row as wave pill - matching height/fill; full pill tucked under the mic
 	 * slot so its right round aligns with the bar’s 7px inset (mic-slot right edge).
 	 */
 	.hold-delete-pill {
@@ -2286,7 +2284,7 @@
 	.voice-row.locked .hold-delete-pill {
 		pointer-events: auto;
 		cursor: pointer;
-		/* Locked send glow is 56px — slightly less overhang than the hold circle. */
+		/* Locked send glow is 56px - slightly less overhang than the hold circle. */
 		padding-right: 3rem;
 	}
 

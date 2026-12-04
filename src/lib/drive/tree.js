@@ -51,7 +51,7 @@ export function childrenOf(entries, folderPath) {
 			} else {
 				const existing = map.get(seg);
 				if (existing && !existing.isFolder) {
-					/* file and folder same name — prefer folder view */
+					/* file and folder same name - prefer folder view */
 					map.set(seg, {
 						name: seg,
 						path: childPath,

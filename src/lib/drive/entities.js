@@ -64,7 +64,7 @@ export async function initSpace(session, name) {
 		schema: 'alpha.space/1',
 		name,
 		created_at: nowRfc3339(),
-		note: 'v0 family root capability — one key on all devices'
+		note: 'v0 family root capability - one key on all devices'
 	};
 	await putPath(session, 'meta/space.json', 'blob', JSON.stringify(doc, null, 2));
 	return doc;
@@ -133,7 +133,7 @@ export async function putProject(session, project, patch = {}) {
 		id,
 		updated_at: nowRfc3339()
 	};
-	/* Projects use a single description — drop legacy body / dates if present */
+	/* Projects use a single description - drop legacy body / dates if present */
 	delete next.body;
 	delete next.start_at;
 	delete next.end_at;
@@ -164,7 +164,7 @@ export async function ensureSpace(session, name = 'Family') {
 		await getPath(session, 'meta/space.json');
 		return null;
 	} catch (e) {
-		/* Missing tip / missing leaf on a fresh Drive — seed meta/space.json. */
+		/* Missing tip / missing leaf on a fresh Drive - seed meta/space.json. */
 		const msg = e instanceof Error ? e.message : String(e);
 		if (
 			msg.includes('Drive tip missing') ||
@@ -176,7 +176,7 @@ export async function ensureSpace(session, name = 'Family') {
 		) {
 			return initSpace(session, name);
 		}
-		/* Path missing after tip exists — still init. */
+		/* Path missing after tip exists - still init. */
 		return initSpace(session, name);
 	}
 }
@@ -358,7 +358,7 @@ export async function uploadChatAttachment(session, file, opts = {}) {
 
 	if (kind === 'voice') {
 		const path = `media/audio/clips/${id}/media.json`;
-		/* Peers classify by content_type when kind is dropped — never store video/*. */
+		/* Peers classify by content_type when kind is dropped - never store video/*. */
 		const voiceType = contentType.startsWith('audio/')
 			? contentType
 			: mimeFromNameAndType(upload.name, 'audio/webm');
@@ -776,7 +776,7 @@ function sortTracks(out) {
 	return out;
 }
 
-/** No-op — library cache removed (was freezing Firefox / filling sessionStorage). */
+/** No-op - library cache removed (was freezing Firefox / filling sessionStorage). */
 export function invalidateTrackCache(_session) {}
 
 /**
@@ -791,7 +791,7 @@ export async function uploadTrack(session, file, opts = {}) {
 		err.name = 'AbortError';
 		throw err;
 	}
-	// Stamp when the user started adding to Drive — Recently Added sorts on this.
+	// Stamp when the user started adding to Drive - Recently Added sorts on this.
 	const addedAt = nowRfc3339();
 	const id = newId();
 	const meta = await readAudioTags(file);
@@ -922,7 +922,7 @@ export function buildTrackDoc(track, patch = {}) {
 	const coverPath =
 		patch.cover_path !== undefined ? patch.cover_path : (track.cover_path ?? null);
 
-	// Never rewrite created_at on edit — that is the Drive add / upload time for Recently Added.
+	// Never rewrite created_at on edit - that is the Drive add / upload time for Recently Added.
 	const createdAt = track.created_at || track.updated_at || nowRfc3339();
 
 	return {
@@ -969,7 +969,7 @@ export async function putTrackMeta(session, track, patch) {
 }
 
 /**
- * Partial metadata patch — only provided keys are applied. Title is never cleared.
+ * Partial metadata patch - only provided keys are applied. Title is never cleared.
  * @param {import('./client.js').DriveSession} session
  * @param {any} track
  * @param {{
@@ -1000,7 +1000,7 @@ export async function patchTrackFields(session, track, patch) {
 async function encodeCoverJpeg(file, maxEdge = 1400) {
 	const type = (file.type || '').toLowerCase();
 	if (type.includes('heic') || type.includes('heif')) {
-		throw new Error('HEIC photos aren’t supported — export as JPEG or PNG first');
+		throw new Error('HEIC photos aren’t supported - export as JPEG or PNG first');
 	}
 	if (type && !type.startsWith('image/') && type !== 'application/octet-stream') {
 		throw new Error('Cover must be an image (JPEG, PNG, or WebP)');
@@ -1030,7 +1030,7 @@ async function encodeCoverJpeg(file, maxEdge = 1400) {
 			const img = await new Promise((resolve, reject) => {
 				const el = new Image();
 				el.onload = () => resolve(el);
-				el.onerror = () => reject(new Error('Couldn’t read that image — try JPEG or PNG'));
+				el.onerror = () => reject(new Error('Couldn’t read that image - try JPEG or PNG'));
 				el.src = url;
 			});
 			width = img.naturalWidth || img.width;
@@ -1041,7 +1041,7 @@ async function encodeCoverJpeg(file, maxEdge = 1400) {
 		}
 	}
 
-	if (!width || !height) throw new Error('Couldn’t read that image — try JPEG or PNG');
+	if (!width || !height) throw new Error('Couldn’t read that image - try JPEG or PNG');
 	const scale = Math.min(1, maxEdge / Math.max(width, height, 1));
 	const w = Math.max(1, Math.round(width * scale));
 	const h = Math.max(1, Math.round(height * scale));
@@ -1417,7 +1417,7 @@ export function fromUiTask(ui) {
 		updated_at: nowRfc3339()
 	};
 }
-/* ── Accounting (private Drive) — see alpha-docs/ADR-accounting-commerce.md ── */
+/* ── Accounting (private Drive) - see alpha-docs/ADR-accounting-commerce.md ── */
 
 const DEFAULT_ACCOUNTS = [
 	{ code: 'cash', title: 'Cash / bank', kind: 'asset' },
@@ -1426,10 +1426,10 @@ const DEFAULT_ACCOUNTS = [
 	{ code: 'packaging', title: 'Packaging', kind: 'expense' },
 	{ code: 'fuel', title: 'Fuel & transport', kind: 'expense' },
 	{ code: 'infra', title: 'Infrastructure / builds', kind: 'expense' },
-	{ code: 'sales-eggs', title: 'Sales — eggs', kind: 'income' },
-	{ code: 'sales-dairy', title: 'Sales — dairy / ice cream', kind: 'income' },
-	{ code: 'sales-meat', title: 'Sales — meat / sausages', kind: 'income' },
-	{ code: 'sales-other', title: 'Sales — other', kind: 'income' },
+	{ code: 'sales-eggs', title: 'Sales - eggs', kind: 'income' },
+	{ code: 'sales-dairy', title: 'Sales - dairy / ice cream', kind: 'income' },
+	{ code: 'sales-meat', title: 'Sales - meat / sausages', kind: 'income' },
+	{ code: 'sales-other', title: 'Sales - other', kind: 'income' },
 	{ code: 'vat-out', title: 'VAT collected', kind: 'tax' },
 	{ code: 'vat-in', title: 'VAT deductible', kind: 'tax' },
 	{ code: 'fees', title: 'Payment / bank fees', kind: 'expense' }
@@ -2255,7 +2255,7 @@ const FEED_MAX = 2000;
 
 /**
  * Durable chat order: created_at, then id (lexicographic).
- * Feed.json ids[] is tip-race fragile (LWW prepend); leaves are SoT — always
+ * Feed.json ids[] is tip-race fragile (LWW prepend); leaves are SoT - always
  * rematerialize / display with this total order so devices converge.
  * Ascending = oldest → newest. Does not use reply_to (threading stays separate).
  * @param {any} a
@@ -2315,7 +2315,7 @@ async function orderFeedIdsNewestFirst(session, dir, ids, createdAtById = {}) {
 					at = String(doc?.created_at || '');
 					if (hash && doc) void putCachedLeaf(hash, doc);
 				} catch {
-					/* missing leaf — keep input order via index */
+					/* missing leaf - keep input order via index */
 				}
 			}
 		}
@@ -2336,7 +2336,7 @@ async function orderFeedIdsNewestFirst(session, dir, ids, createdAtById = {}) {
 /**
  * @param {import('./client.js').DriveSession} session
  * @param {string} id
- * @param {any} [_dir] unused — mailbox cutover
+ * @param {any} [_dir] unused - mailbox cutover
  */
 export async function getChatMessage(session, id, _dir) {
 	const sid = String(id || '').trim();
@@ -2367,7 +2367,7 @@ export async function listCommentIds(session, type, entityId) {
 }
 
 /**
- * Fast YES/NO for “does this entity have comments?” — reads tiny comments.json
+ * Fast YES/NO for “does this entity have comments?” - reads tiny comments.json
  * (has_comments / ids.length). Prefer local `entityHasComments` when feed is warm.
  * @param {import('./client.js').DriveSession} session
  * @param {'task' | 'note' | 'project' | 'mail' | 'file'} type
@@ -2397,7 +2397,7 @@ export async function listComments(session, type, entityId) {
 	const ids = await listCommentIds(session, type, entityId);
 	const tid = String(entityId || '');
 	/*
-	 * One mailbox walk (cached after tip-wake) — never N× getChatMessage, which
+	 * One mailbox walk (cached after tip-wake) - never N× getChatMessage, which
 	 * each re-entered loadMailboxMessages and made comment FAB/panels feel cold.
 	 */
 	const { messages } = await loadMailboxMessages(session, { limit: FEED_MAX });
@@ -2419,7 +2419,7 @@ export async function listComments(session, type, entityId) {
 		else if (sid) missing.push(sid);
 	}
 	/*
-	 * Also keep mailbox rows that reference this entity — covers indexes that
+	 * Also keep mailbox rows that reference this entity - covers indexes that
 	 * never got a comments.json write, and remigrated history not yet indexed.
 	 */
 	for (const m of messages) {
@@ -2439,7 +2439,7 @@ export async function listComments(session, type, entityId) {
 			/* leaf gone */
 		}
 	}
-	/* comments.json order is tip-race fragile — leaves define chronology. */
+	/* comments.json order is tip-race fragile - leaves define chronology. */
 	return sortChatMessagesOldestFirst([...outById.values()]);
 }
 
@@ -2485,7 +2485,7 @@ export async function listFeedMessages(session, limit = FEED_MAX, opts = {}) {
 	 * Incremental tip→stopAt only when local chain is known-complete + contiguous.
 	 * Truncated IDB / CAS-poisoned tip match / reply_to holes → full tip→prev.
 	 * Bus tip skips getNamedTip (avoids stale in-flight poll racing the wake).
-	 * catchUp open/resume: same gate — healthy cache stays fast; holes deep-heal.
+	 * catchUp open/resume: same gate - healthy cache stays fast; holes deep-heal.
 	 */
 	const canIncremental = canIncrementalMailboxCatchUp({
 		cachedTip,
@@ -2566,7 +2566,7 @@ export async function listFeedMessages(session, limit = FEED_MAX, opts = {}) {
 			continue;
 		}
 		if (tipDeleted) {
-			/* Server acked tombstone — drop local retry chrome. */
+			/* Server acked tombstone - drop local retry chrome. */
 			continue;
 		}
 		if (row?._failed) {
@@ -2650,7 +2650,7 @@ export async function migrateLegacyChatToMailbox(session, opts = {}) {
 		const missingIds = ids.filter((id) => !have.has(String(id)));
 		if (!missingIds.length) {
 			/*
-			 * Only gate when the local mailbox walk is a complete chain — otherwise
+			 * Only gate when the local mailbox walk is a complete chain - otherwise
 			 * truncated IDB can claim "all Space ids present" while older mailbox
 			 * rows from another device's remigrate are still invisible.
 			 */
@@ -2703,7 +2703,7 @@ export async function migrateLegacyChatToMailbox(session, opts = {}) {
 					commentIndexByEntity.set(ek, list);
 				}
 			} catch (e) {
-				/* Mailbox API missing (pre-deploy) — abort; retry next open. */
+				/* Mailbox API missing (pre-deploy) - abort; retry next open. */
 				const msg = e instanceof Error ? e.message : String(e);
 				if (/404|mailboxes/i.test(msg)) {
 					if (n > 0) invalidateMailboxFeedCache(session);
@@ -2909,9 +2909,9 @@ export async function createChatMessage(session, input, opts = {}) {
 
 	/*
 	 * Single priority queue in appendMailboxEntry (messages jump receipts).
-	 * Do NOT double-chain here — that FIFO-starved ✓ behind the entities layer
+	 * Do NOT double-chain here - that FIFO-starved ✓ behind the entities layer
 	 * while receipts already sat on the client queue.
-	 * Settle ✓ / tip-wake as soon as append lands — never wait on commentsPrep.
+	 * Settle ✓ / tip-wake as soon as append lands - never wait on commentsPrep.
 	 */
 	const tipPromise = appendMailboxEntry(
 		session,
@@ -2942,7 +2942,7 @@ export async function createChatMessage(session, input, opts = {}) {
 				}
 			]);
 		} catch {
-			/* comment index best-effort — mailbox message already durable */
+			/* comment index best-effort - mailbox message already durable */
 		}
 	}
 
@@ -2961,7 +2961,7 @@ export async function createChatMessage(session, input, opts = {}) {
 
 /**
  * Persist read receipts on a message leaf (delivery=read when another account opens chat).
- * Prefer markChatMessagesRead for batches — one tip write, not N.
+ * Prefer markChatMessagesRead for batches - one tip write, not N.
  * @param {import('./client.js').DriveSession} session
  * @param {any} msg
  * @param {string} readerEmail
@@ -3017,7 +3017,7 @@ export async function markChatMessagesRead(session, messages, readerEmail) {
 }
 
 /**
- * Retract a chat message (reactions) via mailbox op — not a Space tip rewrite.
+ * Retract a chat message (reactions) via mailbox op - not a Space tip rewrite.
  * @param {import('./client.js').DriveSession} session
  * @param {string} id
  * @param {{ knownFeedIds?: string[] }} [_opts]
@@ -3031,7 +3031,7 @@ export async function deleteChatMessage(session, id, _opts = {}) {
 
 /**
  * Drop Drive leaves for chat media (voice / image / video) so delete removes the bytes.
- * Chunk ciphertext may remain orphaned — same as track delete.
+ * Chunk ciphertext may remain orphaned - same as track delete.
  * @param {import('./client.js').DriveSession} session
  * @param {any[] | null | undefined} attachments
  */

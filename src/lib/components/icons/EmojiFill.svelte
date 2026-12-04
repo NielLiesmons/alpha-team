@@ -1,6 +1,6 @@
 <script>
 	/**
-	 * Filled smiley — product emojiFill glyph (viewport 20×20).
+	 * Filled smiley - product emojiFill glyph (viewport 20×20).
 	 * @type {{ size?: number, className?: string }}
 	 */
 	let { size = 20, className = '' } = $props();

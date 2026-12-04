@@ -133,7 +133,7 @@
 			(typeof seed.mail_thread_id === 'string' ? seed.mail_thread_id : null) ??
 			null;
 		deadlineDate = toDateInput(editing?.deadline_at);
-		/* One-off window only — recurring / many moments live on Planning. */
+		/* One-off window only - recurring / many moments live on Planning. */
 		const linked = editing
 			? moments.find((m) => m.task_id === editing.id && !m.recurrence)
 			: null;

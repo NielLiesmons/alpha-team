@@ -38,7 +38,7 @@ let wantOpen = false;
 let backoff = RECONNECT_MIN_MS;
 /** @type {ReturnType<typeof setTimeout> | null} */
 let typingIdleTimer = null;
-/** Tip wake that failed while WS was down — flush on open. */
+/** Tip wake that failed while WS was down - flush on open. */
 let pendingTipWake = /** @type {string | null} */ (null);
 let listenersBound = false;
 
@@ -187,14 +187,14 @@ function messageHintPayload(message) {
 	if (Array.isArray(message.attachments) && message.attachments.length) {
 		out.attachments = message.attachments.slice(0, 8).map((a) => {
 			const row = /** @type {Record<string, unknown>} */ (a || {});
-			/* Infer when kind was dropped — peers must paint voice player, not file chip. */
+			/* Infer when kind was dropped - peers must paint voice player, not file chip. */
 			let kind =
 				row.kind === 'image' || row.kind === 'video' || row.kind === 'voice'
 					? row.kind
 					: 'file';
 			if (kind === 'file') {
 				try {
-					/* Lazy import avoided — keep hint sync + tiny. Inline path/MIME checks. */
+					/* Lazy import avoided - keep hint sync + tiny. Inline path/MIME checks. */
 					const ct = String(row.content_type || '').toLowerCase();
 					const name = String(row.name || '');
 					const path = String(row.path || '');
@@ -335,7 +335,7 @@ function applyEphemeral(ephemeral) {
 		return;
 	}
 	const updatedAt = ephemeral.updated_at || new Date().toISOString();
-	/* Stale typing after a peer message — don't resurrect under their bubble. */
+	/* Stale typing after a peer message - don't resurrect under their bubble. */
 	if (isChatEphemeralSuppressed(who, channelId, updatedAt)) return;
 	const row = {
 		schema: 'alpha.chat_ephemeral/1',
@@ -374,7 +374,7 @@ function onMessage(ev) {
 		const tip = String(data.tip);
 		realtimeUi.lastReceivedTip = tip;
 		realtimeUi.lastReceivedAt = Date.now();
-		/* Paint from tip payload immediately — don't wait on Drive mailbox walk. */
+		/* Paint from tip payload immediately - don't wait on Drive mailbox walk. */
 		if (data.message) {
 			try {
 				void import('./chat.svelte.js').then(({ applyMessageHint }) => {
@@ -511,12 +511,12 @@ function openSocket() {
 function onVisibility() {
 	if (typeof document === 'undefined') return;
 	if (document.visibilityState !== 'visible') return;
-	/* iOS often kills WS in background — reconnect as soon as we're foreground again. */
+	/* iOS often kills WS in background - reconnect as soon as we're foreground again. */
 	backoff = RECONNECT_MIN_MS;
 	if (!sock || sock.readyState === WebSocket.CLOSED || sock.readyState === WebSocket.CLOSING) {
 		openSocket();
 	} else if (sock.readyState === WebSocket.CONNECTING) {
-		/* hung connect — kick it */
+		/* hung connect - kick it */
 		try {
 			sock.close();
 		} catch {

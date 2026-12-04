@@ -1,6 +1,6 @@
 /**
  * Quietly ensure the Eggs enterprise 2027 simulation exists.
- * No UI affordance — called once after Drive refresh.
+ * No UI affordance - called once after Drive refresh.
  *
  * Scenario: 250 ready-to-lay hens ~Mar 2027, second flock ~Oct 2027.
  * Feed 130 g/hen/day (editable). Layer mash ~€0.38/kg AMA GMO-free → sim €0.40/kg.
@@ -30,7 +30,7 @@ const quiet = { select: false };
 const SIM = '(simulation 2027)';
 const SIM_YEAR = 2027;
 
-/** Editable defaults — also written into egg_params so the family can tweak. */
+/** Editable defaults - also written into egg_params so the family can tweak. */
 const DEFAULTS = {
 	flock_a_hens: 250,
 	flock_a_start: '2027-03-01',
@@ -40,7 +40,7 @@ const DEFAULTS = {
 	/**
 	 * Organic layer feed (not mill GMO-free mash).
 	 * Retail bio pouches often €1.5–€2.9/kg; farm bulk organic mix closer to €0.7–€1.1/kg.
-	 * Sim default €0.85/kg — edit in egg_params once you have invoices.
+	 * Sim default €0.85/kg - edit in egg_params once you have invoices.
 	 */
 	feed_eur_kg: 0.85,
 	labor_eur_h: 40,
@@ -438,7 +438,7 @@ let ensurePromise = /** @type {Promise<{ enterpriseId: string, tableIds: string[
 );
 
 /**
- * Idempotent Eggs example — safe to call after every Drive refresh.
+ * Idempotent Eggs example - safe to call after every Drive refresh.
  * @returns {Promise<{ enterpriseId: string, tableIds: string[] } | null>}
  */
 export async function ensureEggsExample() {
@@ -464,7 +464,7 @@ async function runEnsure() {
 	);
 
 	const eggsDesc =
-		'Pastured eggs — 250 RTL Mar 2027 + second flock Oct 2027. Edit egg_params for feed g/day, €/kg, labour €/h.';
+		'Pastured eggs - 250 RTL Mar 2027 + second flock Oct 2027. Edit egg_params for feed g/day, €/kg, labour €/h.';
 
 	if (!ent) {
 		ent = await saveEnterprise(
@@ -482,7 +482,7 @@ async function runEnsure() {
 			true
 		);
 	} else if (!String(ent.description || ent.body || '').trim()) {
-		/* Older Eggs docs sometimes lack description — restore before table work */
+		/* Older Eggs docs sometimes lack description - restore before table work */
 		ent = await saveEnterprise(
 			{
 				...ent,
@@ -513,7 +513,7 @@ async function runEnsure() {
 			key: 'feed_g_day',
 			value: DEFAULTS.feed_g_day,
 			unit: 'g',
-			note: 'Intake per hen per day — edit me'
+			note: 'Intake per hen per day - edit me'
 		},
 		{
 			key: 'feed_eur_kg',
@@ -762,7 +762,7 @@ async function runEnsure() {
 			{
 				title: viewTitle,
 				description:
-					'2027 simulation — params, flocks, feed, labour @ €40/h, DTC packs of 10 & trays of 30.',
+					'2027 simulation - params, flocks, feed, labour @ €40/h, DTC packs of 10 & trays of 30.',
 				enterprise_id: enterpriseId,
 				table_ids: simTableIds,
 				metric_ids: simMetricIds

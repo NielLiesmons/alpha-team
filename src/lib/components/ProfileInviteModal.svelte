@@ -2,8 +2,7 @@
 	/**
 	 * QR modal for profile access on another device (Drive reshare).
 	 * `device` = own-profile “other devices” framing; `invite` = admin invite copy.
-	 * If a mailbox passphrase already exists (space-secrets / local), mint immediately —
-	 * do not ask the admin to type it again.
+	 * If a mailbox passphrase already exists (space-secrets / local), mint immediately - * do not ask the admin to type it again.
 	 */
 	import QRCode from 'qrcode';
 	import Modal from './Modal.svelte';
@@ -136,7 +135,7 @@
 			let mailboxPassword;
 			if (inviteMode) {
 				if (!opts.reuse) {
-					/* New passphrase — provision + space-secrets. */
+					/* New passphrase - provision + space-secrets. */
 					await syncMailboxPassphrase(target, secret, display);
 				}
 				mailboxPassword = secret;

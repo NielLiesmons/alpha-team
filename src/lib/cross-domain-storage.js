@@ -6,10 +6,10 @@
  * On localhost, Domain is omitted (host-only cookie + LS).
  *
  * Keys:
- * - `alpha.drive.session.v1` — { url, token, rootKey }
- * - `alpha.actor.v1` — { email }
+ * - `alpha.drive.session.v1` - { url, token, rootKey }
+ * - `alpha.actor.v1` - { email }
  *
- * Not HttpOnly — browser Drive client must read root key. Secure + SameSite=Lax.
+ * Not HttpOnly - browser Drive client must read root key. Secure + SameSite=Lax.
  */
 
 import { cookieDomainAttr as spaceCookieDomainAttr } from './space-host.js';
