@@ -305,7 +305,6 @@
 	 */
 	--lift: color-mix(in srgb, #ffffff 10%, var(--bg));
 	--glass-fill: var(--lift);
-	--glass: color-mix(in srgb, var(--glass-fill) 72%, transparent);
 	--glass-panel: color-mix(
 		in srgb,
 		color-mix(in srgb, #ffffff 8%, var(--bg)) 92%,
@@ -314,6 +313,8 @@
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
+	/* Match CTA chrome — white glass pills must read on light shells, not flat --fg-8 */
+	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 65%, var(--bg)) 0%,
