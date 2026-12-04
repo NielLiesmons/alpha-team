@@ -131,7 +131,8 @@
 	.alpha-btn.glass {
 		/* Fill must read on photo heroes; shine stroke stays the Team glass edge. */
 		background:
-			color-mix(in srgb, var(--fg, var(--ink)) 10%, transparent) padding-box,
+			var(--glass-cta-fill, color-mix(in srgb, var(--fg, var(--ink)) 10%, transparent))
+				padding-box,
 			var(--glass-shine) border-box;
 		background-color: transparent;
 		color: var(--fg, var(--ink));
