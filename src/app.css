@@ -34,7 +34,7 @@
 	:root[data-theme='light'] {
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		--scrim: color-mix(in srgb, var(--bg) 92%, transparent);
+		/* --scrim: inherit desktop ink/bg recipe from tokens — no light --bg wash */
 	}
 }
 
