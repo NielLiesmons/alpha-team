@@ -84,12 +84,17 @@
 	--task-box-stroke: 1.4px;
 	--task-check-stroke: calc(var(--task-box-stroke) * 1.35);
 
-	/* Near-grayscale poles (Zapstore gray) — accent does not tint the page */
-	--fg-raw: #121212;
+	/*
+	 * Near-grayscale poles — accent does not tint the page.
+	 * --fg-raw = true black ink (light text + opacity ladder).
+	 * --dark-raw = Zapstore gray canvas for dark theme (not the ink pole).
+	 */
+	--fg-raw: #000000;
+	--dark-raw: #121212;
 	--bg-raw: #f8f8f8;
 
 	/* Active pair — Admin defaults dark (operators); light flips below */
-	--bg: var(--fg-raw);
+	--bg: var(--dark-raw);
 	--fg: var(--bg-raw);
 	--fg-83: color-mix(in srgb, var(--fg) 83%, transparent);
 	--fg-66: color-mix(in srgb, var(--fg) 66%, transparent);
@@ -116,8 +121,10 @@
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
-	/* Glass CTA padding-box wash (Button.glass); light block redefines */
+	/* Glass CTA padding-box wash (Button.primary); light block redefines */
 	--glass-cta-fill: color-mix(in srgb, var(--fg) 10%, transparent);
+	/* Secondary GlassButton — quieter than primary (not --glass-cta-fill) */
+	--glass-btn-fill: color-mix(in srgb, var(--fg) 10%, transparent);
 	/* Soft specular stroke — CTAs + top-bar chrome (tweak for more/less glass) */
 	--glass-shine: linear-gradient(
 		135deg,
@@ -216,7 +223,7 @@
 }
 
 :root[data-theme='dark'] {
-	--bg: var(--fg-raw);
+	--bg: var(--dark-raw);
 	--fg: var(--bg-raw);
 	--fg-83: color-mix(in srgb, var(--fg) 83%, transparent);
 	--fg-66: color-mix(in srgb, var(--fg) 66%, transparent);
@@ -282,11 +289,12 @@
 }
 
 :root[data-theme='light'] {
-	/* Pole flip — page canvas = broken white; elevated chrome mirrors dark stack */
+	/* Pole flip — page canvas = broken white; ink = true black (--fg-raw) */
 	--bg: var(--bg-raw);
 	--fg: var(--fg-raw);
+	--ink-raw: var(--fg-raw);
 	--fg-83: color-mix(in srgb, var(--fg) 83%, transparent);
-	/* Light ink ladder — higher contrast than dark (66 / 33 / 16) */
+	/* Light ink ladder — higher contrast than dark (66 / 33 / 16); same #000 root */
 	--fg-66: color-mix(in srgb, var(--fg) 75%, transparent);
 	--fg-33: color-mix(in srgb, var(--fg) 50%, transparent);
 	--fg-16: color-mix(in srgb, var(--fg) 30%, transparent);
@@ -313,8 +321,9 @@
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
-	/* Match CTA chrome — white glass pills must read on light shells, not flat --fg-8 */
-	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
+	--glass-btn-fill: color-mix(in srgb, var(--fg) 8%, transparent);
+	/* Nav / shell frosted wash — not primary CTA opacity */
+	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 65%, var(--bg)) 0%,
