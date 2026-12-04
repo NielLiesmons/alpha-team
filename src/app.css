@@ -314,13 +314,17 @@
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
-	--glass-cta-fill: color-mix(in srgb, var(--fg) 10%, transparent);
+	--glass-cta-fill: color-mix(
+		in srgb,
+		#ffffff 58%,
+		color-mix(in srgb, var(--fg) 7%, var(--bg))
+	);
 	--glass-shine: linear-gradient(
 		135deg,
-		color-mix(in srgb, var(--fg) 8%, var(--bg)) 0%,
-		color-mix(in srgb, var(--fg) 16%, var(--bg)) 38%,
-		color-mix(in srgb, var(--fg) 12%, var(--bg)) 55%,
-		color-mix(in srgb, var(--fg) 7%, var(--bg)) 100%
+		color-mix(in srgb, #ffffff 35%, var(--bg)) 0%,
+		color-mix(in srgb, var(--fg) 26%, var(--bg)) 34%,
+		color-mix(in srgb, var(--fg) 18%, var(--bg)) 52%,
+		color-mix(in srgb, var(--fg) 12%, var(--bg)) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
@@ -342,15 +346,15 @@
 	--shadow-strong: color-mix(in srgb, var(--fg-raw) 22%, transparent);
 	--button-primary-bg: linear-gradient(
 		135deg,
-		color-mix(in srgb, var(--accent-1) 6%, color-mix(in srgb, var(--fg) 5%, var(--bg))) 0%,
-		color-mix(in srgb, var(--accent-1) 4%, color-mix(in srgb, var(--fg) 11%, var(--bg))) 50%,
-		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 6%, var(--bg))) 100%
+		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 10%, var(--bg))) 0%,
+		color-mix(in srgb, var(--accent-1) 5%, color-mix(in srgb, var(--fg) 21%, var(--bg))) 50%,
+		color-mix(in srgb, var(--accent-1) 8%, color-mix(in srgb, var(--fg) 12%, var(--bg))) 100%
 	);
 	--button-primary-bg-hover: linear-gradient(
 		135deg,
-		color-mix(in srgb, var(--accent-1) 9%, color-mix(in srgb, var(--fg) 5%, var(--bg))) 0%,
-		color-mix(in srgb, var(--accent-1) 6%, color-mix(in srgb, var(--fg) 13%, var(--bg))) 50%,
-		color-mix(in srgb, var(--accent-1) 10%, color-mix(in srgb, var(--fg) 7%, var(--bg))) 100%
+		color-mix(in srgb, var(--accent-1) 10%, color-mix(in srgb, var(--fg) 12%, var(--bg))) 0%,
+		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 25%, var(--bg))) 50%,
+		color-mix(in srgb, var(--accent-1) 11%, color-mix(in srgb, var(--fg) 14%, var(--bg))) 100%
 	);
 	--ink: var(--fg);
 	--ink83: var(--fg-83);
@@ -370,53 +374,14 @@
 	color-scheme: light;
 }
 
-/* Mobile page surface is --shell; nav drawer uses --bg (lighter in dark). */
+/* Mobile: page card = --bg; nav drawer + gutters = --shell. */
 @media (max-width: 767px) {
 	:root,
-	:root[data-theme='dark'] {
-		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
-		--glass-fill: var(--lift);
-		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
-		--glass-panel: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
-			transparent
-		);
-		--composer-bg: color-mix(
-			in srgb,
-			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
-			transparent
-		);
-		/* Float panels sit on shell — slightly stronger frost than desktop workspace */
-		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
-		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		/*
-		 * Modal/sheet scrim = page surface (--shell), not nav (--bg).
-		 * Near-opaque so overlay + safe-area/theme-color read as one tone.
-		 */
-		--scrim: color-mix(in srgb, var(--shell) 92%, transparent);
-	}
-
+	:root[data-theme='dark'],
 	:root[data-theme='light'] {
-		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
-		--glass-fill: var(--lift);
-		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
-		--glass-panel: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
-			transparent
-		);
-		--composer-bg: color-mix(
-			in srgb,
-			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
-			transparent
-		);
-		--nav-selected: var(--glass);
-		--popover: var(--glass-panel);
-		--modal-bg: var(--glass-panel);
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		--scrim: color-mix(in srgb, var(--shell) 92%, transparent);
+		--scrim: color-mix(in srgb, var(--bg) 92%, transparent);
 	}
 }
 
@@ -461,13 +426,11 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Mobile nav open: safe-area / html chrome match the drawer surface (--bg).
- * UiShell also sets inline background while open so boot/first-paint #090909
- * (and light-theme boot inline) cannot leave the home-indicator on --shell. */
+/* Mobile nav open: safe-area / html chrome match the drawer surface (--shell). */
 html.nav-menu-open,
 html.nav-menu-open body {
-	background: var(--bg);
-	background-color: var(--bg);
+	background: var(--shell);
+	background-color: var(--shell);
 }
 
 /* Kill Android/WebKit blue flash on tap */
