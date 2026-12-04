@@ -321,9 +321,10 @@
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
-	--glass-btn-fill: color-mix(in srgb, var(--fg) 8%, transparent);
-	/* Nav / shell frosted wash — not primary CTA opacity */
-	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+	/* Secondary GlassButton — white-ish, slightly quieter than primary CTA */
+	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
+	/* Match CTA chrome — white glass pills must read on light shells, not flat --fg-8 */
+	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 65%, var(--bg)) 0%,
