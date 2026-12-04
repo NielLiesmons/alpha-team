@@ -122,7 +122,7 @@
 
 	.alpha-btn.primary {
 		background:
-			var(--button-primary-bg) padding-box,
+			var(--button-primary-bg, var(--glass-cta-fill)) padding-box,
 			var(--glass-shine) border-box;
 		background-color: transparent;
 		color: var(--button-primary-fg, var(--fg, var(--ink)));
@@ -169,7 +169,11 @@
 
 	.alpha-btn.primary:hover:not(:disabled):not(.disabled) {
 		background:
-			var(--button-primary-bg-hover, var(--button-primary-bg)) padding-box,
+			var(
+					--button-primary-bg-hover,
+					color-mix(in srgb, var(--fg, var(--ink)) 6%, var(--glass-cta-fill))
+				)
+				padding-box,
 			var(--glass-shine) border-box;
 	}
 

@@ -303,32 +303,28 @@
 	--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 	--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	--surface: color-mix(in srgb, var(--fg) 5%, var(--bg));
-	/* Light glass — fg into bg (pole flip); bubbles / composer / chrome share one lift family */
-	--lift: color-mix(in srgb, var(--fg) 6%, var(--bg));
+	/* Light glass — white-trending chrome; ink specular edge on fill + page */
+	--lift: color-mix(in srgb, #ffffff 10%, var(--bg));
 	--glass-fill: var(--lift);
-	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+	--glass: color-mix(in srgb, var(--glass-fill) 72%, transparent);
 	--glass-panel: color-mix(
 		in srgb,
-		color-mix(in srgb, var(--fg) 5%, var(--bg)) 92%,
+		color-mix(in srgb, #ffffff 8%, var(--bg)) 92%,
 		transparent
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
-	--glass-cta-fill: color-mix(
-		in srgb,
-		#ffffff 58%,
-		color-mix(in srgb, var(--fg) 7%, var(--bg))
-	);
+	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
 	--glass-shine: linear-gradient(
 		135deg,
-		color-mix(in srgb, #ffffff 35%, var(--bg)) 0%,
-		color-mix(in srgb, var(--fg) 26%, var(--bg)) 34%,
-		color-mix(in srgb, var(--fg) 18%, var(--bg)) 52%,
-		color-mix(in srgb, var(--fg) 12%, var(--bg)) 100%
+		color-mix(in srgb, #ffffff 65%, var(--bg)) 0%,
+		color-mix(in srgb, var(--fg) 34%, var(--bg)) 28%,
+		color-mix(in srgb, var(--fg) 22%, var(--bg)) 48%,
+		color-mix(in srgb, var(--fg) 36%, var(--bg)) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
-		color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
+		color-mix(in srgb, color-mix(in srgb, #ffffff 9%, var(--bg)) 66%, transparent) 72%,
 		transparent
 	);
 	--nav-selected: var(--glass);
@@ -344,18 +340,8 @@
 	--scrim: color-mix(in srgb, var(--fg) 42%, transparent);
 	--shadow: color-mix(in srgb, var(--fg-raw) 14%, transparent);
 	--shadow-strong: color-mix(in srgb, var(--fg-raw) 22%, transparent);
-	--button-primary-bg: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 10%, var(--bg))) 0%,
-		color-mix(in srgb, var(--accent-1) 5%, color-mix(in srgb, var(--fg) 21%, var(--bg))) 50%,
-		color-mix(in srgb, var(--accent-1) 8%, color-mix(in srgb, var(--fg) 12%, var(--bg))) 100%
-	);
-	--button-primary-bg-hover: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--accent-1) 10%, color-mix(in srgb, var(--fg) 12%, var(--bg))) 0%,
-		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 25%, var(--bg))) 50%,
-		color-mix(in srgb, var(--accent-1) 11%, color-mix(in srgb, var(--fg) 14%, var(--bg))) 100%
-	);
+	--button-primary-bg: var(--glass-cta-fill);
+	--button-primary-bg-hover: color-mix(in srgb, var(--fg) 6%, var(--glass-cta-fill));
 	--ink: var(--fg);
 	--ink83: var(--fg-83);
 	--ink66: var(--fg-66);
