@@ -303,33 +303,33 @@
 	--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 	--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	--surface: color-mix(in srgb, var(--fg) 5%, var(--bg));
-	/* Light glass — white brighten (not fg/ink, which inverts dark specular) */
-	--lift: color-mix(in srgb, #ffffff 6%, var(--bg));
+	/* Light glass — fg into bg (pole flip); bubbles / composer / chrome share one lift family */
+	--lift: color-mix(in srgb, var(--fg) 6%, var(--bg));
 	--glass-fill: var(--lift);
 	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 	--glass-panel: color-mix(
 		in srgb,
-		color-mix(in srgb, #ffffff 5%, var(--bg)) 92%,
+		color-mix(in srgb, var(--fg) 5%, var(--bg)) 92%,
 		transparent
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
-	--glass-cta-fill: color-mix(in srgb, #ffffff 14%, transparent);
+	--glass-cta-fill: color-mix(in srgb, var(--fg) 10%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
-		color-mix(in srgb, #fff 72%, transparent) 0%,
-		color-mix(in srgb, #fff 24%, transparent) 38%,
-		color-mix(in srgb, var(--fg) 9%, transparent) 55%,
-		color-mix(in srgb, #fff 40%, transparent) 100%
+		color-mix(in srgb, var(--fg) 8%, var(--bg)) 0%,
+		color-mix(in srgb, var(--fg) 16%, var(--bg)) 38%,
+		color-mix(in srgb, var(--fg) 12%, var(--bg)) 55%,
+		color-mix(in srgb, var(--fg) 7%, var(--bg)) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
-		color-mix(in srgb, color-mix(in srgb, #ffffff 9%, var(--bg)) 66%, transparent) 72%,
+		color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
 		transparent
 	);
 	--nav-selected: var(--glass);
 	--feed-bg: var(--bg);
-	--bubble-bg: color-mix(in srgb, var(--fg) 12%, transparent);
+	--bubble-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
 	--mail-panel-bg: color-mix(in srgb, var(--fg) 4.5%, transparent);
 	--popover: var(--glass-panel);
 	--modal-bg: var(--glass-panel);
@@ -341,14 +341,16 @@
 	--shadow: color-mix(in srgb, var(--fg-raw) 14%, transparent);
 	--shadow-strong: color-mix(in srgb, var(--fg-raw) 22%, transparent);
 	--button-primary-bg: linear-gradient(
-		180deg,
-		color-mix(in srgb, #ffffff 55%, var(--bg)) 0%,
-		color-mix(in srgb, var(--accent-1) 6%, var(--bg)) 100%
+		135deg,
+		color-mix(in srgb, var(--accent-1) 6%, color-mix(in srgb, var(--fg) 5%, var(--bg))) 0%,
+		color-mix(in srgb, var(--accent-1) 4%, color-mix(in srgb, var(--fg) 11%, var(--bg))) 50%,
+		color-mix(in srgb, var(--accent-1) 7%, color-mix(in srgb, var(--fg) 6%, var(--bg))) 100%
 	);
 	--button-primary-bg-hover: linear-gradient(
-		180deg,
-		color-mix(in srgb, #ffffff 55%, var(--bg)) 0%,
-		color-mix(in srgb, var(--accent-1) 10%, var(--bg)) 100%
+		135deg,
+		color-mix(in srgb, var(--accent-1) 9%, color-mix(in srgb, var(--fg) 5%, var(--bg))) 0%,
+		color-mix(in srgb, var(--accent-1) 6%, color-mix(in srgb, var(--fg) 13%, var(--bg))) 50%,
+		color-mix(in srgb, var(--accent-1) 10%, color-mix(in srgb, var(--fg) 7%, var(--bg))) 100%
 	);
 	--ink: var(--fg);
 	--ink83: var(--fg-83);
@@ -396,17 +398,17 @@
 	}
 
 	:root[data-theme='light'] {
-		--lift: color-mix(in srgb, #ffffff 6%, var(--shell));
+		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
 		--glass-fill: var(--lift);
 		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 		--glass-panel: color-mix(
 			in srgb,
-			color-mix(in srgb, #ffffff 5.5%, var(--shell)) 92%,
+			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
 			transparent
 		);
 		--composer-bg: color-mix(
 			in srgb,
-			color-mix(in srgb, color-mix(in srgb, #ffffff 9%, var(--bg)) 66%, transparent) 72%,
+			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
 			transparent
 		);
 		--nav-selected: var(--glass);
