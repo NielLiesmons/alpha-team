@@ -334,12 +334,13 @@
 	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
 	/* Match CTA chrome — white glass pills must read on light shells, not flat --fg-8 */
 	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
+	/* Dual catch like dark: bright TL + visible lighter BR (not ink-dark end) */
 	--glass-shine: linear-gradient(
 		135deg,
-		color-mix(in srgb, #ffffff 65%, var(--bg)) 0%,
-		color-mix(in srgb, var(--fg) 34%, var(--bg)) 28%,
-		color-mix(in srgb, var(--fg) 22%, var(--bg)) 48%,
-		color-mix(in srgb, var(--fg) 36%, var(--bg)) 100%
+		color-mix(in srgb, #ffffff 70%, var(--bg)) 0%,
+		color-mix(in srgb, var(--fg) 26%, var(--bg)) 34%,
+		color-mix(in srgb, var(--fg) 16%, var(--bg)) 58%,
+		color-mix(in srgb, #ffffff 52%, var(--bg)) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
