@@ -308,7 +308,7 @@
 		box-sizing: border-box;
 	}
 
-	/* Outer pill container — Mail SegmentedControl / inbox category track */
+	/* Composer expand — panel recess (not mail inbox page track) */
 	.pill-track {
 		display: flex;
 		align-items: stretch;
@@ -317,7 +317,10 @@
 		padding: 4px;
 		border-radius: 999px;
 		border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-		background: color-mix(in srgb, var(--fg) 4%, transparent);
+		background: var(
+			--seg-track-bg-panel,
+			color-mix(in srgb, var(--fg-raw, #000) 33%, transparent)
+		);
 		overflow-x: auto;
 		scrollbar-width: none;
 		-ms-overflow-style: none;

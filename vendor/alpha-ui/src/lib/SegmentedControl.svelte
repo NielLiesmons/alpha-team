@@ -57,10 +57,22 @@
 		padding: 0.25rem;
 		border-radius: 999px;
 		border: 1px solid color-mix(in srgb, var(--fg, var(--ink)) 10%, transparent);
-		background: color-mix(in srgb, var(--fg, var(--ink)) 4%, transparent);
+		/* Page tracks (mail inbox) — quiet wash; panels override below */
+		background: var(--seg-track-bg, color-mix(in srgb, var(--fg, var(--ink)) 4%, transparent));
 		overflow-x: auto;
 		scrollbar-width: none;
 		box-sizing: border-box;
+	}
+
+	/* Settings popovers, modals, mobile settings sheets — deeper recess */
+	:global(.alpha-popover) .seg-track,
+	:global([role='dialog']) .seg-track,
+	:global(.mobile-settings) .seg-track,
+	:global(.shell-modal) .seg-track {
+		background: var(
+			--seg-track-bg-panel,
+			color-mix(in srgb, var(--fg-raw, #000) 33%, transparent)
+		);
 	}
 
 	.seg-track.equal {
@@ -101,7 +113,7 @@
 
 	/* Language / themed chips: bigger leading mark + more air before the label */
 	.seg-btn.has-leading {
-		gap: 0.5625rem;
+		gap: calc(0.5625rem + 2px);
 	}
 
 	.seg-ico {
@@ -117,6 +129,13 @@
 		flex-shrink: 0;
 		font-size: 1.125rem;
 		line-height: 1;
+		/* Currency marks (€ $ ₿) stay muted — never jump to full ink with .on */
+		color: var(--fg-66, var(--ink66, color-mix(in srgb, var(--fg, var(--ink)) 66%, transparent)));
+	}
+
+	.seg-btn.on .seg-emoji,
+	.seg-btn:hover .seg-emoji {
+		color: var(--fg-66, var(--ink66, color-mix(in srgb, var(--fg, var(--ink)) 66%, transparent)));
 	}
 
 	.seg-label {

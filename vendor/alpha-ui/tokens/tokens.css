@@ -104,6 +104,10 @@
 	--fg-8: color-mix(in srgb, var(--fg) 8%, transparent);
 	--fg-4: color-mix(in srgb, var(--fg) 4%, transparent);
 	--selection: color-mix(in srgb, var(--fg) 4%, transparent);
+	/* Recessed SegmentedControl / attach pill tracks */
+	--seg-track-bg: color-mix(in srgb, var(--fg) 4%, transparent);
+	/* Panels/modals/popovers: 33% of darkest dark-theme pole (--fg-raw / #000) */
+	--seg-track-bg-panel: color-mix(in srgb, var(--fg-raw) 33%, transparent);
 
 	--surface: #161616;
 	/*
@@ -233,6 +237,8 @@
 	--fg-8: color-mix(in srgb, var(--fg) 8%, transparent);
 	--fg-4: color-mix(in srgb, var(--fg) 4%, transparent);
 	--selection: color-mix(in srgb, var(--fg) 4%, transparent);
+	--seg-track-bg: color-mix(in srgb, var(--fg) 4%, transparent);
+	--seg-track-bg-panel: color-mix(in srgb, var(--fg-raw) 33%, transparent);
 	--surface: #161616;
 	--lift: color-mix(in srgb, var(--fg) 6%, var(--bg));
 	--glass-fill: var(--lift);
@@ -302,6 +308,9 @@
 	--fg-8: color-mix(in srgb, var(--fg) 10%, transparent);
 	--fg-4: color-mix(in srgb, var(--fg) 6%, transparent);
 	--selection: color-mix(in srgb, var(--fg) 6%, transparent);
+	--seg-track-bg: color-mix(in srgb, var(--fg) 4%, transparent);
+	/* Panels: slightly more ink wash than page tracks */
+	--seg-track-bg-panel: color-mix(in srgb, var(--fg) 10%, transparent);
 	--link: color-mix(in srgb, var(--accent) 78%, #000000);
 	--link-hover: color-mix(in srgb, var(--accent) 62%, #000000);
 	--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
