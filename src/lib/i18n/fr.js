@@ -44,7 +44,7 @@ export default {
 	'common.noSubject': '(sans objet)',
 	'common.deleteConfirm': 'Supprimer cet élément ({label}) ? Cette action est irréversible.',
 	'common.someone': 'Quelqu’un',
-	'common.localOnly': 'Sur cet appareil seulement - en attente de sync',
+	'common.localOnly': 'Sur cet appareil seulement. En attente de sync',
 
 	/* ── nav ──────────────────────────────────────────── */
 	'nav.settings': 'Réglages',
@@ -71,8 +71,8 @@ export default {
 	'web.activityPreview': 'Commentaires et interactions visiteurs',
 	'web.visitsPreview': '{n} visites',
 	'web.commentsPreview': '{n} commentaires',
-	'web.shopPreview': 'Boutique - bientôt',
-	'web.contentPreview': 'Pages et textes - bientôt',
+	'web.shopPreview': 'Boutique. Bientôt',
+	'web.contentPreview': 'Pages et textes. Bientôt',
 
 	'aud.lists': 'Listes',
 	'aud.default': 'Par défaut',
@@ -88,14 +88,14 @@ export default {
 	'aud.namePlaceholder': 'Nom (optionnel)',
 	'aud.addMember': 'Ajouter',
 	'aud.memberAdded': 'Ajouté à la liste.',
-	'aud.emptyMembers': 'Personne sur cette liste - ajoutez un email ou importez un CSV.',
+	'aud.emptyMembers': 'Personne sur cette liste. Ajoutez un email ou importez un CSV.',
 	'aud.publishers': 'Publier par email',
 	'aud.publishersHint':
 		'Adresses autorisées à écrire à publish@… pour créer une newsletter. Branchement inbound à suivre.',
 	'aud.publisherPlaceholder': 'leur@gmail.com',
 	'aud.addPublisher': 'Autoriser',
 	'aud.publisherAdded': 'Éditeur autorisé.',
-	'aud.noPublishers': 'Aucun éditeur - les membres peuvent toujours composer dans Team.',
+	'aud.noPublishers': 'Aucun éditeur. Les membres peuvent toujours composer dans Team.',
 	'aud.sendTo': 'Envoyer à la liste',
 	'aud.needToken': 'Définissez le jeton API Publications dans Réglages pour gérer les audiences.',
 	'web.noSite': 'Pas encore de site public pour cet Espace.',
@@ -160,7 +160,7 @@ export default {
 
 	'photos.title': 'Photos',
 	'photos.emptyTitle': 'Pas encore de photos',
-	'photos.emptyBody': 'Les images et vidéos du chat arrivent ici - ou téléversez avec +',
+	'photos.emptyBody': 'Les images et vidéos du chat arrivent ici. Ou téléversez avec +',
 	'photos.uploading': 'Téléversement…',
 	'photos.imageOrVideoOnly': 'Photos n’accepte que les images et vidéos',
 	'photos.untitled': 'Média',
@@ -190,10 +190,10 @@ export default {
 	'settings.advanced': 'Avancé',
 	'settings.advancedDesc': 'Courrier, stockage, connexion',
 	'settings.advancedLede':
-		'Détails de connexion fournis par votre invitation - ne les modifiez que si quelque chose ne fonctionne plus.',
+		'Détails de connexion fournis par votre invitation. Ne les modifiez que si quelque chose ne fonctionne plus.',
 	'settings.adminDesc': 'Icône, membres, invitations et connexion',
 	'settings.adminLede':
-		'Gestion de l’espace - membres, invitations, marque et connexion.',
+		'Gestion de l’espace. Membres, invitations, marque et connexion.',
 	'settings.members': 'Membres',
 	'settings.membersHint': 'Voir tous les profils, basculer, modifier ou créer un code d’invitation.',
 	'settings.manage': 'Gérer',
@@ -245,7 +245,7 @@ export default {
 	'settings.confirmDeleteMember': 'Supprimer {name} de ce Space ?',
 	'settings.notificationsTitle': 'Notifications',
 	'settings.notificationsHintStandalone':
-		'Exécutée comme application installée - idéal pour le push et le stockage hors ligne.',
+		'Exécutée comme application installée. Idéal pour le push et le stockage hors ligne.',
 	'settings.notificationsHintIos':
 		'Sur iPhone : Safari → Partager → Sur l’écran d’accueil, puis ouvrez Alpha depuis l’icône.',
 	'settings.notificationsHintDefault':
@@ -318,7 +318,7 @@ export default {
 	'settings.deviceQrAlt': 'QR d’accès au profil',
 	'settings.inviteModalTitle': 'Inviter {name}',
 	'settings.inviteModalHint':
-		'Pas encore de phrase boîte sur Drive - définissez-en une ici. Elle devient leur mot de passe boîte. Chuchotez-la séparément.',
+		'Pas encore de phrase boîte sur Drive. Définissez-en une ici. Elle devient leur mot de passe boîte. Chuchotez-la séparément.',
 	'settings.inviteCodeReady': 'Invitation prête pour {email}. Partagez QR + phrase.',
 	'settings.inviteMissingMailbox':
 		'Aucun mot de passe boîte pour ce profil. Enregistrez-le une fois dans Réglages → Mail, puis partagez à nouveau.',
@@ -332,10 +332,10 @@ export default {
 	'settings.resetPassphrase': 'Réinitialiser',
 	'settings.confirmResetPassphrase':
 		'Réinitialiser la phrase secrète de {name} ? Il leur faudra une nouvelle invitation ou la nouvelle phrase pour le courrier.',
-	'settings.memberPassphraseSaved': 'Phrase enregistrée - Stalwart + Drive à jour.',
-	'settings.memberPassphraseReset': 'Nouvelle phrase prête - partagez-la (affichée ci-dessus).',
+	'settings.memberPassphraseSaved': 'Phrase enregistrée. Stalwart + Drive à jour.',
+	'settings.memberPassphraseReset': 'Nouvelle phrase prête. Partagez-la (affichée ci-dessus).',
 	'settings.memberPassphraseDeferred':
-		'Enregistrée sur Drive. Provision Stalwart différée - définissez la même phrase là-bas une fois.',
+		'Enregistrée sur Drive. Provision Stalwart différée. Définissez la même phrase là-bas une fois.',
 
 	/* ── mail ─────────────────────────────────────────── */
 	'mail.to': 'À',
@@ -509,11 +509,11 @@ export default {
 	'chat.recording': '{name} enregistre…',
 	'chat.thinking': '{name} réfléchit…',
 	'chat.working': '{name} travaille…',
-	'chat.sendFailed': 'Envoi impossible - appuyez pour réessayer',
+	'chat.sendFailed': 'Envoi impossible. Appuyez pour réessayer',
 	'chat.pendingLost':
 		'Certains messages n’ont pas fini d’être envoyés. Appuyez sur réessayer sur le message.',
-	'chat.notConnected': 'Pas connecté à Drive - message non enregistré.',
-	'chat.retryUnavailable': 'Impossible de renvoyer ce message - envoyez-le à nouveau.',
+	'chat.notConnected': 'Pas connecté à Drive. Message non enregistré.',
+	'chat.retryUnavailable': 'Impossible de renvoyer ce message. Envoyez-le à nouveau.',
 	'chat.voiceNext': 'L’enregistrement vocal arrive bientôt.',
 	'chat.newMessages': 'Nouveaux messages',
 	'chat.newMessagesChip': '{n} nouveaux messages',
@@ -662,7 +662,7 @@ export default {
 	'notes.emoji': 'Émoji',
 	'notes.diagram': 'Diagramme',
 	'notes.latex': 'Formule LaTeX',
-	'notes.diagramSoon': 'Diagramme - bientôt disponible',
+	'notes.diagramSoon': 'Diagramme. Bientôt disponible',
 	'notes.note': 'Note',
 	'notes.noSelected': 'Aucune note sélectionnée',
 	'notes.deleteConfirm': 'Supprimer cette note ?',
@@ -749,7 +749,7 @@ export default {
 	'pub.latestPosts': 'DERNIERS POSTS',
 	'pub.leaveComment': 'Laisser un commentaire',
 	'pub.sendOnSubscribe': 'Envoyer à chaque nouvel abonnement',
-	'pub.fromSpace': 'De - Space',
+	'pub.fromSpace': 'De: Space',
 	'pub.saveWelcome': 'Enregistrer l’accueil',
 	'pub.websites': 'Sites web',
 	'pub.noSite': 'Aucun site public lié pour l’instant.',
@@ -875,9 +875,9 @@ export default {
 	'welcome.pasteCta': 'Coller l’invitation',
 	'welcome.scanInvite': 'Scanner l’invitation',
 	'welcome.scanHint': 'Cadrez le QR d’invitation',
-	'welcome.cameraBlocked': 'Caméra bloquée - collez votre invitation.',
+	'welcome.cameraBlocked': 'Caméra bloquée. Collez votre invitation.',
 	'welcome.teamspace': 'Bienvenue dans votre teamspace',
-	'welcome.clipboardBlocked': 'Presse-papiers bloqué - collez dans le champ.',
+	'welcome.clipboardBlocked': 'Presse-papiers bloqué. Collez dans le champ.',
 	'welcome.loadingSpace': 'Chargement de votre espace…',
 	'welcome.loadingChat': 'Chargement du chat…',
 	'welcome.loadingMail': 'Chargement du mail…',
@@ -918,9 +918,9 @@ export default {
 	'invite.makeShareCode': 'Générer un code de partage',
 	'invite.copyLink': 'Copier le lien',
 	'invite.copied': 'Copié',
-	'invite.copyFailed': 'Impossible de copier - sélectionnez le lien manuellement.',
+	'invite.copyFailed': 'Impossible de copier. Sélectionnez le lien manuellement.',
 	'invite.reusePassphrase':
-		'Cette boîte a déjà une phrase - l’invitation la réutilise (pas besoin de la retaper).',
+		'Cette boîte a déjà une phrase. L’invitation la réutilise (pas besoin de la retaper).',
 	'invite.inviteSomeone': 'Inviter une nouvelle personne',
 	'invite.memberRoleBlurb': 'Peut utiliser le Space.',
 	'invite.adminRoleBlurb': 'Peut gérer les membres et les réglages.',
@@ -1031,7 +1031,7 @@ export default {
 	'detail.ariaNoteTitle': "Titre de la note",
 	'detail.ariaEntTitle': "Titre de l’entreprise",
 	'detail.ariaEntDesc': "Description de l’entreprise",
-	'tasks.planningHint': "Planifiez ponctuel ou quotidien sur le Planning - pas ici.",
+	'tasks.planningHint': "Planifiez ponctuel ou quotidien sur le Planning. Pas ici.",
 	'tasks.linkedMoments': "{n} moment(s) lié(s) (séries récurrentes incluses).",
 	'pwa.iosHint': "Sur iPhone : Safari → Partager → Sur l’écran d’accueil, puis ouvrez Alpha.",
 	'pwa.browserHint': "Installez Alpha pour un démarrage plus rapide et les notifications.",
@@ -1042,9 +1042,9 @@ export default {
 	'invite.enterName': "Entrez un nom d’affichage.",
 	'invite.enterMailbox': "Entrez un nom de boîte (ex. alex).",
 	'invite.passphraseMin': "La phrase secrète doit faire au moins 6 caractères.",
-	'invite.readyHint': "Invitation prête - partagez le QR ou le lien.",
+	'invite.readyHint': "Invitation prête. Partagez le QR ou le lien.",
 	'invite.deferredMailbox':
-		'Invitation prête. Création Stalwart différée - définissez cette même phrase comme mot de passe mail une fois, puis partagez QR + phrase.',
+		'Invitation prête. Création Stalwart différée. Définissez cette même phrase comme mot de passe mail une fois, puis partagez QR + phrase.',
 	'mail.settingsPathHint': "Réglages → l’e-mail de votre boîte.",
 	'settings.cacheCleared': "{n} clés de cache effacées. Rechargez pour réhydrater.",
 	'settings.loadFailed': "Connecté, mais le chargement a échoué : {error}",

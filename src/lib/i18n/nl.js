@@ -44,7 +44,7 @@ export default {
 	'common.noSubject': '(geen onderwerp)',
 	'common.deleteConfirm': 'Dit item ({label}) verwijderen? Dit kan niet ongedaan worden gemaakt.',
 	'common.someone': 'Iemand',
-	'common.localOnly': 'Alleen op dit apparaat - wacht op sync',
+	'common.localOnly': 'Alleen op dit apparaat. Wacht op sync',
 
 	/* ── nav ──────────────────────────────────────────── */
 	'nav.settings': 'Instellingen',
@@ -71,8 +71,8 @@ export default {
 	'web.activityPreview': 'Reacties en bezoekersinteracties',
 	'web.visitsPreview': '{n} bezoeken',
 	'web.commentsPreview': '{n} reacties',
-	'web.shopPreview': 'Winkel - binnenkort',
-	'web.contentPreview': 'Pagina’s en teksten - binnenkort',
+	'web.shopPreview': 'Winkel. Binnenkort',
+	'web.contentPreview': 'Pagina’s en teksten. Binnenkort',
 
 	'aud.lists': 'Lijsten',
 	'aud.default': 'Standaard',
@@ -88,14 +88,14 @@ export default {
 	'aud.namePlaceholder': 'Naam (optioneel)',
 	'aud.addMember': 'Toevoegen',
 	'aud.memberAdded': 'Toegevoegd aan lijst.',
-	'aud.emptyMembers': 'Nog niemand op deze lijst - voeg een e-mail toe of importeer een CSV.',
+	'aud.emptyMembers': 'Nog niemand op deze lijst. Voeg een e-mail toe of importeer een CSV.',
 	'aud.publishers': 'Publiceren via e-mail',
 	'aud.publishersHint':
 		'Adressen die naar publish@… mogen mailen om een nieuwsbrief te starten. Inbound volgt later.',
 	'aud.publisherPlaceholder': 'hun@gmail.com',
 	'aud.addPublisher': 'Toestaan',
 	'aud.publisherAdded': 'Uitgever toegestaan.',
-	'aud.noPublishers': 'Nog geen uitgevers - leden kunnen nog steeds in Team schrijven.',
+	'aud.noPublishers': 'Nog geen uitgevers. Leden kunnen nog steeds in Team schrijven.',
 	'aud.sendTo': 'Verzenden naar lijst',
 	'aud.needToken': 'Stel het Publications API-token in bij Instellingen om doelgroepen te beheren.',
 	'web.noSite': 'Nog geen openbare site voor deze Space.',
@@ -160,7 +160,7 @@ export default {
 
 	'photos.title': 'Foto’s',
 	'photos.emptyTitle': 'Nog geen foto’s',
-	'photos.emptyBody': 'Foto’s en video’s uit chat komen hier - of upload met +',
+	'photos.emptyBody': 'Foto’s en video’s uit chat komen hier. Of upload met +',
 	'photos.uploading': 'Uploaden…',
 	'photos.imageOrVideoOnly': 'Foto’s accepteert alleen afbeeldingen en video’s',
 	'photos.untitled': 'Media',
@@ -190,10 +190,10 @@ export default {
 	'settings.advanced': 'Geavanceerd',
 	'settings.advancedDesc': 'Mail, opslag, verbindingsdetails',
 	'settings.advancedLede':
-		'Verbindingsdetails uit je uitnodiging - wijzig ze alleen als iets niet meer werkt.',
+		'Verbindingsdetails uit je uitnodiging. Wijzig ze alleen als iets niet meer werkt.',
 	'settings.adminDesc': 'Icoon, leden, uitnodigingen & verbinding',
 	'settings.adminLede':
-		'Teambeheer - leden, uitnodigingen, merk en verbindingsdetails.',
+		'Teambeheer. Leden, uitnodigingen, merk en verbindingsdetails.',
 	'settings.members': 'Leden',
 	'settings.membersHint': 'Bekijk elk profiel, schakel over, bewerk of maak een uitnodigingscode.',
 	'settings.manage': 'Beheren',
@@ -245,7 +245,7 @@ export default {
 	'settings.confirmDeleteMember': '{name} verwijderen uit deze Space?',
 	'settings.notificationsTitle': 'Meldingen',
 	'settings.notificationsHintStandalone':
-		'Draait als geïnstalleerde app - goed voor push en offline opslag.',
+		'Draait als geïnstalleerde app. Goed voor push en offline opslag.',
 	'settings.notificationsHintIos':
 		'Op iPhone: Safari → Deel → Zet op beginscherm, en open daarna Alpha via het icoon.',
 	'settings.notificationsHintDefault':
@@ -317,7 +317,7 @@ export default {
 	'settings.deviceQrAlt': 'Profieltoegang QR',
 	'settings.inviteModalTitle': '{name} uitnodigen',
 	'settings.inviteModalHint':
-		'Nog geen mailbox-wachtzin op Drive - stel er hier een in. Die wordt hun mailboxwachtwoord. Fluister apart.',
+		'Nog geen mailbox-wachtzin op Drive. Stel er hier een in. Die wordt hun mailboxwachtwoord. Fluister apart.',
 	'settings.inviteCodeReady': 'Uitnodiging klaar voor {email}. Deel QR + wachtzin.',
 	'settings.inviteMissingMailbox':
 		'Nog geen mailboxwachtwoord voor dit profiel. Bewaar het Mail-wachtwoord één keer in Instellingen, deel daarna opnieuw.',
@@ -331,10 +331,10 @@ export default {
 	'settings.resetPassphrase': 'Resetten',
 	'settings.confirmResetPassphrase':
 		'Mailbox-wachtzin voor {name} resetten? Ze hebben een nieuwe uitnodiging of de nieuwe wachtzin nodig voor Mail.',
-	'settings.memberPassphraseSaved': 'Wachtzin opgeslagen - Stalwart + Drive bijgewerkt.',
-	'settings.memberPassphraseReset': 'Nieuwe wachtzin klaar - deel hem (ook hierboven).',
+	'settings.memberPassphraseSaved': 'Wachtzin opgeslagen. Stalwart + Drive bijgewerkt.',
+	'settings.memberPassphraseReset': 'Nieuwe wachtzin klaar. Deel hem (ook hierboven).',
 	'settings.memberPassphraseDeferred':
-		'Opgeslagen op Drive. Stalwart-provision uitgesteld - zet dezelfde wachtzin daar één keer.',
+		'Opgeslagen op Drive. Stalwart-provision uitgesteld. Zet dezelfde wachtzin daar één keer.',
 
 	/* ── mail ─────────────────────────────────────────── */
 	'mail.to': 'Aan',
@@ -508,10 +508,10 @@ export default {
 	'chat.recording': '{name} neemt op…',
 	'chat.thinking': '{name} denkt na…',
 	'chat.working': '{name} is bezig…',
-	'chat.sendFailed': 'Verzenden mislukt - tik om opnieuw te proberen',
+	'chat.sendFailed': 'Verzenden mislukt. Tik om opnieuw te proberen',
 	'chat.pendingLost': 'Sommige berichten zijn niet verzonden. Tik op opnieuw proberen bij het bericht.',
-	'chat.notConnected': 'Niet verbonden met Drive - bericht niet opgeslagen.',
-	'chat.retryUnavailable': 'Kan dit bericht niet opnieuw verzenden - stuur het opnieuw.',
+	'chat.notConnected': 'Niet verbonden met Drive. Bericht niet opgeslagen.',
+	'chat.retryUnavailable': 'Kan dit bericht niet opnieuw verzenden. Stuur het opnieuw.',
 	'chat.voiceNext': 'Spraakopname volgt binnenkort.',
 	'chat.newMessages': 'Nieuwe berichten',
 	'chat.newMessagesChip': '{n} nieuwe berichten',
@@ -660,7 +660,7 @@ export default {
 	'notes.emoji': 'Emoji',
 	'notes.diagram': 'Diagram',
 	'notes.latex': 'LaTeX-formule',
-	'notes.diagramSoon': 'Diagram - komt binnenkort',
+	'notes.diagramSoon': 'Diagram. Komt binnenkort',
 	'notes.note': 'Notitie',
 	'notes.noSelected': 'Geen notitie geselecteerd',
 	'notes.deleteConfirm': 'Deze notitie verwijderen?',
@@ -747,7 +747,7 @@ export default {
 	'pub.latestPosts': 'LAATSTE POSTS',
 	'pub.leaveComment': 'Laat een reactie achter',
 	'pub.sendOnSubscribe': 'Verzenden bij nieuwe inschrijving',
-	'pub.fromSpace': 'Van - Space',
+	'pub.fromSpace': 'Van: Space',
 	'pub.saveWelcome': 'Welkom opslaan',
 	'pub.websites': 'Websites',
 	'pub.noSite': 'Nog geen openbare site gekoppeld.',
@@ -873,9 +873,9 @@ export default {
 	'welcome.pasteCta': 'Uitnodiging plakken',
 	'welcome.scanInvite': 'Uitnodiging scannen',
 	'welcome.scanHint': 'Richt op de uitnodigings-QR',
-	'welcome.cameraBlocked': 'Camera geblokkeerd - plak je uitnodiging.',
+	'welcome.cameraBlocked': 'Camera geblokkeerd. Plak je uitnodiging.',
 	'welcome.teamspace': 'Welkom in je teamspace',
-	'welcome.clipboardBlocked': 'Klembord geblokkeerd - plak in het veld.',
+	'welcome.clipboardBlocked': 'Klembord geblokkeerd. Plak in het veld.',
 	'welcome.loadingSpace': 'Je space laden…',
 	'welcome.loadingChat': 'Chat laden…',
 	'welcome.loadingMail': 'Mail laden…',
@@ -916,9 +916,9 @@ export default {
 	'invite.makeShareCode': 'Deelcode maken',
 	'invite.copyLink': 'Link kopiëren',
 	'invite.copied': 'Gekopieerd',
-	'invite.copyFailed': 'Kopiëren mislukt - selecteer de link handmatig.',
+	'invite.copyFailed': 'Kopiëren mislukt. Selecteer de link handmatig.',
 	'invite.reusePassphrase':
-		'Deze mailbox heeft al een wachtzin - de uitnodiging gebruikt die (niet opnieuw typen).',
+		'Deze mailbox heeft al een wachtzin. De uitnodiging gebruikt die (niet opnieuw typen).',
 	'invite.inviteSomeone': 'Iemand nieuw uitnodigen',
 	'invite.memberRoleBlurb': 'Kan de Space gebruiken.',
 	'invite.adminRoleBlurb': 'Kan leden en instellingen beheren.',
@@ -1029,7 +1029,7 @@ export default {
 	'detail.ariaNoteTitle': "Notitietitel",
 	'detail.ariaEntTitle': "Ondernemingstitel",
 	'detail.ariaEntDesc': "Ondernemingsbeschrijving",
-	'tasks.planningHint': "Plan eenmalig of dagelijks op het Planning-bord - niet hier.",
+	'tasks.planningHint': "Plan eenmalig of dagelijks op het Planning-bord. Niet hier.",
 	'tasks.linkedMoments': "{n} gekoppelde moment(en) (incl. reeksen).",
 	'pwa.iosHint': "Op iPhone: Safari → Deel → Zet op beginscherm, open Alpha via het icoon.",
 	'pwa.browserHint': "Installeer Alpha voor snellere starts en meldingen.",
@@ -1040,9 +1040,9 @@ export default {
 	'invite.enterName': "Voer een weergavenaam in.",
 	'invite.enterMailbox': "Voer een mailboxnaam in (bijv. alex).",
 	'invite.passphraseMin': "Wachtwoordzin moet minstens 6 tekens zijn.",
-	'invite.readyHint': "Uitnodiging klaar - deel de QR of link.",
+	'invite.readyHint': "Uitnodiging klaar. Deel de QR of link.",
 	'invite.deferredMailbox':
-		'Uitnodiging klaar. Stalwart-aanmaak uitgesteld - zet diezelfde wachtzin daar één keer als mailboxwachtwoord, deel daarna QR + wachtzin.',
+		'Uitnodiging klaar. Stalwart-aanmaak uitgesteld. Zet diezelfde wachtzin daar één keer als mailboxwachtwoord, deel daarna QR + wachtzin.',
 	'mail.settingsPathHint': "Instellingen → je mailbox-e-mail.",
 	'settings.cacheCleared': "{n} cachekeys gewist. Herlaad om te herstellen.",
 	'settings.loadFailed': "Verbonden, maar laden mislukt: {error}",
