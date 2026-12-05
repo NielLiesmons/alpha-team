@@ -57,6 +57,8 @@
 	--button-active-scale: 0.97;
 	--button-shine-size: 100px;
 	--button-shine-blur: 20px;
+	/* Follow-circle strength on hover (light theme softens this) */
+	--button-shine-opacity: 1;
 
 	/* Semantic aliases */
 	--accent: var(--accent-1);
@@ -291,6 +293,8 @@
 	--black: var(--bg);
 	--nav-plus-bg: color-mix(in srgb, var(--fg) 3.5%, transparent);
 	--nav-plus-fg: color-mix(in srgb, var(--fg) 48%, transparent);
+	/* Restore strong follow after light theme softens it */
+	--button-shine-opacity: 1;
 	color-scheme: dark;
 }
 
@@ -334,13 +338,13 @@
 	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
 	/* Match CTA chrome - white glass pills must read on light shells, not flat --fg-8 */
 	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
-	/* Dual catch like dark: bright TL + visible lighter BR (not ink-dark end) */
+	/* Dual catch like dark: bright TL + soft light-gray BR (not chalk white) */
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 70%, var(--bg)) 0%,
 		color-mix(in srgb, var(--fg) 26%, var(--bg)) 34%,
 		color-mix(in srgb, var(--fg) 16%, var(--bg)) 58%,
-		color-mix(in srgb, #ffffff 34%, var(--bg)) 100%
+		color-mix(in srgb, #ebebeb 34%, var(--bg)) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
@@ -363,10 +367,9 @@
 	--shadow-strong: color-mix(in srgb, var(--fg-raw) 22%, transparent);
 	/* Light primary = same glass fill + shine stack as chrome CTAs */
 	--button-primary-bg: linear-gradient(var(--glass-cta-fill), var(--glass-cta-fill));
-	--button-primary-bg-hover: linear-gradient(
-		color-mix(in srgb, var(--fg) 6%, var(--glass-cta-fill)),
-		color-mix(in srgb, var(--fg) 6%, var(--glass-cta-fill))
-	);
+	/* No full-bg darken on hover — only the cursor-follow circle */
+	--button-primary-bg-hover: var(--button-primary-bg);
+	--button-shine-opacity: 0.42;
 	--ink: var(--fg);
 	--ink83: var(--fg-83);
 	--ink66: var(--fg-66);
@@ -400,15 +403,20 @@
 /*
  * Force theme on a subtree
  * ------------------------
- * Wrap chrome in [data-force-theme='dark'] / .theme-dark (or light / .theme-light)
+ * Wrap chrome in data-force-theme='dark' / .theme-dark (or light / .theme-light)
  * to lock glass controls to that pole’s literal token values. Independent of page
- * :root theme and .on-media inheritance — uses raw poles (#121212 / #f8f8f8), not
- * var(--fg)/var(--bg) chains that can still resolve to the site theme.
+ * :root theme — uses raw poles (#121212 / #f8f8f8), not var(--fg)/var(--bg) chains
+ * that can still resolve to the site theme.
+ *
+ * Selectors are `html …` so they beat site `.on-media` (same specificity otherwise,
+ * later in app.css) when both land on one node.
  *
  * Example: pub-modal close → <span data-force-theme="dark">…ChromeActionButton…</span>
+ * Pair with an opaque --bg underlay when the control also uses backdrop-filter over
+ * a light sheet (blur samples the underlay, not the page).
  */
-[data-force-theme='dark'],
-.theme-dark {
+html [data-force-theme='dark'],
+html .theme-dark {
 	/* Poles = dark-raw canvas + bg-raw ink (literals — do not reference --*-raw here) */
 	--bg: #121212;
 	--fg: #f8f8f8;
@@ -473,11 +481,12 @@
 	--white8: color-mix(in srgb, #f8f8f8 8%, transparent);
 	--white4: color-mix(in srgb, #f8f8f8 4%, transparent);
 	--black: #121212;
+	--button-shine-opacity: 1;
 	color-scheme: dark;
 }
 
-[data-force-theme='light'],
-.theme-light {
+html [data-force-theme='light'],
+html .theme-light {
 	/* Poles = bg-raw canvas + fg-raw ink (literals) */
 	--bg: #f8f8f8;
 	--fg: #000000;
@@ -511,7 +520,7 @@
 		color-mix(in srgb, #ffffff 70%, #f8f8f8) 0%,
 		color-mix(in srgb, #000000 26%, #f8f8f8) 34%,
 		color-mix(in srgb, #000000 16%, #f8f8f8) 58%,
-		color-mix(in srgb, #ffffff 34%, #f8f8f8) 100%
+		color-mix(in srgb, #ebebeb 34%, #f8f8f8) 100%
 	);
 	--composer-bg: color-mix(
 		in srgb,
@@ -533,6 +542,12 @@
 	--shell: color-mix(in srgb, #000000 5.5%, #f8f8f8);
 	--shell-border: color-mix(in srgb, #000000 14%, transparent);
 	--scrim: color-mix(in srgb, #000000 42%, transparent);
+	--button-primary-bg: linear-gradient(
+		color-mix(in srgb, #ffffff 80%, #f8f8f8),
+		color-mix(in srgb, #ffffff 80%, #f8f8f8)
+	);
+	--button-primary-bg-hover: var(--button-primary-bg);
+	--button-shine-opacity: 0.42;
 	--white: #000000;
 	--white83: color-mix(in srgb, #000000 83%, transparent);
 	--white66: color-mix(in srgb, #000000 75%, transparent);
