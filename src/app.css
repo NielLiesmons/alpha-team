@@ -27,14 +27,16 @@
 	--ui-scale: 1;
 }
 
-/* Mobile: page card = --bg; nav drawer + gutters = --shell. */
+/*
+ * Mobile page surface is --shell; nav drawer uses --bg (lighter in dark).
+ * Glass/lift remix lives in @alpha/ui tokens — keep float frost here only.
+ */
 @media (max-width: 767px) {
 	:root,
 	:root[data-theme='dark'],
 	:root[data-theme='light'] {
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		/* --scrim: inherit desktop ink/bg recipe from tokens - no light --bg wash */
 	}
 }
 
@@ -79,11 +81,11 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Mobile nav open: safe-area / html chrome match the drawer surface (--shell). */
+/* Mobile nav open: safe-area / html chrome match the lighter drawer (--bg). */
 html.nav-menu-open,
 html.nav-menu-open body {
-	background: var(--shell);
-	background-color: var(--shell);
+	background: var(--bg);
+	background-color: var(--bg);
 }
 
 /* Kill Android/WebKit blue flash on tap */
