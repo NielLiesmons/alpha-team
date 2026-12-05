@@ -388,15 +388,52 @@
 	color-scheme: light;
 }
 
-/* Mobile: page card = --bg (matches desktop columns); nav drawer + gutters = --shell. */
+/*
+ * Mobile page surface is --shell; nav drawer uses --bg (lighter in dark).
+ * Unlike desktop (nav --shell / columns --bg), mobile inverts the stack.
+ * Glass/lift remix off --shell so chrome matches the page card.
+ * --scrim stays each theme’s desktop recipe (no near-opaque mobile wash).
+ */
 @media (max-width: 767px) {
 	:root,
-	:root[data-theme='dark'],
-	:root[data-theme='light'] {
-		/* Glass/lift stay on workspace --bg (same recipe as desktop) */
+	:root[data-theme='dark'] {
+		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
+		--glass-fill: var(--lift);
+		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+		--glass-panel: color-mix(
+			in srgb,
+			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
+			transparent
+		);
+		--composer-bg: color-mix(
+			in srgb,
+			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
+			transparent
+		);
+		/* Float panels sit on shell — slightly stronger frost than desktop workspace */
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
-		/* --scrim: keep each theme’s desktop ink/bg recipe - no mobile --bg wash */
+	}
+
+	:root[data-theme='light'] {
+		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
+		--glass-fill: var(--lift);
+		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+		--glass-panel: color-mix(
+			in srgb,
+			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
+			transparent
+		);
+		--composer-bg: color-mix(
+			in srgb,
+			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
+			transparent
+		);
+		--nav-selected: var(--glass);
+		--popover: var(--glass-panel);
+		--modal-bg: var(--glass-panel);
+		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
+		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	}
 }
 
