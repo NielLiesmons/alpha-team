@@ -148,36 +148,11 @@
 }
 
 /*
- * Trailing selection check (filter / radio-style menus).
- * Keep leading `.alpha-popover-ico` for type glyphs; put Check on the right.
- * Always reserve the square so labels stay aligned across selected rows.
- */
-.alpha-popover-check {
-	flex-shrink: 0;
-	width: 1.25rem;
-	height: 1.25rem;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	line-height: 0;
-	color: var(--accent-1, var(--accent, var(--fg-66)));
-	pointer-events: none;
-}
-
-.alpha-popover-check > *,
-.alpha-popover-check :is(svg, img) {
-	display: block;
-	max-width: 100%;
-	max-height: 100%;
-	width: auto;
-	height: auto;
-}
-
-/*
  * Multi-list filter panels (2+ titled option groups).
  * Outer FloatPanel (`.alpha-popover:has(.alpha-popover-multi)`) = page --bg @ ~33%
  * + blur. Each group = eyebrow outside a rounded box that keeps composer/glass fill.
  * Single-list menus stay plain divider rows (no boxes).
+ * Selected options: `.alpha-popover-item.on` wash (`--fg-4`) — no check glyphs.
  */
 .alpha-popover:has(.alpha-popover-multi) {
 	background: color-mix(in srgb, var(--bg) 33%, transparent);
