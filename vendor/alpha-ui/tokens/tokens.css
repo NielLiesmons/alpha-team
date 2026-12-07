@@ -340,8 +340,8 @@
 	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
 	/* Match CTA chrome — white glass pills (not flat ink wash / gray frost) */
 	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
-	/* Large marketing nav bars only — frosted, see-through */
-	--nav-glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+	/* Large marketing nav — white frost (see-through), not gray lift / not opaque CTA */
+	--nav-glass: color-mix(in srgb, #ffffff 48%, transparent);
 	/* Dual catch like dark: bright TL + soft light-gray BR (not chalk white) */
 	--glass-shine: linear-gradient(
 		135deg,
@@ -393,14 +393,15 @@
 }
 
 /*
- * Mobile surfaces (UiShell): pages → --shell, nav drawer → --bg.
- * Dark: remix glass/lift off --shell so chrome matches the darker page card.
- * Light: do NOT remix glass here — keep white-trending desktop chrome.
- * --scrim stays each theme’s desktop recipe.
+ * Mobile surfaces (UiShell, both themes): pages → --shell, nav drawer → --bg.
+ * --feed-bg must follow --shell or the list paints desktop page canvas on top
+ * and the invert looks like a no-op (especially in light).
+ * Dark: remix glass/lift off --shell. Light: keep white desktop chrome.
  */
 @media (max-width: 767px) {
 	:root,
 	:root[data-theme='dark'] {
+		--feed-bg: var(--shell);
 		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
 		--glass-fill: var(--lift);
 		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
@@ -419,6 +420,7 @@
 	}
 
 	:root[data-theme='light'] {
+		--feed-bg: var(--shell);
 		/* Keep desktop white glass / panels; only float frost bumps slightly */
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
@@ -540,7 +542,7 @@ html .theme-light {
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, #f8f8f8);
 	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, #f8f8f8);
 	--glass: color-mix(in srgb, color-mix(in srgb, #ffffff 80%, #f8f8f8) 90%, transparent);
-	--nav-glass: color-mix(in srgb, color-mix(in srgb, #ffffff 10%, #f8f8f8) 66%, transparent);
+	--nav-glass: color-mix(in srgb, #ffffff 48%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 70%, #f8f8f8) 0%,

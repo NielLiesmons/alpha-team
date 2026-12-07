@@ -28,9 +28,7 @@
 }
 
 /*
- * Mobile surfaces live in UiShell:
- *   dark  → desktop stack (pages --bg, nav --shell)
- *   light → invert only (pages --shell, nav --bg)
+ * Mobile surfaces live in UiShell (both themes): pages --shell, nav --bg.
  * Do not remap light glass here — white chrome stays in tokens.
  */
 @media (max-width: 767px) {
@@ -63,7 +61,7 @@ html {
 	margin: 0;
 	height: 100%;
 	overflow: hidden;
-	/* Dark: shell gutters. Light mobile page card is --shell (invert) — same token. */
+	/* Chrome behind nav + card gutter; mobile page card is also --shell (invert). */
 	background: var(--shell);
 	font-size: calc(16px * var(--ui-scale, 1));
 	-webkit-text-size-adjust: 100%;
@@ -83,26 +81,9 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Dark mobile closed: page surface is --bg (desktop stack). */
-@media (max-width: 767px) {
-	html[data-theme='dark'],
-	html[data-theme='dark'] body {
-		background: var(--bg);
-	}
-}
-
-/*
- * Mobile nav open: match drawer.
- * Light invert → --bg; dark desktop stack → --shell.
- */
+/* Mobile nav open: safe-area / html chrome match the drawer (--bg). Both themes. */
 html.nav-menu-open,
 html.nav-menu-open body {
-	background: var(--shell);
-	background-color: var(--shell);
-}
-
-html[data-theme='light'].nav-menu-open,
-html[data-theme='light'].nav-menu-open body {
 	background: var(--bg);
 	background-color: var(--bg);
 }
