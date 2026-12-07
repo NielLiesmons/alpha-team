@@ -91,10 +91,15 @@
 .alpha-popover-item:focus-visible:not(:disabled),
 .alpha-popover-item.active,
 .alpha-popover-item[aria-checked='true'],
+.alpha-popover-item[aria-selected='true'],
 .alpha-popover-item.on {
-	background: var(--fg-4);
+	/* Fallback: sites that only import popover.css may omit --fg-4 */
+	background: var(
+		--fg-4,
+		color-mix(in srgb, var(--fg, var(--ink, #000)) 4%, transparent)
+	);
 	/* Labels stay muted - never jump to full --fg */
-	color: var(--fg-66);
+	color: var(--fg-66, var(--ink66));
 }
 
 .alpha-popover-item:disabled {
@@ -245,6 +250,7 @@
 .dropdown-item:focus-visible:not(:disabled),
 .dropdown-item.active,
 .dropdown-item[aria-checked='true'],
+.dropdown-item[aria-selected='true'],
 .dropdown-item.on,
 .alpha-popover .float-list > .option:hover,
 .alpha-popover .float-list > .option.active,
@@ -252,8 +258,11 @@
 .alpha-popover .option.active,
 .alpha-popover .notif-filter-menu > button:hover,
 .alpha-popover .notif-filter-menu > button.on {
-	background: var(--fg-4);
-	color: var(--fg-66);
+	background: var(
+		--fg-4,
+		color-mix(in srgb, var(--fg, var(--ink, #000)) 4%, transparent)
+	);
+	color: var(--fg-66, var(--ink66));
 }
 
 .dropdown-item:disabled {
