@@ -364,7 +364,8 @@
 	--hairline: var(--fg-11);
 	--shell: color-mix(in srgb, var(--fg) 5.5%, var(--bg));
 	--shell-border: var(--hairline);
-	--box-plate: var(--bg);
+	/* Task/Project/Enterprise boxes — slightly darker than page / popover canvas */
+	--box-plate: color-mix(in srgb, var(--fg) 6%, var(--bg));
 	/* Light modal wash darkens from ink pole - not a white lift from --bg */
 	--scrim: color-mix(in srgb, var(--fg) 42%, transparent);
 	--shadow: color-mix(in srgb, var(--fg-raw) 14%, transparent);
@@ -567,6 +568,7 @@ html .theme-light {
 	--bubble-bg: color-mix(in srgb, #000000 9%, #f8f8f8);
 	--shell: color-mix(in srgb, #000000 5.5%, #f8f8f8);
 	--shell-border: color-mix(in srgb, #000000 14%, transparent);
+	--box-plate: color-mix(in srgb, #000000 6%, #f8f8f8);
 	--scrim: color-mix(in srgb, #000000 42%, transparent);
 	--button-primary-bg: linear-gradient(
 		color-mix(in srgb, #ffffff 80%, #f8f8f8),
