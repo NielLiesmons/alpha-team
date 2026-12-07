@@ -24,6 +24,7 @@
 		"./icons/ChevronLeft.svelte": "./src/lib/icons/ChevronLeft.svelte",
 		"./icons/ChevronDown.svelte": "./src/lib/icons/ChevronDown.svelte",
 		"./icons/ChevronRight.svelte": "./src/lib/icons/ChevronRight.svelte",
+		"./icons/Check.svelte": "./src/lib/icons/Check.svelte",
 		"./FloatPanel.svelte": "./src/lib/FloatPanel.svelte",
 		"./DropdownMenu.svelte": "./src/lib/DropdownMenu.svelte",
 		"./Spinner.svelte": "./src/lib/Spinner.svelte",

@@ -66,11 +66,13 @@ Canonical product write-up: `../alpha-docs/ADR-shared-design-system.md` (esp. §
 
 ## Popovers
 
-Canonical surface + rows: `@alpha/ui/popover.css` (`.alpha-popover`, `.alpha-popover-list`, `.alpha-popover-item`, `.alpha-popover-ico`). FloatPanel / DropdownMenu / chat actions / in-flow menus share this chrome.
+Canonical surface + rows: `@alpha/ui/popover.css` (`.alpha-popover`, `.alpha-popover-list`, `.alpha-popover-item`, `.alpha-popover-ico`, `.alpha-popover-check`). FloatPanel / DropdownMenu / chat actions / in-flow menus share this chrome.
 
-- **Glass:** `--composer-bg` / `--modal-bg` + specular hairline (same as scroll-FAB) — do not invent new fills.
+- **Glass (single-list):** `--composer-bg` / `--modal-bg` + specular hairline (same as scroll-FAB) — do not invent new fills.
 - **No outer vertical padding** on the item column — tight to first/last rows (`padding: 0` on `.alpha-popover-list`).
-- **Icon before every item** in a plain square `.alpha-popover-ico` (sizing only — no bg/border/radius). Icons fit width **or** height of the square. Missing glyph → `ChevronRight`.
+- **Icon before action items** in a plain square `.alpha-popover-ico` (sizing only — no bg/border/radius). Icons fit width **or** height of the square. Missing glyph → `ChevronRight`.
+- **Selection check on the right:** filter / radio menus use trailing `.alpha-popover-check` + `Check` (`--accent-1` whisper). Never put the check on the left. Reserve the square when empty.
+- **Multi-list filters (2+ groups):** `.alpha-popover-multi` — outer panel = `color-mix(in srgb, var(--bg) 33%, transparent)` + blur; each group = eyebrow outside + `.alpha-popover-group-box` (rounded, keeps composer/glass fill + divider rows). Single-list menus stay plain divider stacks.
 - **Labels muted** (`--fg-66`) — never full `--fg`, including hover/active.
 - **Destructive** menu actions → `--accent-3` / `--destructive` (rouge). Not Settings Disconnect grayscale.
 - **Anchor:** chrome triggers → element `anchor`; context menus (Mail inbox, etc.) → `point` `{ x: clientX, y: clientY }` so the panel opens at the tap/pointer — never “below the whole card” by default.

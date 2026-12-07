@@ -13,6 +13,7 @@
 	import UnreadMark from './UnreadMark.svelte';
 	import Search from './icons/Search.svelte';
 	import ChevronRight from './icons/ChevronRight.svelte';
+	import Check from './icons/Check.svelte';
 	import PullToRefresh from './PullToRefresh.svelte';
 
 	/**
@@ -1271,6 +1272,11 @@
 															{/if}
 														</span>
 														<span class="alpha-popover-label">{opt.label}</span>
+														<span class="alpha-popover-check" aria-hidden="true">
+															{#if filterValue === opt.id}
+																<Check size={14} />
+															{/if}
+														</span>
 													</button>
 												{/each}
 											</div>

@@ -11,6 +11,7 @@
 	 */
 	import FloatPanel from './FloatPanel.svelte';
 	import ChevronRight from './icons/ChevronRight.svelte';
+	import Check from '@alpha/ui/icons/Check.svelte';
 
 	let {
 		value = 'all',
@@ -76,6 +77,11 @@
 						{/if}
 					</span>
 					<span class="alpha-popover-label">{opt.label}</span>
+					<span class="alpha-popover-check" aria-hidden="true">
+						{#if value === opt.id}
+							<Check size={14} />
+						{/if}
+					</span>
 				</button>
 			{/each}
 		</div>

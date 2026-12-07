@@ -21,7 +21,7 @@
 	box-sizing: border-box;
 }
 
-/* Specular stroke — same treatment as ChatChannelPanel `.scroll-fab::after`. */
+/* Specular stroke - same treatment as ChatChannelPanel `.scroll-fab::after`. */
 .alpha-popover::after {
 	content: '';
 	position: absolute;
@@ -54,7 +54,7 @@
 	flex-direction: column;
 	min-height: 0;
 	overflow: auto;
-	/* Tight to first/last rows — no outer vertical padding */
+	/* Tight to first/last rows - no outer vertical padding */
 	padding: 0;
 	margin: 0;
 }
@@ -89,7 +89,7 @@
 .alpha-popover-item[aria-checked='true'],
 .alpha-popover-item.on {
 	background: var(--fg-4);
-	/* Labels stay muted — never jump to full --fg */
+	/* Labels stay muted - never jump to full --fg */
 	color: var(--fg-66);
 }
 
@@ -109,7 +109,7 @@
 	background: var(--fg-8);
 }
 
-/* Unstyled square — sizes glyphs only (no bg / border / radius). */
+/* Unstyled square - sizes glyphs only (no bg / border / radius). */
 .alpha-popover-ico {
 	flex-shrink: 0;
 	width: 1.125rem;
@@ -145,6 +145,96 @@
 	font-size: 0.6875rem;
 	font-weight: 600;
 	color: var(--fg-33);
+}
+
+/*
+ * Trailing selection check (filter / radio-style menus).
+ * Keep leading `.alpha-popover-ico` for type glyphs; put Check on the right.
+ * Always reserve the square so labels stay aligned across selected rows.
+ */
+.alpha-popover-check {
+	flex-shrink: 0;
+	width: 1.125rem;
+	height: 1.125rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+	color: var(--accent-1, var(--accent, var(--fg-66)));
+	pointer-events: none;
+}
+
+.alpha-popover-check > *,
+.alpha-popover-check :is(svg, img) {
+	display: block;
+	max-width: 100%;
+	max-height: 100%;
+	width: auto;
+	height: auto;
+}
+
+/*
+ * Multi-list filter panels (2+ titled option groups).
+ * Outer FloatPanel (`.alpha-popover:has(.alpha-popover-multi)`) = page --bg @ ~33%
+ * + blur. Each group = eyebrow outside a rounded box that keeps composer/glass fill.
+ * Single-list menus stay plain divider rows (no boxes).
+ */
+.alpha-popover:has(.alpha-popover-multi) {
+	background: color-mix(in srgb, var(--bg) 33%, transparent);
+}
+
+.alpha-popover-multi {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	padding: 0.55rem;
+	margin: 0;
+	min-width: 0;
+	box-sizing: border-box;
+	background: transparent;
+}
+
+.alpha-popover-group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.alpha-popover-eyebrow {
+	margin: 0;
+	padding: 0 0.35rem;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--fg-33);
+	text-align: left;
+}
+
+/* Alias used by Niel / older filter markup */
+.alpha-popover-multi .menu-label {
+	margin: 0;
+	padding: 0 0.35rem;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--fg-33);
+	text-align: left;
+}
+
+.alpha-popover-group-box {
+	border-radius: 0.75rem;
+	overflow: hidden;
+	background: var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)));
+	box-sizing: border-box;
+}
+
+.alpha-popover-group-box > .alpha-popover-list {
+	/* Flush rows inside the rounded box */
+	padding: 0;
+	margin: 0;
 }
 
 /* Alias shared dropdown class names → same row chrome (custom children snippets). */
