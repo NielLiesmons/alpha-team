@@ -28,8 +28,10 @@
 }
 
 /*
- * Mobile page surface is --shell; nav drawer uses --bg (lighter in dark).
- * Glass/lift remix lives in @alpha/ui tokens — keep float frost here only.
+ * Mobile surfaces live in UiShell:
+ *   dark  → desktop stack (pages --bg, nav --shell)
+ *   light → invert only (pages --shell, nav --bg)
+ * Do not remap light glass here — white chrome stays in tokens.
  */
 @media (max-width: 767px) {
 	:root,
@@ -61,7 +63,7 @@ html {
 	margin: 0;
 	height: 100%;
 	overflow: hidden;
-	/* Chrome behind nav + card gutter (#090909 dark / #e2e2e2 light) */
+	/* Dark: shell gutters. Light mobile page card is --shell (invert) — same token. */
 	background: var(--shell);
 	font-size: calc(16px * var(--ui-scale, 1));
 	-webkit-text-size-adjust: 100%;
@@ -81,9 +83,26 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Mobile nav open: safe-area / html chrome match the lighter drawer (--bg). */
+/* Dark mobile closed: page surface is --bg (desktop stack). */
+@media (max-width: 767px) {
+	html[data-theme='dark'],
+	html[data-theme='dark'] body {
+		background: var(--bg);
+	}
+}
+
+/*
+ * Mobile nav open: match drawer.
+ * Light invert → --bg; dark desktop stack → --shell.
+ */
 html.nav-menu-open,
 html.nav-menu-open body {
+	background: var(--shell);
+	background-color: var(--shell);
+}
+
+html[data-theme='light'].nav-menu-open,
+html[data-theme='light'].nav-menu-open body {
 	background: var(--bg);
 	background-color: var(--bg);
 }

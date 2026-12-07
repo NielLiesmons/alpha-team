@@ -322,11 +322,9 @@
 	--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	--surface: color-mix(in srgb, var(--fg) 5%, var(--bg));
 	/*
-	 * Light glass stack (same roles as dark — only the CTA fill is opaque):
-	 *   --glass          frosted wash → nav pill + top-bar chrome buttons
-	 *   --glass-btn-fill quiet translucent → secondary glass buttons
-	 *   --glass-cta-fill near-opaque white → primary CTA only
-	 * Lift brightens off --bg; specular stroke is ink-gray so edges read.
+	 * Light glass - white-trending chrome (top-bar pills, Team nav selected, CTAs).
+	 * Marketing SiteNav uses --nav-glass (frosted) so the large bar isn’t opaque.
+	 * --glass-cta-fill = opaque primary; --glass = same family at 90% for pills.
 	 */
 	--lift: color-mix(in srgb, #ffffff 10%, var(--bg));
 	--glass-fill: var(--lift);
@@ -337,12 +335,13 @@
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, var(--fg) 12%, transparent);
-	/* Primary CTA only — opaque white (chrome stays frosted via --glass) */
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
-	/* Secondary glass — quiet ink wash like dark, not CTA opacity */
-	--glass-btn-fill: color-mix(in srgb, var(--fg) 8%, transparent);
-	/* Nav / top-bar chrome — frosted, same 66% recipe as dark */
-	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
+	/* Secondary GlassButton — white-ish, slightly quieter than primary CTA */
+	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
+	/* Match CTA chrome — white glass pills (not flat ink wash / gray frost) */
+	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
+	/* Large marketing nav bars only — frosted, see-through */
+	--nav-glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 	/* Dual catch like dark: bright TL + soft light-gray BR (not chalk white) */
 	--glass-shine: linear-gradient(
 		135deg,
@@ -394,10 +393,10 @@
 }
 
 /*
- * Mobile page surface is --shell; nav drawer uses --bg (lighter in dark).
- * Unlike desktop (nav --shell / columns --bg), mobile inverts the stack.
- * Glass/lift remix off --shell so chrome matches the page card.
- * --scrim stays each theme’s desktop recipe (no near-opaque mobile wash).
+ * Mobile surfaces (UiShell): pages → --shell, nav drawer → --bg.
+ * Dark: remix glass/lift off --shell so chrome matches the darker page card.
+ * Light: do NOT remix glass here — keep white-trending desktop chrome.
+ * --scrim stays each theme’s desktop recipe.
  */
 @media (max-width: 767px) {
 	:root,
@@ -415,28 +414,12 @@
 			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
 			transparent
 		);
-		/* Float panels sit on shell — slightly stronger frost than desktop workspace */
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	}
 
 	:root[data-theme='light'] {
-		--lift: color-mix(in srgb, var(--fg) 6%, var(--shell));
-		--glass-fill: var(--lift);
-		--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
-		--glass-panel: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--fg) 5.5%, var(--shell)) 92%,
-			transparent
-		);
-		--composer-bg: color-mix(
-			in srgb,
-			color-mix(in srgb, color-mix(in srgb, var(--fg) 9%, var(--bg)) 66%, transparent) 72%,
-			transparent
-		);
-		--nav-selected: var(--glass);
-		--popover: var(--glass-panel);
-		--modal-bg: var(--glass-panel);
+		/* Keep desktop white glass / panels; only float frost bumps slightly */
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	}
@@ -554,10 +537,10 @@ html .theme-light {
 	);
 	--glass-blur: 22px;
 	--glass-border: color-mix(in srgb, #000000 12%, transparent);
-	/* Primary CTA only — opaque. Chrome / nav use frosted --glass below. */
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, #f8f8f8);
-	--glass-btn-fill: color-mix(in srgb, #000000 8%, transparent);
-	--glass: color-mix(in srgb, color-mix(in srgb, #ffffff 10%, #f8f8f8) 66%, transparent);
+	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, #f8f8f8);
+	--glass: color-mix(in srgb, color-mix(in srgb, #ffffff 80%, #f8f8f8) 90%, transparent);
+	--nav-glass: color-mix(in srgb, color-mix(in srgb, #ffffff 10%, #f8f8f8) 66%, transparent);
 	--glass-shine: linear-gradient(
 		135deg,
 		color-mix(in srgb, #ffffff 70%, #f8f8f8) 0%,
