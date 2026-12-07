@@ -7,7 +7,7 @@
  */
 
 :root {
-	--eyebrow-tracking: 0.24em;
+	--eyebrow-tracking: 0.16em;
 	--eyebrow-color: var(--fg-33, var(--ink33, color-mix(in srgb, var(--fg, var(--ink), #000) 33%, transparent)));
 	/* Absolute px — rem scales with ui-scale / root and made filter eyebrows look oversized */
 	--eyebrow-size: 11px;
@@ -28,7 +28,7 @@ p.alpha-eyebrow,
 	font-family: var(--font-sans, var(--font, inherit));
 	font-size: var(--eyebrow-size, 11px);
 	font-weight: var(--eyebrow-weight, 600);
-	letter-spacing: var(--eyebrow-tracking, 0.24em);
+	letter-spacing: var(--eyebrow-tracking, 0.16em);
 	text-transform: uppercase;
 	color: var(--eyebrow-color, var(--fg-33, var(--ink33)));
 	text-align: left;
