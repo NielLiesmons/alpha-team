@@ -1,10 +1,11 @@
 <script>
 	/**
 	 * Selection check for filter / radio-style popover rows (trailing slot).
+	 * Weight matches contact email copy-confirm mark (~15 / stroke ~2.7–3.1).
 	 * Accent whisper via parent `.alpha-popover-check { color: var(--accent-1) }`.
 	 * @type {{ size?: number, className?: string, strokeWidth?: number | string }}
 	 */
-	let { size = 14, className = '', strokeWidth = 1.8 } = $props();
+	let { size = 15, className = '', strokeWidth = 2.7 } = $props();
 </script>
 
 <span class="icon {className}" style:width="{(size / 16)}rem" style:height="{(size / 16)}rem">

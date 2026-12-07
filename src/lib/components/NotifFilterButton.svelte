@@ -79,7 +79,7 @@
 					<span class="alpha-popover-label">{opt.label}</span>
 					<span class="alpha-popover-check" aria-hidden="true">
 						{#if value === opt.id}
-							<Check size={14} />
+							<Check />
 						{/if}
 					</span>
 				</button>

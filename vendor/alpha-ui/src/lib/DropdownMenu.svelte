@@ -86,7 +86,7 @@
 					{/if}
 					{#if item.active}
 						<span class="alpha-popover-check" aria-hidden="true">
-							<Check size={14} />
+							<Check />
 						</span>
 					{/if}
 				</button>
