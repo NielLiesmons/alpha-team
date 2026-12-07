@@ -19,6 +19,15 @@
 
 :root {
 	/*
+	 * Eyebrow labels (ONE place to tune tracking / mute color for all Alpha apps).
+	 * Tracking ≈ 24% of glyph width; color = --fg-33 (never full --fg / body ink).
+	 */
+	--eyebrow-tracking: 0.24em;
+	--eyebrow-color: var(--fg-33);
+	--eyebrow-size: 0.6875rem;
+	--eyebrow-weight: 600;
+
+	/*
 	 * Three accents (Zapstore lineage):
 	 * 1 = primary / success / closed · 2 = gold / progress · 3 = rouge / destructive / urgency
 	 * Customer sites may still derive companion accents from a single brand --accent.
@@ -600,4 +609,26 @@ html .theme-light {
 	--white4: color-mix(in srgb, #000000 6%, transparent);
 	--black: #f8f8f8;
 	color-scheme: light;
+}
+
+/*
+ * Canonical eyebrow type — use these classes (or the --eyebrow-* vars) everywhere.
+ * Letter-spacing lives only on --eyebrow-tracking above.
+ * p.alpha-popover-eyebrow beats marketing `p { color: var(--ink66) }` resets.
+ */
+.alpha-eyebrow,
+.eyebrow-label,
+.eyebrow-label-xs,
+.nav-group-eyebrow,
+.alpha-popover-eyebrow,
+p.alpha-popover-eyebrow,
+.alpha-popover-multi .menu-label,
+.alpha-popover-multi p.menu-label {
+	margin: 0;
+	font-size: var(--eyebrow-size, 0.6875rem);
+	font-weight: var(--eyebrow-weight, 600);
+	letter-spacing: var(--eyebrow-tracking, 0.24em);
+	text-transform: uppercase;
+	color: var(--eyebrow-color, var(--fg-33));
+	text-align: left;
 }

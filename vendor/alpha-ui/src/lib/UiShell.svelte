@@ -2011,13 +2011,6 @@
 		box-sizing: border-box;
 	}
 
-	.nav-group-eyebrow {
-		font-size: 0.625rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.18em;
-		color: var(--white33, var(--fg-33));
-	}
 
 	.nav-favicon {
 		display: block;

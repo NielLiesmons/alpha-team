@@ -201,28 +201,13 @@
 	min-width: 0;
 }
 
-.alpha-popover-eyebrow {
-	margin: 0;
-	padding: 0 0.35rem;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	/* Quieter than row labels (--fg-66) */
-	color: var(--fg-16);
-	text-align: left;
-}
-
-/* Alias used by Niel / older filter markup */
+/*
+ * Type (size / weight / tracking / --fg-33) lives on --eyebrow-* in tokens.css.
+ * Only popover inset padding here — do not re-pin color or letter-spacing.
+ */
+.alpha-popover-eyebrow,
 .alpha-popover-multi .menu-label {
-	margin: 0;
 	padding: 0 0.35rem;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--fg-16);
-	text-align: left;
 }
 
 .alpha-popover-group-box {

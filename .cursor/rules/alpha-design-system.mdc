@@ -72,7 +72,8 @@ Canonical surface + rows: `@alpha/ui/popover.css` (`.alpha-popover`, `.alpha-pop
 - **No outer vertical padding** on the item column — tight to first/last rows (`padding: 0` on `.alpha-popover-list`).
 - **Icon before action items** in a plain square `.alpha-popover-ico` (sizing only — no bg/border/radius). Icons fit width **or** height of the square. Missing glyph → `ChevronRight`.
 - **Selection check on the right:** filter / radio menus use trailing `.alpha-popover-check` + `Check` (`--accent-1` whisper). Never put the check on the left. Reserve the square when empty.
-- **Multi-list filters (2+ groups):** `.alpha-popover-multi` — outer panel = `color-mix(in srgb, var(--bg) 33%, transparent)` + blur; each group = eyebrow outside (`--fg-16`, quieter than row `--fg-66`) + `.alpha-popover-group-box` (rounded, keeps composer/glass fill + divider rows). Single-list menus stay plain divider stacks but still use trailing Checks.
+- **Eyebrows:** `--eyebrow-tracking` (**0.24em**), `--eyebrow-color` (`--fg-33`) in `@alpha/ui/tokens.css` — edit tracking only there. Classes `.alpha-eyebrow` / `.eyebrow-label-xs` / `.alpha-popover-eyebrow`. Never full `--fg`; never local letter-spacing forks.
+- **Multi-list filters (2+ groups):** `.alpha-popover-multi` — outer panel = `color-mix(in srgb, var(--bg) 33%, transparent)` + blur; each group = eyebrow outside + `.alpha-popover-group-box` (rounded, keeps composer/glass fill + divider rows). Single-list menus stay plain divider stacks but still use trailing Checks.
 - **Labels muted** (`--fg-66`) — never full `--fg`, including hover/active.
 - **Destructive** menu actions → `--accent-3` / `--destructive` (rouge). Not Settings Disconnect grayscale.
 - **Anchor:** chrome triggers → element `anchor`; context menus (Mail inbox, etc.) → `point` `{ x: clientX, y: clientY }` so the panel opens at the tap/pointer — never “below the whole card” by default.

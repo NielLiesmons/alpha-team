@@ -362,11 +362,12 @@
 	}
 
 	.eyebrow-label-xs {
-		font-size: 0.625rem;
-		font-weight: 500;
+		/* Type from tokens.css --eyebrow-* (tracking / --fg-33) */
+		font-size: var(--eyebrow-size, 0.6875rem);
+		font-weight: var(--eyebrow-weight, 600);
+		letter-spacing: var(--eyebrow-tracking, 0.24em);
 		text-transform: uppercase;
-		letter-spacing: 0.18em;
-		color: var(--fg-66);
+		color: var(--eyebrow-color, var(--fg-33));
 	}
 
 	.section-empty {
