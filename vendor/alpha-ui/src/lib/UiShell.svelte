@@ -579,31 +579,29 @@
 	);
 
 	/*
-	 * Mobile nav open: paint html/body + theme-color with the drawer surface (--bg)
-	 * so status-bar / home-indicator match the nav panel. Closed → page (--shell).
-	 * Same for light + dark — do not theme-fork this.
+	 * Mobile nav open: paint html/body + theme-color with the drawer surface.
+	 * Dark (unchanged): drawer --bg, page --shell.
+	 * Light only: swapped — drawer --shell, page --bg.
 	 *
 	 * Do NOT remove nav-menu-open in $effect cleanup - Svelte re-runs cleanup before every
-	 * re-execution, which flashed html/body back to --shell (wrong home-indicator strip).
+	 * re-execution, which flashed the wrong home-indicator strip.
 	 */
 	function syncNavMenuSurface(on) {
 		if (typeof document === 'undefined') return;
 		const root = document.documentElement;
 		const body = document.body;
 		root.classList.toggle('nav-menu-open', on);
+		const light = root.getAttribute('data-theme') === 'light';
+		const nav = light ? '--shell' : '--bg';
+		const page = light ? '--bg' : '--shell';
 		const probe = document.createElement('div');
-		probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;background:var(${on ? '--bg' : '--shell'})`;
+		probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;background:var(${on ? nav : page})`;
 		root.appendChild(probe);
 		const color = getComputedStyle(probe).backgroundColor;
 		probe.remove();
 		if (!color) return;
 		const meta = document.querySelector('meta[name="theme-color"]');
 		if (meta) meta.setAttribute('content', color);
-		/*
-		 * Inline paint beats app.html first-paint / light-theme boot inline styles,
-		 * which otherwise leave the home-indicator strip on --shell while the drawer
-		 * is --bg. Clear on close so CSS tokens (and boot) own the surface again.
-		 */
 		if (on) {
 			root.style.background = color;
 			body.style.background = color;
@@ -2575,8 +2573,14 @@
 			position: relative;
 			flex-direction: row;
 			padding-bottom: 0;
-			/* Gutters above/below the scaled page match the nav column */
+			/* Dark mobile: gutters match nav (--bg). Light override below. */
 			background: var(--bg);
+		}
+
+		/* Light mobile ONLY: gutters/nav use --shell (darker than page --bg) */
+		:global(html[data-theme='light']) .shell {
+			--chrome-fade: var(--bg);
+			background: var(--shell);
 		}
 
 		.shell.feed-pad {
@@ -2585,9 +2589,8 @@
 
 		/*
 		 * Drawer under the sliding page.
-		 * Unlike desktop (nav --shell / columns --bg), mobile inverts for BOTH themes:
-		 * nav + gutters = --bg; page card = --shell.
-		 * (Light: page gets desktop-nav gray, nav gets desktop-page canvas.)
+		 * Dark (unchanged): nav = --bg (lighter), page = --shell.
+		 * Light ONLY: swapped — nav = --shell, page = --bg.
 		 */
 		.sidebar {
 			display: flex;
@@ -2608,6 +2611,10 @@
 			background: var(--bg);
 			/* Glass/lift come from theme tokens - do not re-mix ink into bg here */
 			pointer-events: none;
+		}
+
+		:global(html[data-theme='light']) .sidebar {
+			background: var(--shell);
 		}
 
 		.shell.nav-open .sidebar,
@@ -2676,7 +2683,7 @@
 			padding: 0;
 			display: flex;
 			overflow: hidden;
-			/* Same surface closed or open - never lighten/darken when slid */
+			/* Dark: page --shell. Light override swaps to --bg. */
 			background: var(--shell);
 			/* Allow horizontal menu swipe + vertical scroll; claim in JS after intent. */
 			touch-action: manipulation;
@@ -2776,6 +2783,13 @@
 				transform 0.4s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)),
 				border-radius 0.4s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
 			will-change: transform;
+		}
+
+		/* Light mobile ONLY: page card = --bg (lighter); nav stays --shell */
+		:global(html[data-theme='light']) .workspace-wrap,
+		:global(html[data-theme='light']) .workspace,
+		:global(html[data-theme='light']) .list-col {
+			background: var(--bg);
 		}
 
 		.list-col::before {

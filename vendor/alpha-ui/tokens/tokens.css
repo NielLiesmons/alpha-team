@@ -393,10 +393,9 @@
 }
 
 /*
- * Mobile surfaces (UiShell, both themes): pages → --shell, nav drawer → --bg.
- * --feed-bg must follow --shell or the list paints desktop page canvas on top
- * and the invert looks like a no-op (especially in light).
- * Dark: remix glass/lift off --shell. Light: keep white desktop chrome.
+ * Mobile feed surface must match the page card (UiShell).
+ * Dark (unchanged): page --shell → feed --shell; glass remixes off --shell.
+ * Light only: page --bg → feed --bg; keep white desktop chrome (no gray remix).
  */
 @media (max-width: 767px) {
 	:root,
@@ -420,8 +419,7 @@
 	}
 
 	:root[data-theme='light'] {
-		--feed-bg: var(--shell);
-		/* Keep desktop white glass / panels; only float frost bumps slightly */
+		--feed-bg: var(--bg);
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
 	}

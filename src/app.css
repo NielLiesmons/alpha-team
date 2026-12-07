@@ -61,7 +61,7 @@ html {
 	margin: 0;
 	height: 100%;
 	overflow: hidden;
-	/* Chrome behind nav + card gutter; mobile page card is also --shell (invert). */
+	/* Dark mobile page = --shell. Light mobile page override below. */
 	background: var(--shell);
 	font-size: calc(16px * var(--ui-scale, 1));
 	-webkit-text-size-adjust: 100%;
@@ -81,11 +81,26 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Mobile nav open: safe-area / html chrome match the drawer (--bg). Both themes. */
+/* Light mobile ONLY: page surface = --bg */
+@media (max-width: 767px) {
+	html[data-theme='light'],
+	html[data-theme='light'] body {
+		background: var(--bg);
+	}
+}
+
+/* Dark mobile nav open: drawer --bg (unchanged). */
 html.nav-menu-open,
 html.nav-menu-open body {
 	background: var(--bg);
 	background-color: var(--bg);
+}
+
+/* Light mobile ONLY: drawer --shell */
+html[data-theme='light'].nav-menu-open,
+html[data-theme='light'].nav-menu-open body {
+	background: var(--shell);
+	background-color: var(--shell);
 }
 
 /* Kill Android/WebKit blue flash on tap */
