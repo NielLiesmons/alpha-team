@@ -9,6 +9,10 @@
  * No vertical padding on the item column; muted labels; accent-3 destructive.
  */
 
+/* Eyebrow type (uppercase / tracking / --fg-33) — also for sites that only import popover */
+@import './eyebrow.css';
+
+
 .alpha-popover {
 	position: relative;
 	isolation: isolate;
@@ -176,10 +180,7 @@
 	min-width: 0;
 }
 
-/*
- * Type (size / weight / tracking / --fg-33) lives on --eyebrow-* in tokens.css.
- * Only popover inset padding here — do not re-pin color or letter-spacing.
- */
+/* Popover-only inset; type comes from eyebrow.css */
 .alpha-popover-eyebrow,
 .alpha-popover-multi .menu-label {
 	padding: 0 0.35rem;

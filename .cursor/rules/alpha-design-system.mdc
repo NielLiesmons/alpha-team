@@ -72,7 +72,7 @@ Canonical surface + rows: `@alpha/ui/popover.css` (`.alpha-popover`, `.alpha-pop
 - **No outer vertical padding** on the item column — tight to first/last rows (`padding: 0` on `.alpha-popover-list`).
 - **Icon before action items** in a plain square `.alpha-popover-ico` (sizing only — no bg/border/radius). Icons fit width **or** height of the square. Missing glyph → `ChevronRight`.
 - **Selected filter option:** `.on` / `aria-selected` → `--fg-4` wash only. No check glyphs in filter menus.
-- **Eyebrows:** `--eyebrow-tracking` (**0.24em**), `--eyebrow-color` (`--fg-33`) in `@alpha/ui/tokens.css` — edit tracking only there. Classes `.alpha-eyebrow` / `.eyebrow-label-xs` / `.alpha-popover-eyebrow`. Never full `--fg`; never local letter-spacing forks.
+- **Eyebrows:** `@alpha/ui/eyebrow.css` (via `popover.css` / `tokens.css`) — `--eyebrow-tracking` (**0.24em**), `--eyebrow-color` (`--fg-33`), `--eyebrow-size` (**11px**). Edit tracking only on `--eyebrow-tracking`. Classes `.alpha-eyebrow` / `.eyebrow-label-xs` / `.alpha-popover-eyebrow`. Never full `--fg`; never local letter-spacing forks.
 - **Multi-list filters (2+ groups):** `.alpha-popover-multi` — outer panel = `color-mix(in srgb, var(--bg) 33%, transparent)` + blur; each group = eyebrow outside + `.alpha-popover-group-box` (rounded, keeps composer/glass fill + divider rows). Single-list menus stay plain divider stacks.
 - **Labels muted** (`--fg-66`) — never full `--fg`, including hover/active.
 - **Destructive** menu actions → `--accent-3` / `--destructive` (rouge). Not Settings Disconnect grayscale.

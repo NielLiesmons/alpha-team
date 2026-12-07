@@ -1,0 +1,36 @@
+/*
+ * Canonical Alpha eyebrow type (ONE place).
+ * Loaded via tokens.css and via popover.css so marketing sites that only
+ * import popover still get uppercase / tracking / mute color.
+ *
+ * Tune letter-spacing only on --eyebrow-tracking.
+ */
+
+:root {
+	--eyebrow-tracking: 0.24em;
+	--eyebrow-color: var(--fg-33, var(--ink33, color-mix(in srgb, var(--fg, var(--ink), #000) 33%, transparent)));
+	/* Absolute px — rem scales with ui-scale / root and made filter eyebrows look oversized */
+	--eyebrow-size: 11px;
+	--eyebrow-weight: 600;
+}
+
+.alpha-eyebrow,
+.eyebrow-label,
+.eyebrow-label-xs,
+.nav-group-eyebrow,
+.alpha-popover-eyebrow,
+p.alpha-popover-eyebrow,
+p.alpha-eyebrow,
+.alpha-popover-multi .menu-label,
+.alpha-popover-multi p.menu-label {
+	margin: 0;
+	padding: 0;
+	font-family: var(--font-sans, var(--font, inherit));
+	font-size: var(--eyebrow-size, 11px);
+	font-weight: var(--eyebrow-weight, 600);
+	letter-spacing: var(--eyebrow-tracking, 0.24em);
+	text-transform: uppercase;
+	color: var(--eyebrow-color, var(--fg-33, var(--ink33)));
+	text-align: left;
+	line-height: 1.3;
+}
