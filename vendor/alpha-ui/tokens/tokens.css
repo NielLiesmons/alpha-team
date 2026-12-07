@@ -336,8 +336,8 @@
 	--glass-cta-fill: color-mix(in srgb, #ffffff 80%, var(--bg));
 	/* Secondary GlassButton - white-ish, slightly quieter than primary CTA */
 	--glass-btn-fill: color-mix(in srgb, #ffffff 70%, var(--bg));
-	/* Match CTA chrome - white glass pills must read on light shells, not flat --fg-8 */
-	--glass: color-mix(in srgb, var(--glass-cta-fill) 90%, transparent);
+	/* Nav / shell frosted wash — not primary CTA opacity (CTAs use --glass-cta-fill) */
+	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 	/* Dual catch like dark: bright TL + soft light-gray BR (not chalk white) */
 	--glass-shine: linear-gradient(
 		135deg,
