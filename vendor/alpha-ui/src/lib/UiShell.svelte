@@ -2615,6 +2615,8 @@
 
 		:global(html[data-theme='light']) .sidebar {
 			background: var(--shell);
+			/* Nav search/plus stay white; page chrome outside keeps gray --glass */
+			--glass: var(--nav-selected);
 		}
 
 		.shell.nav-open .sidebar,
