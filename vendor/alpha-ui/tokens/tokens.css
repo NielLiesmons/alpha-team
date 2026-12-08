@@ -11,11 +11,13 @@
  * Import: `@import '@alpha/ui/tokens.css';`
  * Popover surface (also imported below): `@import '@alpha/ui/popover.css';`
  * Mobile scrollbars (also imported below): `@import '@alpha/ui/scrollbars.css';`
+ * Bottom content fade (also imported below): `@import '@alpha/ui/content-edge-fade.css';`
  */
 
 @import './popover.css';
 @import './scrollbars.css';
 @import './reaction-pills.css';
+@import './content-edge-fade.css';
 /* Eyebrow type: also pulled via popover.css → eyebrow.css (marketing sites). */
 
 :root {

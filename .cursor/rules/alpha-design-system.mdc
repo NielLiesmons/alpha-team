@@ -42,6 +42,12 @@ Canonical product write-up: `../alpha-docs/ADR-shared-design-system.md` (esp. §
 - Primary CTAs: ink-on-bg (existing `--button-primary-*`), not accent-filled.
 - Lock glass chrome to one pole: wrap in `data-force-theme='dark'` (or `light`) from `@alpha/ui/tokens.css` — literal glass tokens that beat `.on-media` / page theme; pair with an opaque `--bg` underlay when the control also blurs over a light sheet.
 
+## Bottom content edge fade (default)
+
+- Every scroll column that meets a page / detail / modal bottom gets `@alpha/ui` `.alpha-content-bottom-fade` (or `ContentBottomFade`) — same veil as open mail threads. CSS ships via `tokens.css` (`content-edge-fade.css`).
+- Place as a **sibling** of the scroller on a `position: relative` host; `pointer-events: none` so the comments FAB sits on top. Set `--content-edge-fade` to the surface fill (`--bg` / `--modal-bg` / `--shell`) and `--comments-fab-clearance` when a FAB is present (pad scroller bottom with the same).
+- **Opt out only** for full-bleed media, chat composer-owned scrims, or chat list (already hides shell `list-bottom-fade`). Do not invent per-screen bottom gradients. See ADR §3f.
+
 ## Modals / sheets
 
 - **Never** show a visual drag handle / grabber pill on Modal, CreateSheet, or generic bottom sheets — not on mobile, not on desktop.

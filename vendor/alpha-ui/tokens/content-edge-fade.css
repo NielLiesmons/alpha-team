@@ -1,0 +1,51 @@
+/*
+ * Content edge fades — bottom veil over scroll columns.
+ *
+ * Default pattern for pages, detail columns, mail threads, and publication
+ * modals that meet the bottom edge. Pointer-events: none so FABs / chrome
+ * sit on top. Import via tokens.css (always on).
+ *
+ * Markup:
+ *   <div class="alpha-content-bottom-fade" aria-hidden="true"></div>
+ * or <ContentBottomFade /> from `@alpha/ui/ContentBottomFade.svelte`.
+ *
+ * Host must be `position: relative` (or absolute). Place the fade as a
+ * sibling of the scroller, not inside the scrolling element.
+ *
+ * Tokens (override on the host):
+ *   --content-edge-fade          fill color (→ --chrome-fade → --bg)
+ *   --content-edge-fade-height   zone height
+ *   --comments-fab-clearance     when a comments FAB is present, height
+ *                                grows to clear it (same as scroll pad)
+ *
+ * Opt out: omit the element. Full-bleed media / chat composer scrims own
+ * their fades — do not stack this on top. Chat list columns already hide
+ * UiShell’s soft list-bottom-fade.
+ */
+
+:root,
+[data-theme],
+[data-force-theme] {
+	--content-edge-fade: var(--chrome-fade, var(--bg));
+	--content-edge-fade-height: max(
+		calc(72px + env(safe-area-inset-bottom, 0px)),
+		var(--comments-fab-clearance, 0px)
+	);
+}
+
+.alpha-content-bottom-fade {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
+	height: var(--content-edge-fade-height);
+	pointer-events: none;
+	background: linear-gradient(
+		to top,
+		var(--content-edge-fade) 0%,
+		color-mix(in srgb, var(--content-edge-fade) 80%, transparent)
+			calc(24px + env(safe-area-inset-bottom, 0px) * 0.5),
+		transparent 100%
+	);
+}

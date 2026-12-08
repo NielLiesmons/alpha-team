@@ -583,8 +583,8 @@
 			</button>
 		</div>
 	</div>
-	<!-- Top fade: DetailColumn .detail-top::after / ChromeMobileBar (scroll-driven --chrome-scroll-fade) -->
-	<div class="mail-bottom-fade" aria-hidden="true"></div>
+	<!-- Bottom content veil: @alpha/ui ContentBottomFade / ADR §3f (top fade = detail-top) -->
+	<div class="alpha-content-bottom-fade" aria-hidden="true"></div>
 </div>
 
 <DropdownMenu
@@ -675,6 +675,7 @@
 		flex: 1;
 		min-height: 0;
 		width: 100%;
+		--content-edge-fade: var(--bg);
 	}
 
 	.mail-feed {
@@ -693,27 +694,11 @@
 		box-sizing: border-box;
 	}
 
-	.mail-bottom-fade {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 2;
-		height: max(
-			calc(72px + env(safe-area-inset-bottom, 0px)),
-			var(--comments-fab-clearance, 0px)
-		);
-		pointer-events: none;
-		background: linear-gradient(
-			to top,
-			var(--bg) 0%,
-			color-mix(in srgb, var(--bg) 80%, transparent)
-				calc(24px + env(safe-area-inset-bottom, 0px) * 0.5),
-			transparent 100%
-		);
-	}
-
 	@media (max-width: 767px) {
+		.mail-thread-shell {
+			--content-edge-fade: var(--shell, var(--bg));
+		}
+
 		.mail-feed {
 			/* Same as Notes/Tasks .body - not full ChromeMobileBar 88px (that overshoots) */
 			padding: var(--detail-scroll-pad-top-mobile, calc(56px + env(safe-area-inset-top, 0px)))
@@ -722,16 +707,6 @@
 					calc(28px + env(safe-area-inset-bottom, 0px)),
 					var(--comments-fab-clearance, 0px)
 				);
-		}
-
-		.mail-bottom-fade {
-			background: linear-gradient(
-				to top,
-				var(--shell, var(--bg)) 0%,
-				color-mix(in srgb, var(--shell, var(--bg)) 80%, transparent)
-					calc(24px + env(safe-area-inset-bottom, 0px) * 0.5),
-				transparent 100%
-			);
 		}
 	}
 
