@@ -1454,6 +1454,11 @@
 		box-sizing: border-box;
 	}
 
+	/* Desktop + mobile: light nav search/plus stay white; page chrome keeps gray --glass */
+	:global(html[data-theme='light']) .sidebar {
+		--glass: var(--nav-selected);
+	}
+
 	.sidebar-inner {
 		display: flex;
 		flex-direction: column;
