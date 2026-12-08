@@ -614,7 +614,7 @@
 							aria-label={t('web.footerEdit')}
 						></textarea>
 					{:else}
-						<div class="footer-wysiwyg">{html footerPreviewHtml}</div>
+						<div class="footer-wysiwyg">{@html footerPreviewHtml}</div>
 					{/if}
 				</section>
 			{/if}
