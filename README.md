@@ -41,7 +41,9 @@ Design rules: sibling `alpha-docs/ADR-shared-design-system.md` and `.cursor/rule
 | `PUBLIC_PLAYER_URL` | Player deep-link |
 | `ALPHA_JMAP_PROXY` | Vite `/jmap` proxy target |
 
-Deploy secrets (CI): `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY`. Never commit tokens or VPS IPs.
+Deploy secrets (CI): `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` (`/var/www/admin`), `DEPLOY_SSH_KEY`. Never commit tokens or VPS IPs.
+
+One rsync to `/var/www/admin` serves **every** Team host (`team.bley.farm`, `team.niel.design`, `team.alphamail.xyz`, …) — always deploy Team once; do not treat bley as a separate Team build.
 
 ## Local
 
