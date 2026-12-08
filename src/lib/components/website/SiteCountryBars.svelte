@@ -40,12 +40,13 @@
 		<ul class="list">
 			{#each rows as row (row.code)}
 				{@const flag = flagEmoji(row.code)}
+				{@const label = row.code === 'XX' ? 'Unknown' : row.code}
 				<li class="row">
-					<div class="name" title={row.code}>
+					<div class="name" title={label}>
 						{#if flag}
 							<span class="flag" aria-hidden="true">{flag}</span>
 						{/if}
-						<span class="code">{row.code}</span>
+						<span class="code">{label}</span>
 					</div>
 					<div class="metric">
 						<div

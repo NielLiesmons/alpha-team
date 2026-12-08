@@ -893,10 +893,12 @@
 						</div>
 						{#each group.items as item (item.id || item.href)}
 							{@const rowActive = active(item.href)}
+							{@const kids = item.children || []}
+							{@const expanded = rowActive && kids.length > 0}
 							{@const fav = String(item.faviconUrl || '').trim()}
 							{@const brand = Boolean(item.spaceBrand)}
-							<div class="nav-block" class:active={rowActive}>
-								<div class="nav-row">
+							<div class="nav-block" class:active={rowActive} class:expanded={expanded}>
+								<div class="nav-row" class:creatable={Boolean(item.createKind)}>
 									<button
 										type="button"
 										class="nav-item"
@@ -931,7 +933,45 @@
 										</span>
 										<span class="nav-label">{item.label}</span>
 									</button>
+									{#if item.createKind}
+										<span class="row-end">
+											<span class="row-end-stack">
+												<button
+													type="button"
+													class="row-plus"
+													aria-label={`New ${item.createKind}`}
+													onclick={() => onNavPlus(item.createKind)}
+												>
+													<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+														<path
+															d="M6 1.5v9M1.5 6h9"
+															stroke="currentColor"
+															stroke-width="1.6"
+															stroke-linecap="round"
+														/>
+													</svg>
+												</button>
+											</span>
+										</span>
+									{/if}
 								</div>
+								{#if expanded}
+									<div class="nav-sub" role="group" aria-label={item.label}>
+										{#each kids as child (child.id)}
+											<button
+												type="button"
+												class="nav-sub-item"
+												class:active={Boolean(child.active)}
+												onclick={() => {
+													onNavChild(item.href, child.id);
+													closeMobileNav({ history: false });
+												}}
+											>
+												{child.label}
+											</button>
+										{/each}
+									</div>
+								{/if}
 							</div>
 						{/each}
 					</div>

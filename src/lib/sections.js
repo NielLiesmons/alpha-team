@@ -52,6 +52,7 @@ export const websiteChildren = [
  * Sites shown under the WEBSITES nav eyebrow.
  * @type {{
  *   id: string,
+ *   name: string,
  *   host: string,
  *   siteUrl: string,
  *   faviconUrl: string,
@@ -71,7 +72,7 @@ export const space = {
 	activeSiteId: 'www'
 };
 
-/** @returns {{ id: string, host: string, siteUrl: string, faviconUrl: string, isDefault: boolean } | null} */
+/** @returns {{ id: string, name: string, host: string, siteUrl: string, faviconUrl: string, isDefault: boolean } | null} */
 export function activeWebsite() {
 	return websites.find((w) => w.id === space.activeSiteId) || websites[0] || null;
 }
@@ -95,6 +96,7 @@ export function syncSpaceFromHost() {
 	space.activeSiteId = 'www';
 	const existing = websites.find((w) => w.id === 'www');
 	if (existing) {
+		existing.name = space.name;
 		existing.host = host;
 		existing.siteUrl = siteUrl;
 		existing.faviconUrl = `${siteUrl}/favicon.ico`;
@@ -104,6 +106,7 @@ export function syncSpaceFromHost() {
 	websites.length = 0;
 	websites.push({
 		id: 'www',
+		name: space.name,
 		host,
 		siteUrl,
 		faviconUrl: `${siteUrl}/favicon.ico`,
@@ -116,7 +119,7 @@ export function syncSpaceFromHost() {
 }
 
 /**
- * Nav entries - flat sections plus optional WEBSITES group at the end.
+ * Nav entries - flat sections plus WEBSITES group (eyebrow + site row with Mail-style children).
  * @returns {(NavItem | NavGroup)[]}
  */
 export function navForRole() {
@@ -139,22 +142,28 @@ export function navForRole() {
 		{ href: '/planning', label: 'Planning', icon: 'planning' }
 	];
 
-	/*
-	 * Websites = Mail-style expandable section (not a multi-site group).
-	 * Brand icon from Settings → Appearance; children = Dashboard / Pubs / …
-	 */
 	const brandIcon =
 		String(space.iconUrl || '').trim() ||
 		String(websites[0]?.faviconUrl || '').trim() ||
 		'/icons/icon-192.png';
 	const site = websites[0];
 	items.push({
-		href: '/website',
-		label: site?.host || 'Websites',
-		icon: 'website',
-		faviconUrl: brandIcon,
-		spaceBrand: true,
-		createKind: 'newsletter'
+		type: 'group',
+		id: 'websites',
+		label: 'Websites',
+		creatable: true,
+		createKind: 'website',
+		items: [
+			{
+				href: '/website',
+				/* Brand name in the sidebar — never the www host. */
+				label: site?.name || space.name || 'Website',
+				icon: 'website',
+				faviconUrl: brandIcon,
+				spaceBrand: true,
+				createKind: 'newsletter'
+			}
+		]
 	});
 
 	return items;

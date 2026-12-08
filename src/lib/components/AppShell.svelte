@@ -201,10 +201,25 @@
 
 	/** @param {import('$lib/sections.js').NavItem} item */
 	function withNavLabel(item) {
-		/* Site rows keep domain host as label. */
-		if (item.faviconUrl) return item;
+		/* Site rows keep Space brand name (Bley / Niel), not www host. */
+		if (item.faviconUrl || item.spaceBrand) return item;
 		const translated = navLabel(item.href);
 		return translated ? { ...item, label: translated } : item;
+	}
+
+	/** @param {import('$lib/sections.js').NavItem} item */
+	function withWebsiteChildren(item) {
+		if (item.href !== '/website') return item;
+		ui.selection;
+		const activeId = websiteChildActiveId();
+		return {
+			...item,
+			children: websiteChildren.map((c) => ({
+				id: c.selectionId,
+				label: t(c.labelKey),
+				active: activeId === c.selectionId
+			}))
+		};
 	}
 
 	/** Active Website child id (dashboard / hub / audiences / …). */
@@ -221,10 +236,12 @@
 			const group = /** @type {import('$lib/sections.js').NavGroup} */ (entry);
 			locale.value;
 			websites.length;
+			space.name;
+			ui.selection;
 			return {
 				...group,
 				label: t('nav.website'),
-				items: group.items.map((item) => withNavLabel(item))
+				items: group.items.map((item) => withWebsiteChildren(withNavLabel(item)))
 			};
 		}
 		const item = /** @type {import('$lib/sections.js').NavItem} */ (entry);
@@ -241,19 +258,7 @@
 				}))
 			};
 		}
-		if (item.href === '/website') {
-			ui.selection;
-			const activeId = websiteChildActiveId();
-			return {
-				...labeled,
-				children: websiteChildren.map((c) => ({
-					id: c.selectionId,
-					label: t(c.labelKey),
-					active: activeId === c.selectionId
-				}))
-			};
-		}
-		return labeled;
+		return withWebsiteChildren(labeled);
 	}
 
 	const roleNav = $derived.by(() => {
@@ -289,7 +294,7 @@
 				'/icons/icon-192.png';
 			return {
 				href: '/website',
-				label: site.host,
+				label: site.name || space.name || site.host,
 				icon: 'website',
 				faviconUrl: brand,
 				spaceBrand: true,
@@ -425,7 +430,8 @@
 		if (p.startsWith('/mail')) return mailFolderLabel(mailView.folder) || t('mail.mailbox');
 		if (p.startsWith('/photos')) return t('nav.photos');
 		if (p.startsWith('/website') || p.startsWith('/publications')) {
-			return activeWebsite()?.host || t('nav.website');
+			const site = activeWebsite();
+			return site?.name || space.name || t('nav.website');
 		}
 		const bases = [
 			'/chat',
