@@ -425,12 +425,16 @@
 		);
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
+		/* Modal scrim = page card (--shell), not lighter --bg wash */
+		--scrim: color-mix(in srgb, var(--shell) 90%, transparent);
 	}
 
 	:root[data-theme='light'] {
 		--feed-bg: var(--bg);
 		--float-panel-bg: color-mix(in srgb, #ffffff 11%, transparent);
 		--float-trigger-on: color-mix(in srgb, #ffffff 11%, transparent);
+		/* Modal scrim = page card (--bg) */
+		--scrim: color-mix(in srgb, var(--bg) 90%, transparent);
 	}
 }
 
