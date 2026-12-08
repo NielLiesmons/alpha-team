@@ -57,14 +57,14 @@
 		padding: 0.25rem;
 		border-radius: 999px;
 		border: 1px solid color-mix(in srgb, var(--fg, var(--ink)) 10%, transparent);
-		/* Page tracks (mail inbox) — quiet wash; panels override below */
+		/* Page tracks (mail inbox) - quiet wash; panels override below */
 		background: var(--seg-track-bg, color-mix(in srgb, var(--fg, var(--ink)) 4%, transparent));
 		overflow-x: auto;
 		scrollbar-width: none;
 		box-sizing: border-box;
 	}
 
-	/* Settings popovers, modals, mobile settings sheets — deeper recess */
+	/* Settings popovers, modals, mobile settings sheets - deeper recess */
 	:global(.alpha-popover) .seg-track,
 	:global([role='dialog']) .seg-track,
 	:global(.mobile-settings) .seg-track,
@@ -129,7 +129,7 @@
 		flex-shrink: 0;
 		font-size: 1.125rem;
 		line-height: 1;
-		/* Currency marks (€ $ ₿) stay muted — never jump to full ink with .on */
+		/* Currency marks (€ $ ₿) stay muted - never jump to full ink with .on */
 		color: var(--fg-66, var(--ink66, color-mix(in srgb, var(--fg, var(--ink)) 66%, transparent)));
 	}
 
@@ -167,8 +167,12 @@
 
 	.seg-btn.on {
 		color: var(--fg, var(--ink));
+		/* White selected chip (--nav-selected); default --glass stays light-gray frost */
 		background:
-			linear-gradient(var(--glass, var(--popover, transparent)), var(--glass, var(--popover, transparent)))
+			linear-gradient(
+					var(--nav-selected, var(--glass, var(--popover, transparent))),
+					var(--nav-selected, var(--glass, var(--popover, transparent)))
+				)
 				padding-box,
 			var(--glass-shine) border-box;
 		backdrop-filter: blur(var(--glass-blur, 22px));
