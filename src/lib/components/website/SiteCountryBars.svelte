@@ -105,7 +105,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
+		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 	}
 
 	.metric {
@@ -134,7 +134,7 @@
 
 	.num {
 		font-size: 0.75rem;
-		font-variant-numeric: tabular-nums;
+		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 		color: var(--fg-66);
 		min-width: 2.75rem;
 		text-align: right;

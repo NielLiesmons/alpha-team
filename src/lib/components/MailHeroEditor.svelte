@@ -179,7 +179,7 @@
 
 <style>
 	.mail-hero {
-		padding: 0;
+		padding: 14px 14px 16px;
 		--mail-accent: #dd8f87;
 		--mail-page-bg: #f7f3f1;
 		--mail-ink: #160b0f;
@@ -187,6 +187,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
+		/* Letter surface stays light even when Team is dark — ink is readable. */
+		background: var(--mail-page-bg);
+		border-radius: 18px;
+		color: var(--mail-ink);
+		box-sizing: border-box;
 	}
 
 	.top-bar {

@@ -127,6 +127,25 @@ export function fetchPosts() {
 	return api(`/v1/projects/${project()}/posts`);
 }
 
+/**
+ * Create a public site post without mailing subscribers.
+ * @param {{
+ *   title: string,
+ *   kind?: 'blog' | 'post' | 'event' | string,
+ *   summary?: string,
+ *   body_html?: string,
+ *   body_markdown?: string,
+ *   slug?: string,
+ *   image_url?: string
+ * }} input
+ */
+export function createPost(input) {
+	return api(`/v1/projects/${project()}/posts`, {
+		method: 'POST',
+		body: JSON.stringify(input)
+	});
+}
+
 /** Full post detail including body_markdown. */
 export function fetchPost(idOrSlug) {
 	return api(`/v1/projects/${project()}/posts/${encodeURIComponent(idOrSlug)}`);

@@ -54,9 +54,7 @@
 	import CommentThread from './CommentThread.svelte';
 	import FilesFolderDetail from './FilesFolderDetail.svelte';
 	import FormDetail from './FormDetail.svelte';
-	import WebsiteActivity from './WebsiteActivity.svelte';
 	import AudiencesPanel from './AudiencesPanel.svelte';
-	import PublicationsFeed from './PublicationsFeed.svelte';
 	import SettingsSectionDetail from './SettingsSectionDetail.svelte';
 	import { channelById, entityHasComments, loadComments } from '$lib/chat.svelte.js';
 	import {
@@ -265,8 +263,10 @@
 			: null
 	);
 	const welcomeSelected = $derived(selection?.kind === 'welcome');
-	const pubsHub = $derived(selection?.kind === 'pubs' && selection?.id === 'hub');
-	const pubsActivity = $derived(selection?.kind === 'pubs' && selection?.id === 'activity');
+	const pubsDashboard = $derived(
+		selection?.kind === 'pubs' &&
+			(selection?.id === 'dashboard' || selection?.id === 'activity')
+	);
 	const pubsAudiences = $derived(selection?.kind === 'pubs' && selection?.id === 'audiences');
 	const pubsShop = $derived(selection?.kind === 'pubs' && selection?.id === 'shop');
 	const pubsContent = $derived(selection?.kind === 'pubs' && selection?.id === 'content');
@@ -427,9 +427,8 @@
 			return t('pub.blog');
 		}
 		if (welcomeSelected) return t('detail.welcome');
-		if (pubsActivity) return t('web.activityTitle');
+		if (pubsDashboard) return t('nav.dashboard');
 		if (pubsAudiences) return t('nav.audiences');
-		if (pubsHub) return t('nav.publications');
 		if (pubsShop) return t('nav.shop');
 		if (pubsContent) return t('nav.content');
 		if (mailMsg) return t('mail.thread');
@@ -458,8 +457,7 @@
 				newsletter ||
 				pubPost ||
 				welcomeSelected ||
-				pubsHub ||
-				pubsActivity ||
+				pubsAudiences ||
 				pubsShop ||
 				pubsContent ||
 				mailMsg ||
@@ -1357,29 +1355,6 @@
 			tip={{ title: String(note.title || '').trim() || t('nav.notes') }}
 			onMore={toggleMoreMenu}
 		/>
-	{:else if pubsActivity}
-		<header class="detail-top desktop-head">
-			<div class="detail-top-start">
-				<button type="button" class="icon-hit" aria-label={t('common.back')} onclick={close}>
-					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-						<path
-							d="M10 3.5 5.5 8 10 12.5"
-							stroke="currentColor"
-							stroke-width="1.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						/>
-					</svg>
-				</button>
-				<span class="detail-top-label">{t('web.activityTitle')}</span>
-				{#if detailSyncing}
-					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
-				{/if}
-			</div>
-		</header>
-		<div class="body">
-			<WebsiteActivity />
-		</div>
 	{:else if pubsAudiences}
 		<header class="detail-top desktop-head">
 			<div class="detail-top-start">
@@ -1402,36 +1377,6 @@
 		</header>
 		<div class="body">
 			<AudiencesPanel />
-		</div>
-	{:else if pubsHub}
-		<header class="detail-top desktop-head">
-			<div class="detail-top-start">
-				<button type="button" class="icon-hit" aria-label={t('common.back')} onclick={close}>
-					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-						<path
-							d="M10 3.5 5.5 8 10 12.5"
-							stroke="currentColor"
-							stroke-width="1.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						/>
-					</svg>
-				</button>
-				<span class="detail-top-label">{t('nav.publications')}</span>
-				{#if detailSyncing}
-					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
-				{/if}
-			</div>
-			<div class="detail-top-actions">
-				<button
-					type="button"
-					class="send-chip"
-					onclick={() => openComposer('newsletter')}
-				>{t('common.create')}</button>
-			</div>
-		</header>
-		<div class="body">
-			<PublicationsFeed />
 		</div>
 	{:else if pubsShop}
 		<header class="detail-top desktop-head">

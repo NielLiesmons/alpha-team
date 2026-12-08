@@ -13,16 +13,18 @@
 <script>
 	/**
 	 * Zapstore DownloadChart subset - Alpha tokens (no blurple/gold).
-	 * Dual series: pageviews (primary) + optional uniques (faint).
+	 * Dual series: pageviews (primary) + secondary (subscribers or uniques).
 	 */
 	let {
-		/** @type {{ date: string, pageviews: number, uniques?: number }[]} */
+		/** @type {{ date: string, pageviews: number, uniques?: number, subscribers?: number }[]} */
 		series = [],
 		loading = false,
 		plotFloorY = 140,
 		padTop = 28,
 		padBottom = 12,
-		chartId = 'svc'
+		chartId = 'svc',
+		/** @type {'subscribers' | 'uniques'} */
+		secondaryKey = 'uniques'
 	} = $props();
 
 	const DAYS = $derived(Math.max(1, series.length || 7));
@@ -34,7 +36,13 @@
 	);
 	const uniques = $derived(
 		series.length
-			? series.map((p) => Number(p.uniques) || 0)
+			? series.map((p) => {
+					if (secondaryKey === 'subscribers') {
+						const s = p.subscribers;
+						return s == null ? 0 : Number(s) || 0;
+					}
+					return Number(p.uniques) || 0;
+				})
 			: Array(DAYS).fill(0)
 	);
 	const labels = $derived(

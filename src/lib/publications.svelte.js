@@ -9,6 +9,7 @@ import {
 	banComment,
 	createAudience,
 	createCampaign,
+	createPost,
 	deleteAudience,
 	deleteCampaign,
 	deletePost,
@@ -415,6 +416,39 @@ export async function persistScheduleCampaign(id, scheduledAt) {
 	if (idx >= 0) campaigns[idx] = c;
 	else campaigns.splice(0, 0, c);
 	return c;
+}
+
+/**
+ * Create a public site post without mailing subscribers.
+ * @param {{
+ *   title: string,
+ *   kind?: 'blog' | 'post' | 'event' | string,
+ *   summary?: string,
+ *   body_html?: string,
+ *   body_markdown?: string,
+ *   slug?: string,
+ *   image_url?: string
+ * }} input
+ */
+export async function persistCreatePost(input) {
+	const detail = await createPost(input);
+	const meta = detail?.meta ?? detail;
+	const slug = String(meta?.slug || '');
+	const row = {
+		id: meta?.id || slug,
+		slug,
+		title: meta?.title || input.title || '',
+		summary: meta?.summary || input.summary || '',
+		published_at: meta?.published_at,
+		updated_at: meta?.updated_at,
+		kind: meta?.kind || input.kind || 'blog'
+	};
+	if (slug) {
+		const idx = publicPosts.findIndex((p) => p.slug === slug || p.id === meta?.id);
+		if (idx >= 0) publicPosts[idx] = { ...publicPosts[idx], ...row };
+		else publicPosts.splice(0, 0, row);
+	}
+	return detail;
 }
 
 /**

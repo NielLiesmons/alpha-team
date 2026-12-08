@@ -30,12 +30,12 @@ import { parentDomain } from './space-host.js';
  */
 
 /**
- * Per-site surfaces (order fixed: Publications → Activity → Shop → Content).
- * Opened via selectEntity('pubs', selectionId) into the detail column - never
- * by navigating the list pane away from /website.
+ * Per-site surfaces (Mail-style nav children under Websites).
+ * Opened via selectEntity('pubs', selectionId). Dashboard spans list+detail.
  * @type {{ href: string, selectionId: string, labelKey: string, icon: string, createKind?: string }[]}
  */
 export const websiteChildren = [
+	{ href: '/website', selectionId: 'dashboard', labelKey: 'nav.dashboard', icon: 'chat' },
 	{
 		href: '/website',
 		selectionId: 'hub',
@@ -44,9 +44,8 @@ export const websiteChildren = [
 		createKind: 'newsletter'
 	},
 	{ href: '/website', selectionId: 'audiences', labelKey: 'nav.audiences', icon: 'mail' },
-	{ href: '/website', selectionId: 'activity', labelKey: 'nav.activity', icon: 'chat' },
-	{ href: '/website', selectionId: 'shop', labelKey: 'nav.shop', icon: 'shop' },
-	{ href: '/website', selectionId: 'content', labelKey: 'nav.content', icon: 'website' }
+	{ href: '/website', selectionId: 'content', labelKey: 'nav.content', icon: 'website' },
+	{ href: '/website', selectionId: 'shop', labelKey: 'nav.shop', icon: 'shop' }
 ];
 
 /**
@@ -141,40 +140,22 @@ export function navForRole() {
 	];
 
 	/*
-	 * Space brand icon (Settings → Appearance / meta/brand) for Website rows.
-	 * Prefer space.iconUrl (synced from spaceBrand); fall back to site favicon /
-	 * bundled PWA icon - always an <img>, never stroke NavIcon/globe.
-	 * UiShell renders spaceBrand with round + thin stroke.
+	 * Websites = Mail-style expandable section (not a multi-site group).
+	 * Brand icon from Settings → Appearance; children = Dashboard / Pubs / …
 	 */
 	const brandIcon =
 		String(space.iconUrl || '').trim() ||
 		String(websites[0]?.faviconUrl || '').trim() ||
 		'/icons/icon-192.png';
-	if (websites.length > 0) {
-		items.push({
-			type: 'group',
-			id: 'websites',
-			label: 'Websites',
-			creatable: true,
-			createKind: 'website',
-			items: websites.map((w) => ({
-				href: '/website',
-				label: w.host,
-				faviconUrl: brandIcon,
-				spaceBrand: true,
-				icon: 'website',
-				id: w.id
-			}))
-		});
-	} else {
-		items.push({
-			href: '/website',
-			label: 'Websites',
-			icon: 'website',
-			faviconUrl: brandIcon,
-			spaceBrand: true
-		});
-	}
+	const site = websites[0];
+	items.push({
+		href: '/website',
+		label: site?.host || 'Websites',
+		icon: 'website',
+		faviconUrl: brandIcon,
+		spaceBrand: true,
+		createKind: 'newsletter'
+	});
 
 	return items;
 }

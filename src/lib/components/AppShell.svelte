@@ -6,6 +6,7 @@
 		mobileNavForRole,
 		navForRole,
 		space,
+		websiteChildren,
 		websites
 	} from '$lib/sections.js';
 	import { spaceBrand } from '$lib/space-brand.svelte.js';
@@ -206,8 +207,16 @@
 		return translated ? { ...item, label: translated } : item;
 	}
 
+	/** Active Website child id (dashboard / hub / audiences / …). */
+	function websiteChildActiveId() {
+		const sel = ui.selection;
+		if (sel?.kind === 'pubs') return String(sel.id || 'dashboard');
+		if (sel?.kind === 'newsletter' || sel?.kind === 'welcome') return 'hub';
+		return 'dashboard';
+	}
+
 	/** @param {import('$lib/sections.js').NavItem | import('$lib/sections.js').NavGroup} entry */
-	function withMailChildren(entry) {
+	function withSectionChildren(entry) {
 		if (entry && /** @type {any} */ (entry).type === 'group') {
 			const group = /** @type {import('$lib/sections.js').NavGroup} */ (entry);
 			locale.value;
@@ -220,34 +229,50 @@
 		}
 		const item = /** @type {import('$lib/sections.js').NavItem} */ (entry);
 		const labeled = withNavLabel(item);
-		if (item.href !== '/mail') return labeled;
-		mailView.folder;
 		locale.value;
-		return {
-			...labeled,
-			children: MAIL_FOLDERS.map((id) => ({
-				id,
-				label: mailFolderLabel(id),
-				active: mailView.folder === id
-			}))
-		};
+		if (item.href === '/mail') {
+			mailView.folder;
+			return {
+				...labeled,
+				children: MAIL_FOLDERS.map((id) => ({
+					id,
+					label: mailFolderLabel(id),
+					active: mailView.folder === id
+				}))
+			};
+		}
+		if (item.href === '/website') {
+			ui.selection;
+			const activeId = websiteChildActiveId();
+			return {
+				...labeled,
+				children: websiteChildren.map((c) => ({
+					id: c.selectionId,
+					label: t(c.labelKey),
+					active: activeId === c.selectionId
+				}))
+			};
+		}
+		return labeled;
 	}
 
 	const roleNav = $derived.by(() => {
 		locale.value;
 		mailView.folder;
+		ui.selection;
 		websites.length;
 		spaceBrand.iconUrl;
 		space.iconUrl;
-		return navForRole().map(withMailChildren);
+		return navForRole().map(withSectionChildren);
 	});
 	const roleMobileNav = $derived.by(() => {
 		locale.value;
 		mailView.folder;
+		ui.selection;
 		websites.length;
 		spaceBrand.iconUrl;
 		space.iconUrl;
-		return mobileNavForRole().map(withMailChildren);
+		return mobileNavForRole().map(withSectionChildren);
 	});
 
 	const websiteOpen = $derived(active('/website') || active('/publications'));
@@ -379,8 +404,12 @@
 
 	const planningList = $derived(path.startsWith('/planning'));
 	const photosList = $derived(path.startsWith('/photos'));
-	/** Planning / Photos fill list+detail columns (no third-column pane). */
-	const wideList = $derived(planningList || photosList);
+	/** Website Dashboard fills list+detail (bento insights). */
+	const websiteDashboard = $derived(
+		websiteOpen && ui.selection?.kind === 'pubs' && ui.selection?.id === 'dashboard'
+	);
+	/** Planning / Photos / Website Dashboard fill list+detail columns. */
+	const wideList = $derived(planningList || photosList || websiteDashboard);
 	const driveList = $derived(path.startsWith('/drive'));
 	/** Planning / Drive own list actions. */
 	const customChrome = $derived(planningList || driveList);
@@ -468,6 +497,13 @@
 		forceClearSelection();
 		/* Fresh entry to Mail always lands on In / Out; in-section folder picks keep state. */
 		if (href === '/mail' && !path.startsWith('/mail')) setMailFolder('mailbox');
+		/* Websites lands on Dashboard (wide list+detail). */
+		if (href === '/website' || href.startsWith('/website')) {
+			void goto('/website', { replaceState: replace }).then(() =>
+				selectEntity('pubs', 'dashboard')
+			);
+			return;
+		}
 		goto(href, { replaceState: replace });
 	}
 
@@ -545,6 +581,15 @@
 			if (childId === 'archive') ui.listFilter = 'archived';
 			else if (ui.listFilter === 'archived') ui.listFilter = 'all';
 			if (!path.startsWith('/mail')) go('/mail');
+			return;
+		}
+		if (parentHref === '/website') {
+			const id = String(childId || 'dashboard');
+			if (!path.startsWith('/website')) {
+				void goto('/website').then(() => selectEntity('pubs', id));
+			} else {
+				selectEntity('pubs', id);
+			}
 		}
 	}
 
