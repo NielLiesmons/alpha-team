@@ -1,0 +1,26 @@
+# Alpha VPS Caddy — Team control plane for niel.design
+# Primary: team.niel.design → /var/www/admin (shared Team build)
+# Legacy:  admin.niel.design → permanent redirect to team.niel.design
+#
+# Apply (as root): merge into /etc/caddy/Caddyfile, then
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+#
+# DNS: A team.niel.design → 37.27.152.36
+
+team.niel.design {
+	encode gzip zstd
+	root * /var/www/admin
+
+	handle /jmap* {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	route {
+		try_files {path} {path}.html {path}/index.html /200.html
+		file_server
+	}
+}
+
+admin.niel.design {
+	redir https://team.niel.design{uri} permanent
+}
