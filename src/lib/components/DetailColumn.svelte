@@ -3041,7 +3041,7 @@
 			max-height: var(--app-height, 100dvh);
 			z-index: 55;
 			width: 100%;
-			/* Match mobile shell (desktop sidebar) - stay mounted off-screen for slide */
+			/* Dark: match mobile page card (--shell). Light override below → --bg. */
 			background: var(--shell);
 			/* Progress 0 = off-screen right; 1 = fully covering. List underlay uses the same var. */
 			transform: translate3d(calc((1 - var(--detail-progress, 0)) * 100%), 0, 0)
@@ -3055,6 +3055,11 @@
 			box-shadow: -12px 0 40px
 				color-mix(in srgb, var(--fg-raw, #000) calc(22% * var(--detail-progress, 0)), transparent);
 			will-change: transform;
+		}
+
+		/* Light mobile ONLY: same page canvas as list (--bg), not --shell gray */
+		:global(html[data-theme='light']) .detail {
+			background: var(--bg);
 		}
 
 		/* Full-bleed under glass bottom nav so the feed can blur through */

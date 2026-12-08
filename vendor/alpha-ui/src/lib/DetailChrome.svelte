@@ -234,6 +234,7 @@
 			inset: 0;
 			z-index: 55;
 			width: 100%;
+			/* Dark: page card --shell. Light override below → --bg (match list). */
 			background: var(--shell);
 			transform: translate3d(calc((1 - var(--detail-progress, 0)) * 100%), 0, 0)
 				scale(calc(1.02 - 0.02 * var(--detail-progress, 0)));
@@ -245,6 +246,10 @@
 			box-shadow: -12px 0 40px
 				color-mix(in srgb, var(--fg-raw, #000) calc(22% * var(--detail-progress, 0)), transparent);
 			will-change: transform;
+		}
+
+		:global(html[data-theme='light']) .detail {
+			background: var(--bg);
 		}
 
 		.detail.open {
