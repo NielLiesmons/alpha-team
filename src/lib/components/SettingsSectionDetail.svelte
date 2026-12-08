@@ -59,8 +59,10 @@
 	/** @type {{ sectionId: string, profileEmail?: string }} */
 	let { sectionId, profileEmail = '' } = $props();
 
-	/** Legacy bookmarks: advanced → admin */
-	const sid = $derived(sectionId === 'advanced' ? 'admin' : sectionId);
+	/** Legacy bookmarks: advanced / admin → team */
+	const sid = $derived(
+		sectionId === 'advanced' || sectionId === 'admin' ? 'team' : sectionId
+	);
 
 	let deviceCodeOpen = $state(false);
 	let deviceCodeMsg = $state('');
@@ -785,7 +787,7 @@
 		<p class="hint tight">{t('settings.clearCacheHint')}</p>
 		{#if cacheMsg}<p class="status on">{cacheMsg}</p>{/if}
 	</section>
-{:else if sid === 'admin' || sid === 'mail' || sid === 'publications' || sid === 'drive'}
+{:else if sid === 'team' || sid === 'mail' || sid === 'publications' || sid === 'drive'}
 	<section class="block">
 		<p class="lede">{t('settings.adminLede')}</p>
 

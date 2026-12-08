@@ -284,7 +284,10 @@
 			mail: t('settings.mail'),
 			publications: t('settings.publications'),
 			drive: t('settings.files'),
-			file: t('settings.files')
+			file: t('settings.files'),
+			team: t('settings.admin'),
+			admin: t('settings.admin'),
+			advanced: t('settings.admin')
 		});
 	});
 

@@ -19,6 +19,7 @@
 	} from '$lib/members.svelte.js';
 
 	import { mailDomain as spaceMailDomain } from '$lib/space-host.js';
+	import { t } from '$lib/i18n.svelte.js';
 	import PasswordRevealField from './PasswordRevealField.svelte';
 
 	const mailDomain = $derived(spaceMailDomain());
@@ -358,7 +359,7 @@
 								<span>Role</span>
 								<select bind:value={editRole}>
 									<option value="member">Member</option>
-									<option value="admin">Admin</option>
+									<option value="admin">{t('settings.roleAdmin')}</option>
 								</select>
 							</label>
 							<label class="row stack">
@@ -479,7 +480,7 @@
 			<span>Role</span>
 			<select bind:value={inviteRole}>
 				<option value="member">Member - Drive, Mail, Chat (no operator Settings)</option>
-				<option value="admin">Admin - can invite + space settings</option>
+				<option value="admin">{t('settings.roleAdmin')} - can invite + space settings</option>
 			</select>
 		</label>
 		<label class="row stack">

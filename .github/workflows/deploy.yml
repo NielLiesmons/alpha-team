@@ -30,11 +30,9 @@ jobs:
 
       - name: Build
         env:
-          # One static build → /var/www/admin for EVERY Team host:
-          # team.bley.farm, team.niel.design, team.alphamail.xyz, …
-          # Do NOT bake PUBLIC_ALPHA_API_URL — Team derives api.{apex} from location.
-          # Optional bake: pubs token still hydrates via invite / Drive space-secrets;
-          # leave empty in multi-Space deploys so one customer token is not shipped to all hosts.
+          # Shared Team build for every team.* Space. Do NOT bake PUBLIC_ALPHA_API_URL —
+          # Team derives api.{apex} from location. Optional PUBLIC_ALPHA_API_TOKEN bake-in
+          # stays empty for multi-Space deploys.
           PUBLIC_ALPHA_API_TOKEN: ${{ secrets.PUBLIC_ALPHA_API_TOKEN }}
         run: bun run build
 
@@ -42,7 +40,6 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          # Must be /var/www/admin — Caddy roots team.bley.farm + team.niel.design here.
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
@@ -58,7 +55,6 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-          # Ships team.bley.farm + team.niel.design + every other team.* Space in one go.
           rsync -az --delete \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             ./build/ \

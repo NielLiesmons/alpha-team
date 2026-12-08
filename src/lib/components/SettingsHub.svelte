@@ -125,7 +125,7 @@
 		const rows = [];
 		if (isOperator) {
 			rows.push({
-				id: 'admin',
+				id: 'team',
 				title: t('settings.admin'),
 				description: t('settings.adminDesc'),
 				icon: 'admin'
@@ -359,7 +359,9 @@
 				<button
 					type="button"
 					class="section-row"
-					class:on={selectedSection === s.id || (s.id === 'admin' && selectedSection === 'advanced')}
+					class:on={selectedSection === s.id ||
+						(s.id === 'team' &&
+							(selectedSection === 'admin' || selectedSection === 'advanced'))}
 					tabindex={profilesOpen ? -1 : 0}
 					onclick={() => openSection(s.id)}
 				>
