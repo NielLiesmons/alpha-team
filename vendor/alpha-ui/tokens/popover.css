@@ -158,13 +158,15 @@
 
 /*
  * Multi-list filter panels (2+ titled option groups).
- * Outer FloatPanel (`.alpha-popover:has(.alpha-popover-multi)`) = page --bg @ ~33%
- * + blur. Each group = eyebrow outside a rounded box that keeps composer/glass fill.
+ * Outer FloatPanel keeps normal popover glass (composer / modal).
+ * Each group = eyebrow outside + `.alpha-popover-group-box` filled with
+ * page `--bg` @ 33% (light + dark). Inner pad on `.alpha-popover-multi`.
  * Single-list menus stay plain divider rows (no boxes).
  * Selected options: `.alpha-popover-item.on` wash (`--fg-4`) — no check glyphs.
  */
 .alpha-popover:has(.alpha-popover-multi) {
-	background: color-mix(in srgb, var(--bg) 33%, transparent);
+	/* Keep default `.alpha-popover` composer/glass fill — do not wash outer. */
+	background: var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)));
 }
 
 .alpha-popover-multi {
@@ -185,16 +187,12 @@
 	min-width: 0;
 }
 
-/* Popover-only inset; type comes from eyebrow.css */
-.alpha-popover-eyebrow,
-.alpha-popover-multi .menu-label {
-	padding: 0 0.35rem;
-}
+/* Eyebrow inset (12px left) lives in eyebrow.css */
 
 .alpha-popover-group-box {
 	border-radius: 0.75rem;
 	overflow: hidden;
-	background: var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)));
+	background: color-mix(in srgb, var(--bg) 33%, transparent);
 	box-sizing: border-box;
 }
 
