@@ -1,8 +1,7 @@
 <script>
 	/**
-	 * Website Dashboard — Zapstore Studio app-detail pattern:
-	 * count boxes row + period + one combined chart | multi-bar countries
-	 * planned pubs under chart | comments under countries
+	 * Website Dashboard — full-width combined chart under count boxes;
+	 * countries (2/3) + comments (1/3) under the graph.
 	 */
 	import { onMount } from 'svelte';
 	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
@@ -14,8 +13,6 @@
 	import WebsiteCommentCard from '$lib/components/website/WebsiteCommentCard.svelte';
 	import {
 		audiences,
-		buildPubsFeed,
-		campaigns,
 		moderationComments,
 		persistApproveComment,
 		persistBanComment,
@@ -47,17 +44,6 @@
 		{ days: 30, labelKey: 'web.days30' },
 		{ days: 90, labelKey: 'web.days90' }
 	];
-
-	const hasShop = $derived(
-		salesLines.length > 0 ||
-			ledgerEntries.some((e) => {
-				const kind = `${e.channel || ''} ${e.kind || ''}`.toLowerCase();
-				return (
-					String(e.direction || '') === 'in' &&
-					(kind.includes('shop') || kind.includes('sale') || kind.includes('store'))
-				);
-			})
-	);
 
 	const shopCurrency = $derived.by(() => {
 		const fromSales = salesLines.find((s) => s.currency)?.currency;
@@ -153,7 +139,7 @@
 	});
 
 	const revenueCounts = $derived.by(() => {
-		if (!hasShop || !seriesDates.length) return [];
+		if (!seriesDates.length) return [];
 		const byDay = new Map();
 		for (const e of ledgerEntries) {
 			if (String(e.direction || '') !== 'in') continue;
@@ -171,14 +157,12 @@
 	});
 	const revenueTotal = $derived(revenueCounts.reduce((s, n) => s + n, 0));
 
-	/** Country rows — visits from analytics; sub/revenue placeholders until geo splits ship. */
 	const countryRows = $derived.by(() => {
 		const raw = Array.isArray(summary?.countries) ? summary.countries : [];
 		return raw.map((c) => ({
 			code: String(c.code || c.country || 'XX'),
 			label: String(c.label || c.code || c.country || 'XX'),
 			visits: Number(c.count || c.pageviews || c.visits || 0),
-			/* Geo splits for subs/revenue come later — keep slots so the multi-bar UI is ready. */
 			subscribers: Number(c.subscribers || 0),
 			revenue: Number(c.revenue_cents != null ? c.revenue_cents / 100 : c.revenue || 0)
 		}));
@@ -198,63 +182,43 @@
 
 	const formatRevShort = (/** @type {number} */ n) => formatMoney(n, shopCurrency);
 
-	const combinedSeries = $derived.by(() => {
-		/** @type {any[]} */
-		const out = [
-			{
-				id: 'visits',
-				counts: visitCounts,
-				color0: 'var(--fg-33)',
-				color1: 'var(--fg-66)',
-				glowColor: 'var(--fg-33)',
-				glowOpacity: 0.16,
-				dotColor: 'var(--fg-66)',
-				dotBackdrop: 'var(--bg)',
-				badgeBg: 'var(--fg-8)',
-				badgeFg: 'var(--fg)'
-			},
-			{
-				id: 'subs',
-				counts: subCounts,
-				color0: '#5445FF',
-				color1: '#636AFF',
-				glowColor: '#5445FF',
-				glowOpacity: 0.28,
-				dotColor: '#5C5FFF',
-				badgeBg: 'color-mix(in srgb, #5445FF 28%, var(--bg))',
-				badgeFg: 'var(--fg)'
-			}
-		];
-		if (hasShop) {
-			out.push({
-				id: 'revenue',
-				counts: revenueCounts,
-				color0: '#CC7A00',
-				color1: '#FFB237',
-				glowColor: '#FFB237',
-				glowOpacity: 0.14,
-				dotColor: '#FFB237',
-				badgeBg: 'color-mix(in srgb, #FFB237 22%, var(--bg))',
-				badgeFg: 'var(--fg)',
-				format: formatRevShort
-			});
+	const combinedSeries = $derived([
+		{
+			id: 'visits',
+			counts: visitCounts,
+			color0: 'var(--fg-33)',
+			color1: 'var(--fg-66)',
+			glowColor: 'var(--fg-33)',
+			glowOpacity: 0.16,
+			dotColor: 'var(--fg-66)',
+			dotBackdrop: 'var(--bg)',
+			badgeBg: 'var(--fg-8)',
+			badgeFg: 'var(--fg)'
+		},
+		{
+			id: 'subs',
+			counts: subCounts,
+			color0: '#5445FF',
+			color1: '#636AFF',
+			glowColor: '#5445FF',
+			glowOpacity: 0.28,
+			dotColor: '#5C5FFF',
+			badgeBg: 'color-mix(in srgb, #5445FF 28%, var(--bg))',
+			badgeFg: 'var(--fg)'
+		},
+		{
+			id: 'revenue',
+			counts: revenueCounts,
+			color0: '#CC7A00',
+			color1: '#FFB237',
+			glowColor: '#FFB237',
+			glowOpacity: 0.14,
+			dotColor: '#FFB237',
+			badgeBg: 'color-mix(in srgb, #FFB237 22%, var(--bg))',
+			badgeFg: 'var(--fg)',
+			format: formatRevShort
 		}
-		return out;
-	});
-
-	const plannedPubs = $derived.by(() => {
-		const feed = buildPubsFeed();
-		return feed
-			.filter((x) => {
-				const st = String(x.status || '');
-				return st === 'scheduled' || st === 'draft';
-			})
-			.slice(0, 8);
-	});
-
-	const pendingCount = $derived(
-		moderationComments.filter((c) => String(c.status || '') === 'pending').length
-	);
+	]);
 
 	const rangeLabel = $derived.by(() => {
 		const tf = TIMEFRAMES.find((x) => x.days === days);
@@ -297,146 +261,96 @@
 			busy = '';
 		}
 	}
-
-	/** @param {number | string | undefined} when */
-	function formatWhen(when) {
-		if (!when) return '';
-		const d = new Date(when);
-		if (Number.isNaN(d.getTime())) return '';
-		return d.toLocaleString(undefined, {
-			month: 'short',
-			day: 'numeric',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
-	}
 </script>
 
 <div class="dash">
-	<div class="top-grid">
-		<!-- Left: counts boxes + combined chart -->
-		<div class="charts-col">
-			<div class="counts-head">
-				<div class="counts-row">
-					<div class="count-item">
-						<span class="eyebrow count-eyebrow">{t('web.visits')}</span>
-						<div class="count-value-row">
-							<span class="count-ico"><Impression size={22} color="var(--fg-66)" /></span>
-							<span class="count-num">{pageviewsTotal.toLocaleString()}</span>
-						</div>
-					</div>
-					<div class="count-item">
-						<span class="eyebrow count-eyebrow">{t('web.newSubscribers')}</span>
-						<div class="count-value-row">
-							<span class="count-ico subs" aria-hidden="true"><span class="subs-dot"></span></span>
-							<span class="count-num">{subscriberNewTotal.toLocaleString()}</span>
-						</div>
-					</div>
-					{#if hasShop}
-						<div class="count-item">
-							<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
-							<div class="count-value-row">
-								<span class="count-ico revenue" style:color="var(--accent-2)">
-									<CurrencyMark currency={shopCurrency} size={20} />
-								</span>
-								<span class="count-num">{formatMoney(revenueTotal, shopCurrency)}</span>
-							</div>
-						</div>
-					{/if}
-				</div>
-				<button
-					type="button"
-					class="range-btn"
-					bind:this={rangeAnchor}
-					aria-haspopup="menu"
-					aria-expanded={rangeOpen}
-					onclick={() => (rangeOpen = !rangeOpen)}
-				>
-					<span class="eyebrow">{rangeLabel}</span>
-					<span class="chev"><ChevronDown size={12} /></span>
-				</button>
-			</div>
-
-			{#if !getAdminToken()}
-				<p class="hint pad">{t('pub.addToken')}</p>
-			{:else if analyticsError}
-				<p class="hint pad">{analyticsError}</p>
-			{:else if !loading && pageviewsTotal === 0 && subscriberNewTotal === 0 && revenueTotal === 0}
-				<p class="hint pad">{t('web.noVisits')}</p>
-			{/if}
-
-			<div class="chart-pad">
-				<SiteMetricChart
-					chartId="web-combined"
-					series={combinedSeries}
-					labels={chartLabels}
-					{loading}
-					bind:hoverIndex={sharedHover}
-					perSeriesYScale={true}
-					plotFloorY={168}
-					padTop={36}
-				/>
+	<!-- Full-width count boxes (always include shop) -->
+	<div class="counts-row">
+		<div class="count-item">
+			<span class="eyebrow count-eyebrow">{t('web.visits')}</span>
+			<div class="count-value-row">
+				<span class="count-ico"><Impression size={22} color="var(--fg-66)" /></span>
+				<span class="count-num">{pageviewsTotal.toLocaleString()}</span>
 			</div>
 		</div>
+		<div class="count-item">
+			<span class="eyebrow count-eyebrow">{t('web.newSubscribers')}</span>
+			<div class="count-value-row">
+				<span class="count-ico" aria-hidden="true"><span class="subs-dot"></span></span>
+				<span class="count-num">{subscriberNewTotal.toLocaleString()}</span>
+			</div>
+		</div>
+		<div class="count-item count-item--last">
+			<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
+			<div class="count-value-row">
+				<span class="count-ico" style:color="var(--accent-2)">
+					<CurrencyMark currency={shopCurrency} size={20} />
+				</span>
+				<span class="count-num">{formatMoney(revenueTotal, shopCurrency)}</span>
+			</div>
+		</div>
+	</div>
 
-		<!-- Right: countries -->
+	<!-- Full-width combined graph; period overlaid top-right -->
+	<section class="graph-band">
+		<div class="graph-timerange">
+			<button
+				type="button"
+				class="range-btn"
+				bind:this={rangeAnchor}
+				aria-haspopup="menu"
+				aria-expanded={rangeOpen}
+				onclick={() => (rangeOpen = !rangeOpen)}
+			>
+				<span class="eyebrow">{rangeLabel}</span>
+				<span class="chev"><ChevronDown size={12} /></span>
+			</button>
+		</div>
+
+		{#if !getAdminToken()}
+			<p class="hint pad">{t('pub.addToken')}</p>
+		{:else if analyticsError}
+			<p class="hint pad">{analyticsError}</p>
+		{:else if !loading && pageviewsTotal === 0 && subscriberNewTotal === 0 && revenueTotal === 0}
+			<p class="hint pad">{t('web.noVisits')}</p>
+		{/if}
+
+		<div class="chart-pad">
+			<SiteMetricChart
+				chartId="web-combined"
+				series={combinedSeries}
+				labels={chartLabels}
+				{loading}
+				bind:hoverIndex={sharedHover}
+				perSeriesYScale={true}
+				plotFloorY={168}
+				padTop={40}
+			/>
+		</div>
+	</section>
+
+	<!-- Under graph: countries 2/3 + comments 1/3 -->
+	<div class="bottom-grid">
 		<section class="countries-col">
 			<div class="section-head">
 				<span class="eyebrow">{t('web.byCountry')}</span>
 				<div class="country-legend" aria-hidden="true">
 					<span class="leg"><i class="swatch visits"></i>{t('web.visits')}</span>
 					<span class="leg"><i class="swatch subs"></i>{t('web.newSubscribers')}</span>
-					{#if hasShop}
-						<span class="leg"><i class="swatch revenue"></i>{t('web.shopRevenue')}</span>
-					{/if}
+					<span class="leg"><i class="swatch revenue"></i>{t('web.shopRevenue')}</span>
 				</div>
 			</div>
 			<div class="countries-body">
 				<SiteCountryBars
 					rows={countryRows}
 					{loading}
-					showRevenue={hasShop}
+					showRevenue={true}
 					emptyLabel={t('web.noCountries')}
 					formatRevenue={formatRevShort}
 				/>
 			</div>
 		</section>
-	</div>
 
-	<div class="bottom-grid">
-		<!-- Under graph: planned publications -->
-		<section class="glance-col">
-			<div class="section-head">
-				<span class="eyebrow">{t('web.planned')}</span>
-				{#if pendingCount > 0}
-					<span class="count">{t('web.pendingComments', { n: pendingCount })}</span>
-				{/if}
-			</div>
-			{#if plannedPubs.length === 0}
-				<p class="hint">{t('web.plannedEmpty')}</p>
-				{#if campaigns.length === 0 && !pubsUi.loading}
-					<p class="hint quiet">{t('web.pubsPreview')}</p>
-				{/if}
-			{:else}
-				<ul class="glance-list">
-					{#each plannedPubs as item (item.key)}
-						<li class="glance-row">
-							<div class="glance-copy">
-								<span class="glance-title">{item.title}</span>
-								<span class="glance-meta">
-									{item.status || 'draft'}
-									{#if item.when}
-										· {formatWhen(item.when)}
-									{/if}
-								</span>
-							</div>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-
-		<!-- Under countries: comments -->
 		<section class="comments-col">
 			<div class="section-head">
 				<span class="eyebrow">{t('web.comments')}</span>
@@ -502,43 +416,12 @@
 		min-width: 0;
 		width: 100%;
 		box-sizing: border-box;
-		/* No L/R border — page chrome already frames the column; top hairline only */
 		border-top: 1px solid var(--shell-border, var(--fg-8));
-	}
-
-	.top-grid,
-	.bottom-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.9fr);
-		align-items: stretch;
-		min-width: 0;
-	}
-
-	.charts-col,
-	.glance-col {
-		min-width: 0;
-		border-right: 1px solid var(--shell-border, var(--fg-8));
-		border-bottom: 1px solid var(--shell-border, var(--fg-8));
-		box-sizing: border-box;
-	}
-
-	.countries-col,
-	.comments-col {
-		min-width: 0;
-		border-bottom: 1px solid var(--shell-border, var(--fg-8));
-		box-sizing: border-box;
-	}
-
-	/* Counts boxes row — Zapstore StudioAppDetail */
-	.counts-head {
-		display: flex;
-		align-items: stretch;
-		border-bottom: 1px solid var(--shell-border, var(--fg-8));
 	}
 
 	.counts-row {
 		display: flex;
-		flex: 1;
+		border-bottom: 1px solid var(--shell-border, var(--fg-8));
 		min-width: 0;
 	}
 
@@ -553,7 +436,7 @@
 		box-sizing: border-box;
 	}
 
-	.count-item:last-child {
+	.count-item--last {
 		border-right: 0;
 	}
 
@@ -596,23 +479,34 @@
 		white-space: nowrap;
 	}
 
+	.graph-band {
+		position: relative;
+		border-bottom: 1px solid var(--shell-border, var(--fg-8));
+		min-width: 0;
+	}
+
+	.graph-timerange {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		z-index: 20;
+	}
+
 	.range-btn {
-		flex-shrink: 0;
-		align-self: center;
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		margin-right: 14px;
-		padding: 8px 12px;
+		padding: 4px 6px;
 		border: 0;
-		border-radius: 8px;
-		background: var(--fg-8);
-		color: var(--fg-66);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--fg-33);
 		cursor: pointer;
 		font: inherit;
 	}
 
 	.range-btn:hover {
+		background: var(--fg-8);
 		color: var(--fg);
 	}
 
@@ -620,12 +514,34 @@
 		display: inline-flex;
 		padding-top: 2px;
 		line-height: 0;
-		color: var(--fg-33);
+		color: var(--fg-16, var(--fg-33));
 	}
 
 	.chart-pad {
-		padding: 12px 18px 18px;
+		padding: 8px 18px 18px;
 		box-sizing: border-box;
+	}
+
+	.bottom-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		align-items: start;
+		min-width: 0;
+	}
+
+	.countries-col {
+		min-width: 0;
+		border-right: 1px solid var(--shell-border, var(--fg-8));
+		border-bottom: 1px solid var(--shell-border, var(--fg-8));
+		box-sizing: border-box;
+		padding: 0 18px 18px;
+	}
+
+	.comments-col {
+		min-width: 0;
+		border-bottom: 1px solid var(--shell-border, var(--fg-8));
+		box-sizing: border-box;
+		padding: 0 18px 18px;
 	}
 
 	.section-head {
@@ -633,27 +549,8 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
-		padding: 14px 18px 10px;
+		padding: 14px 0 10px;
 		box-sizing: border-box;
-	}
-
-	.countries-body,
-	.glance-col,
-	.comments-col {
-		padding-left: 18px;
-		padding-right: 18px;
-		padding-bottom: 18px;
-		box-sizing: border-box;
-	}
-
-	.glance-col .section-head,
-	.comments-col .section-head {
-		padding-left: 0;
-		padding-right: 0;
-	}
-
-	.countries-col .countries-body {
-		padding-top: 0;
 	}
 
 	.eyebrow {
@@ -714,11 +611,7 @@
 	}
 
 	.hint.pad {
-		padding: 0 18px;
-	}
-
-	.hint.quiet {
-		color: var(--fg-16);
+		padding: 12px 18px 0;
 	}
 
 	.empty-title {
@@ -742,65 +635,21 @@
 		flex-direction: column;
 	}
 
-	.glance-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.glance-row {
-		padding: 12px 0;
-		border-top: 1px solid var(--fg-8);
-		box-sizing: border-box;
-	}
-
-	.glance-row:first-child {
-		border-top: 0;
-		padding-top: 0;
-	}
-
-	.glance-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		min-width: 0;
-	}
-
-	.glance-title {
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: var(--fg);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.glance-meta {
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--fg-33);
-		font-family: var(--font-sans, Inter, system-ui, sans-serif);
-	}
-
 	@media (max-width: 899px) {
-		.top-grid,
 		.bottom-grid {
 			grid-template-columns: 1fr;
 		}
 
-		.charts-col,
-		.glance-col {
+		.countries-col {
 			border-right: 0;
 		}
 
-		.counts-head {
+		.counts-row {
 			flex-wrap: wrap;
 		}
 
-		.range-btn {
-			margin: 8px 14px 12px auto;
+		.count-item {
+			flex: 1 1 40%;
 		}
 	}
 </style>

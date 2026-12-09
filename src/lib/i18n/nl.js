@@ -123,6 +123,8 @@ export default {
 	'web.planned': 'Geplande publicaties',
 	'web.plannedEmpty': 'Nog geen concepten of geplande publicaties.',
 	'web.pendingComments': '{n} in afwachting',
+	'web.commentActions': 'Reactie-acties',
+	'web.parentMissing': 'Oorspronkelijke reactie niet beschikbaar',
 	'web.byCountry': 'Per land',
 	'web.comments': 'Reacties',
 	'web.commented': 'reageerde',

@@ -123,6 +123,8 @@ export default {
 	'web.planned': 'Publications prévues',
 	'web.plannedEmpty': 'Pas encore de brouillons ni de publications planifiées.',
 	'web.pendingComments': '{n} en attente',
+	'web.commentActions': 'Actions sur le commentaire',
+	'web.parentMissing': 'Commentaire d’origine indisponible',
 	'web.byCountry': 'Par pays',
 	'web.comments': 'Commentaires',
 	'web.commented': 'a commenté',

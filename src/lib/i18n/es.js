@@ -123,6 +123,8 @@ export default {
 	'web.planned': 'Publicaciones planificadas',
 	'web.plannedEmpty': 'Aún no hay borradores ni publicaciones programadas.',
 	'web.pendingComments': '{n} pendientes',
+	'web.commentActions': 'Acciones del comentario',
+	'web.parentMissing': 'Comentario original no disponible',
 	'web.byCountry': 'Por país',
 	'web.comments': 'Comentarios',
 	'web.commented': 'comentó',

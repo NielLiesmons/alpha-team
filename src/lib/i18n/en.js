@@ -124,6 +124,8 @@ export default {
 	'web.planned': 'Planned publications',
 	'web.plannedEmpty': 'No drafts or scheduled publications yet.',
 	'web.pendingComments': '{n} pending',
+	'web.commentActions': 'Comment actions',
+	'web.parentMissing': 'Original comment unavailable',
 	'web.byCountry': 'By country',
 	'web.comments': 'Comments',
 	'web.commented': 'commented',
