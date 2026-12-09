@@ -158,24 +158,31 @@
 
 /*
  * Multi-list filter panels (2+ titled option groups).
- * Outer FloatPanel keeps normal popover glass (composer / modal).
- * Each group = eyebrow outside + `.alpha-popover-group-box` filled with
- * page `--bg` @ 33% (light + dark). Inner pad on `.alpha-popover-multi`.
+ * Outer FloatPanel keeps normal popover glass (composer / modal) + pad.
+ * Pad lives on the outer panel so FloatPanel max-height / overflow:hidden
+ * cannot clip the bottom inset. Inner multi scrolls if needed.
+ * Each group = eyebrow outside + `.alpha-popover-group-box` = `--bg` @ 33%.
  * Single-list menus stay plain divider rows (no boxes).
  * Selected options: `.alpha-popover-item.on` wash (`--fg-4`) — no check glyphs.
  */
 .alpha-popover:has(.alpha-popover-multi) {
 	/* Keep default `.alpha-popover` composer/glass fill — do not wash outer. */
 	background: var(--composer-bg, var(--modal-bg, var(--glass-panel, transparent)));
+	/* Equal inset around groups — must not live only on the scrolling child */
+	padding: 0.65rem;
+	box-sizing: border-box;
 }
 
 .alpha-popover-multi {
 	display: flex;
 	flex-direction: column;
 	gap: 0.65rem;
-	padding: 0.55rem;
+	padding: 0;
 	margin: 0;
 	min-width: 0;
+	min-height: 0;
+	flex: 1 1 auto;
+	overflow: auto;
 	box-sizing: border-box;
 	background: transparent;
 }
