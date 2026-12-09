@@ -43,17 +43,13 @@
 	--gradient-accent-3: radial-gradient(circle at top left, #ff4778 0%, #ff005e 100%);
 	--gradient-accent-3-16: radial-gradient(circle at top left, #ff477829 0%, #ff005e29 100%);
 
-	/* CTA — simple dark vertical fill (no L/R sheen) */
+	/* CTA — simple dark vertical fill (no L/R sheen). Hover fill = same; shine circle only. */
 	--button-primary-bg: linear-gradient(
 		180deg,
 		color-mix(in srgb, var(--fg) 16%, #2e2e2e) 0%,
 		color-mix(in srgb, var(--fg) 11%, #242424) 100%
 	);
-	--button-primary-bg-hover: linear-gradient(
-		180deg,
-		color-mix(in srgb, var(--fg) 20%, #343434) 0%,
-		color-mix(in srgb, var(--fg) 14%, #2a2a2a) 100%
-	);
+	--button-primary-bg-hover: var(--button-primary-bg);
 	--button-primary-fg: var(--fg);
 	/* Pointer highlight + scale (PrimaryButton / GlassButton) */
 	--button-hover-scale: 1.03;
@@ -305,11 +301,7 @@
 		color-mix(in srgb, var(--fg) 16%, #2e2e2e) 0%,
 		color-mix(in srgb, var(--fg) 11%, #242424) 100%
 	);
-	--button-primary-bg-hover: linear-gradient(
-		180deg,
-		color-mix(in srgb, var(--fg) 20%, #343434) 0%,
-		color-mix(in srgb, var(--fg) 14%, #2a2a2a) 100%
-	);
+	--button-primary-bg-hover: var(--button-primary-bg);
 	--button-primary-fg: var(--fg);
 	/* Restore strong follow after light theme softens it */
 	--button-shine-opacity: 1;
@@ -538,11 +530,7 @@ html .theme-dark {
 		color-mix(in srgb, #f8f8f8 16%, #2e2e2e) 0%,
 		color-mix(in srgb, #f8f8f8 11%, #242424) 100%
 	);
-	--button-primary-bg-hover: linear-gradient(
-		180deg,
-		color-mix(in srgb, #f8f8f8 20%, #343434) 0%,
-		color-mix(in srgb, #f8f8f8 14%, #2a2a2a) 100%
-	);
+	--button-primary-bg-hover: var(--button-primary-bg);
 	--button-primary-fg: #f8f8f8;
 	--button-shine-opacity: 1;
 	color-scheme: dark;

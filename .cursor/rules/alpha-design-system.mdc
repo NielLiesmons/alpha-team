@@ -40,6 +40,7 @@ Canonical product write-up: `../alpha-docs/ADR-shared-design-system.md` (esp. §
 - Default chrome actions: **pill / round** with subtle `--fg-8` background, no heavy stroke.
 - Avoid stroked rectangular buttons inside cards.
 - Primary CTAs: ink-on-bg (existing `--button-primary-*`), not accent-filled.
+- **Hover = scale + cursor-follow shine only.** By default **never** change background, text, or icon color on hover (including primary CTAs). Keep `--button-primary-bg-hover: var(--button-primary-bg)`. The pointer blur circle already brightens enough — do not invent a brighter hover fill, wash, or tint. Same rule for chrome pills / glass icon buttons (already: scale-only). Opt in to color hover only with an explicit product exception.
 - Lock glass chrome to one pole: wrap in `data-force-theme='dark'` (or `light`) from `@alpha/ui/tokens.css` — literal glass tokens that beat `.on-media` / page theme; pair with an opaque `--bg` underlay when the control also blurs over a light sheet.
 
 ## Bottom content edge fade (default)
