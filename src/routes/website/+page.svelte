@@ -34,8 +34,11 @@
 <svelte:head><title>{site?.host || t('nav.website')}</title></svelte:head>
 
 {#if isDashboard}
-	<div class="dash" aria-label={t('nav.dashboard')}>
-		<WebsiteActivity />
+	<div class="fill dash-host" aria-label={t('nav.dashboard')}>
+		<div class="dash-scroll">
+			<WebsiteActivity />
+		</div>
+		<div class="alpha-content-bottom-fade" aria-hidden="true"></div>
 	</div>
 {:else if isPubs}
 	<nav class="feed" aria-label={t('nav.publications')}>
@@ -46,11 +49,25 @@
 {/if}
 
 <style>
-	.dash {
+	.dash-host {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		/* Clear comments FAB / bottom veil like other app pages (ADR §3f) */
+		--content-edge-fade: var(--bg);
+		--comments-fab-clearance: 0px;
+		box-sizing: border-box;
+	}
+
+	.dash-scroll {
 		flex: 1;
 		min-height: 0;
 		overflow: auto;
-		padding: 12px 16px 28px;
+		/* Horizontal inset only — vertical pad comes from .fill + --feed-pad-* */
+		padding-left: 0;
+		padding-right: 0;
 		box-sizing: border-box;
 	}
 

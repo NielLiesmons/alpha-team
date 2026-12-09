@@ -409,7 +409,7 @@
 
 	const planningList = $derived(path.startsWith('/planning'));
 	const photosList = $derived(path.startsWith('/photos'));
-	/** Website Dashboard fills list+detail (bento insights). */
+	/** Website Dashboard fills list+detail (studio grid insights). */
 	const websiteDashboard = $derived(
 		websiteOpen && ui.selection?.kind === 'pubs' && ui.selection?.id === 'dashboard'
 	);
