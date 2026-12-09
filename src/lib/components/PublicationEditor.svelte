@@ -26,6 +26,7 @@
 	import { space } from '$lib/sections.js';
 	import { selectEntity, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
+	import { sitePublicationUrl } from '$lib/site-pubs.js';
 
 	/** @type {{ campaignId?: string | null, postSlug?: string | null }} */
 	let { campaignId = null, postSlug = null } = $props();
@@ -69,11 +70,7 @@
 
 	const branding = $derived(mailSettings.branding);
 
-	const readUrl = $derived.by(() => {
-		const base = String(space.siteUrl || '').replace(/\/$/, '');
-		if (base && siteSlug) return `${base}/fr/publications/${siteSlug}`;
-		return base ? `${base}/fr/publications` : '';
-	});
+	const readUrl = $derived(sitePublicationUrl(siteSlug || ''));
 
 	const letterNumber = $derived.by(() => {
 		const sent = campaigns.filter((c) => c.status === 'sent').length;

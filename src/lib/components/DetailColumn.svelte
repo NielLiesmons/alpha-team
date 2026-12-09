@@ -679,8 +679,8 @@
 		}
 		const base = typeof window !== 'undefined' ? window.location.origin : '';
 		const slug = newsletter?.post_slug || pubPost?.slug;
-		const siteBase = String(space.siteUrl || '').replace(/\/$/, '');
-		const site = slug && siteBase ? `${siteBase}/publications/${slug}` : '';
+		const { sitePublicationUrl } = await import('$lib/site-pubs.js');
+		const site = slug ? sitePublicationUrl(String(slug)) : '';
 		const url = site || (typeof window !== 'undefined' ? window.location.href : '') || base;
 		if (!url) return;
 		try {

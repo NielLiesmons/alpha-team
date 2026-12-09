@@ -90,7 +90,12 @@ export function syncSpaceFromHost() {
 	}
 	const label = apex.split('.')[0] || apex;
 	space.name = label.charAt(0).toUpperCase() + label.slice(1);
-	const host = `www.${apex}`;
+	/*
+	 * Public site origin: prefer apex for English-only spaces (niel.design).
+	 * Bley-style multilang sites often use www → still fine (redirects).
+	 */
+	const multilang = /(^|\.)bley\./i.test(apex);
+	const host = multilang ? `www.${apex}` : apex;
 	const siteUrl = `https://${host}`;
 	space.siteUrl = siteUrl;
 	space.activeSiteId = 'www';

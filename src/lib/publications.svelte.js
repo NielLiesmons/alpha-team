@@ -30,6 +30,7 @@ import {
 	updatePost
 } from './mail-api.js';
 import { space } from './sections.js';
+import { sitePublicationUrl } from './site-pubs.js';
 
 /** @type {any[]} */
 export const campaigns = $state([]);
@@ -151,8 +152,6 @@ export function buildPubsFeed() {
 	const out = [];
 	/** @type {Set<string>} */
 	const claimedSlugs = new Set();
-	const base = String(space.siteUrl || '').replace(/\/$/, '');
-
 	for (const c of campaigns) {
 		const slug = c.post_slug ? String(c.post_slug) : '';
 		if (slug) claimedSlugs.add(slug);
@@ -169,7 +168,7 @@ export function buildPubsFeed() {
 			source: 'campaign',
 			campaignId: c.id,
 			slug: slug || undefined,
-			siteUrl: slug && base ? `${base}/fr/publications/${slug}` : undefined
+			siteUrl: slug ? sitePublicationUrl(slug) : undefined
 		});
 	}
 
@@ -189,7 +188,7 @@ export function buildPubsFeed() {
 			preview: p.summary || '',
 			source: 'post',
 			slug: slug || undefined,
-			siteUrl: slug && base ? `${base}/fr/publications/${slug}` : undefined,
+			siteUrl: slug ? sitePublicationUrl(slug) : undefined,
 			updatedAt: p.updated_at ? String(p.updated_at) : undefined
 		});
 	}
