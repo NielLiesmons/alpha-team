@@ -1166,7 +1166,7 @@ export async function refreshMail() {
 				reapplyUnreadOverrides();
 				if (me && !pw) {
 					mailUi.error =
-						'Mailbox passphrase missing on this device - re-open your invite or ask an admin to rotate it in Settings.';
+						'Mailbox passphrase missing on this device - Settings → Mail, paste the invite passphrase, Save. That unlocks JMAP for this profile.';
 				}
 				return;
 			}
@@ -1186,7 +1186,7 @@ export async function refreshMail() {
 			writeMailListCache(me, folder, mailMessages);
 			if (me && !pw) {
 				mailUi.error =
-					'Showing Drive drafts only - mailbox passphrase not on this device yet. Re-open your invite, or ask an admin (Settings → member profile).';
+					'Showing Drive drafts only - Settings → Mail, paste the invite passphrase, Save. That unlocks the live mailbox on this device.';
 			}
 		} catch (e) {
 			if (!hadLocal) {
