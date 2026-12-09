@@ -1,15 +1,22 @@
 <script>
 	/**
-	 * Zapstore StudioCountryChart subset - single metric bars, Alpha tokens.
+	 * Zapstore StudioCountryChart — multi metric relative bars per country.
+	 * Visits (gray) / subscribers (accent-1) / revenue (accent-2, optional).
 	 */
 	let {
-		/** @type {{ code: string, count: number }[]} */
+		/** @type {{ code: string, label?: string, visits?: number, subscribers?: number, revenue?: number }[]} */
 		rows = [],
 		loading = false,
-		emptyLabel = 'No country data yet.'
+		showRevenue = false,
+		emptyLabel = 'No country data yet.',
+		/** Format revenue number for the trailing label */
+		/** @type {(n: number) => string} */
+		formatRevenue = (n) => n.toLocaleString()
 	} = $props();
 
-	const max = $derived(Math.max(1, ...rows.map((r) => r.count)));
+	const maxVisits = $derived(Math.max(1, ...rows.map((r) => Number(r.visits) || 0)));
+	const maxSubs = $derived(Math.max(1, ...rows.map((r) => Number(r.subscribers) || 0)));
+	const maxRev = $derived(Math.max(1, ...rows.map((r) => Number(r.revenue) || 0)));
 
 	const REGIONAL_A = 0x1f1e6;
 
@@ -18,15 +25,15 @@
 		const raw = String(code ?? '')
 			.trim()
 			.toUpperCase();
-		if (!raw || raw === 'XX' || !/^[A-Z]{2}$/.test(raw)) return '';
+		if (!raw || raw === 'XX' || raw === '__UNKNOWN__' || !/^[A-Z]{2}$/.test(raw)) return '';
 		return String.fromCodePoint(
 			REGIONAL_A + raw.charCodeAt(0) - 65,
 			REGIONAL_A + raw.charCodeAt(1) - 65
 		);
 	}
 
-	/** @param {number} value */
-	function pct(value) {
+	/** @param {number} value @param {number} max */
+	function pct(value, max) {
 		return `${Math.min(100, Math.round((value / max) * 100))}%`;
 	}
 </script>
@@ -40,7 +47,10 @@
 		<ul class="list">
 			{#each rows as row (row.code)}
 				{@const flag = flagEmoji(row.code)}
-				{@const label = row.code === 'XX' ? 'Unknown' : row.code}
+				{@const label = row.label || (row.code === 'XX' ? 'Unknown' : row.code)}
+				{@const visits = Number(row.visits) || 0}
+				{@const subscribers = Number(row.subscribers) || 0}
+				{@const revenue = Number(row.revenue) || 0}
 				<li class="row">
 					<div class="name" title={label}>
 						{#if flag}
@@ -48,15 +58,41 @@
 						{/if}
 						<span class="code">{label}</span>
 					</div>
-					<div class="metric">
-						<div
-							class="track"
-							role="img"
-							aria-label="{row.code}: {row.count.toLocaleString()}"
-						>
-							<div class="fill" style:width={pct(row.count)}></div>
+					<div class="metrics">
+						<div class="metric-line">
+							<div
+								class="track"
+								role="img"
+								aria-label="Visits: {visits.toLocaleString()}"
+							>
+								<div class="fill visits" style:width={pct(visits, maxVisits)}></div>
+							</div>
+							<span class="num" class:zero={visits === 0}>{visits.toLocaleString()}</span>
 						</div>
-						<span class="num" class:zero={row.count === 0}>{row.count.toLocaleString()}</span>
+						<div class="metric-line">
+							<div
+								class="track"
+								role="img"
+								aria-label="Subscribers: {subscribers.toLocaleString()}"
+							>
+								<div class="fill subs" style:width={pct(subscribers, maxSubs)}></div>
+							</div>
+							<span class="num" class:zero={subscribers === 0}
+								>{subscribers.toLocaleString()}</span
+							>
+						</div>
+						{#if showRevenue}
+							<div class="metric-line">
+								<div
+									class="track"
+									role="img"
+									aria-label="Revenue: {formatRevenue(revenue)}"
+								>
+									<div class="fill revenue" style:width={pct(revenue, maxRev)}></div>
+								</div>
+								<span class="num" class:zero={revenue === 0}>{formatRevenue(revenue)}</span>
+							</div>
+						{/if}
 					</div>
 				</li>
 			{/each}
@@ -75,12 +111,12 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 14px;
 	}
 
 	.row {
 		display: grid;
-		grid-template-columns: clamp(56px, 22%, 88px) minmax(0, 1fr);
+		grid-template-columns: clamp(56px, 26%, 96px) minmax(0, 1fr);
 		gap: 8px 10px;
 		align-items: center;
 	}
@@ -94,6 +130,7 @@
 		font-weight: 500;
 		color: var(--fg-66);
 		line-height: 1.3;
+		padding-top: 2px;
 	}
 
 	.flag {
@@ -109,7 +146,14 @@
 		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 	}
 
-	.metric {
+	.metrics {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.metric-line {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 10px;
@@ -128,9 +172,20 @@
 	.fill {
 		height: 100%;
 		border-radius: 4px;
-		background: linear-gradient(90deg, var(--fg-33), var(--fg-66));
 		min-width: 0;
 		transition: width 0.2s ease-out;
+	}
+
+	.fill.visits {
+		background: linear-gradient(90deg, var(--fg-33), var(--fg-66));
+	}
+
+	.fill.subs {
+		background: linear-gradient(90deg, #5445ff, #636aff);
+	}
+
+	.fill.revenue {
+		background: linear-gradient(90deg, #cc7a00, #ffb237);
 	}
 
 	.num {

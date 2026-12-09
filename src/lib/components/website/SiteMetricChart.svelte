@@ -24,7 +24,9 @@
 	 *   glowOpacity?: number,
 	 *   dotColor?: string,
 	 *   dotBackdrop?: string | null,
-	 *   badgeBg?: string
+	 *   badgeBg?: string,
+	 *   badgeFg?: string,
+	 *   format?: (n: number) => string
 	 * }} MetricSeries
 	 */
 	let {
@@ -72,8 +74,13 @@
 	});
 
 	const RIGHT_ZONE = 14;
-	const BADGE_W = 44;
 	const BADGE_H = 24;
+
+	/** Wider for money labels; keep visits/subs compact. */
+	function badgeW(/** @type {string | number} */ val) {
+		const s = String(val);
+		return Math.max(44, Math.min(72, 18 + s.length * 7));
+	}
 
 	/** @param {number[]} data */
 	function extent(data) {
@@ -135,15 +142,7 @@
 	const activeX = $derived((activeIndex / xDenom) * chart.cW);
 	const activeLabel = $derived(dayLabels[activeIndex] ?? '');
 	const pillX = $derived(Math.max(36, Math.min(W - 36, activeX)));
-	const primary = $derived(series[0] || null);
-	const primaryLine = $derived(chart.lines[0] || null);
-	const activeY = $derived.by(() => {
-		if (!primaryLine) return padTop;
-		const v = primaryLine.counts[activeIndex] || 0;
-		return padTop + chart.cH - (v / primaryLine.maxV) * chart.cH;
-	});
-	const activeVal = $derived(primaryLine?.counts[activeIndex] ?? 0);
-	const badgeLeft = $derived(activeX + 10 + BADGE_W > chart.cW);
+	const badgeLeft = $derived(activeX + 10 + 52 > chart.cW);
 
 	function updateHover(/** @type {PointerEvent} */ event) {
 		if (loading) return;
@@ -155,13 +154,6 @@
 
 	function handleLeave(/** @type {PointerEvent} */ event) {
 		if (event.pointerType === 'mouse') hoverIndex = null;
-	}
-
-	function badgeRectX(x, left) {
-		return left ? x - 10 - BADGE_W : x + 10;
-	}
-	function badgeTextX(x, left) {
-		return left ? x - 10 - BADGE_W / 2 : x + 10 + BADGE_W / 2;
 	}
 </script>
 
@@ -252,26 +244,37 @@
 						{/if}
 					{/each}
 
-					{#if hoverIndex != null && series.length === 1}
-						<rect
-							x={badgeRectX(activeX, badgeLeft)}
-							y={activeY - BADGE_H / 2}
-							width={BADGE_W}
-							height={BADGE_H}
-							rx="6"
-							fill={primary?.badgeBg || 'var(--fg-8)'}
-							pointer-events="none"
-						/>
-						<text
-							x={badgeTextX(activeX, badgeLeft)}
-							y={activeY}
-							text-anchor="middle"
-							dominant-baseline="middle"
-							font-size="12"
-							font-weight="700"
-							fill="var(--fg)"
-							pointer-events="none"
-						>{activeVal}</text>
+					<!-- Hover count badges (Zapstore DownloadChart) — every series -->
+					{#if hoverIndex != null}
+						{#each chart.lines as line, i (line.id)}
+							{@const s = series[i]}
+							{#if s}
+								{@const raw = line.counts[activeIndex] || 0}
+								{@const label = s.format ? s.format(raw) : String(raw)}
+								{@const bw = badgeW(label)}
+								{@const y =
+									padTop + chart.cH - (raw / line.maxV) * chart.cH}
+								<rect
+									x={badgeLeft ? activeX - 10 - bw : activeX + 10}
+									y={y - BADGE_H / 2}
+									width={bw}
+									height={BADGE_H}
+									rx="6"
+									fill={s.badgeBg || 'var(--fg-8)'}
+									pointer-events="none"
+								/>
+								<text
+									x={badgeLeft ? activeX - 10 - bw / 2 : activeX + 10 + bw / 2}
+									y={y}
+									text-anchor="middle"
+									dominant-baseline="middle"
+									font-size="12"
+									font-weight="700"
+									fill={s.badgeFg || 'var(--fg)'}
+									pointer-events="none"
+								>{label}</text>
+							{/if}
+						{/each}
 					{/if}
 				{/if}
 			</svg>
