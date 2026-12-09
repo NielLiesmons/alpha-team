@@ -7,14 +7,15 @@ alwaysApply: true
 
 Settings hub/detail chrome, scroll fades, UiShell, popovers, boot, and design-system polish have been lost when agents left them **uncommitted** and then ran `git reset --hard` / stash-for-conflict while shipping unrelated features.
 
-## Required — commit after each step
+## Required — commit **and push** after each step
 
-- After **each** coherent fix/edit that changes product behavior or UI, **create a git commit immediately** before moving to the next step.
+- After **each** coherent fix/edit that changes product behavior or UI, **create a git commit and `git push` immediately** before moving to the next step.
 - Prefer **many small commits** over one big uncommitted pile.
-- Never leave Settings / UiShell / chrome / popover / boot / design-system fixes only in the working tree.
+- Never leave Settings / UiShell / chrome / popover / boot / design-system / tokens fixes only in the working tree — local-only = not deployed.
 - **Never** `git reset --hard` over uncommitted product UI.
 - Prefer `git stash push -m "…"` for unrelated WIP — **do not** discard committed Settings / design-system chrome.
-- If a fix must ship now: commit that hunk alone (or stash unrelated WIP first), push, then continue.
+- If a fix must ship now: commit that hunk alone (or stash unrelated WIP first), **push**, then continue.
+- User standing order: **always push every UI step** (alpha-ui + consuming apps: team / bley / niel / …).
 
 ## Why
 
