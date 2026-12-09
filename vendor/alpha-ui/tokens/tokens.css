@@ -43,22 +43,16 @@
 	--gradient-accent-3: radial-gradient(circle at top left, #ff4778 0%, #ff005e 100%);
 	--gradient-accent-3-16: radial-gradient(circle at top left, #ff477829 0%, #ff005e29 100%);
 
-	/* CTA — dark metal plate with soft L/R edge highlights */
+	/* CTA — simple dark vertical fill (no L/R sheen) */
 	--button-primary-bg: linear-gradient(
-		90deg,
-		color-mix(in srgb, var(--fg) 48%, #3a3a3a) 0%,
-		#1c1c1c 28%,
-		#0a0a0a 50%,
-		#1c1c1c 72%,
-		color-mix(in srgb, var(--fg) 42%, #3a3a3a) 100%
+		180deg,
+		color-mix(in srgb, var(--fg) 16%, #2e2e2e) 0%,
+		color-mix(in srgb, var(--fg) 11%, #242424) 100%
 	);
 	--button-primary-bg-hover: linear-gradient(
-		90deg,
-		color-mix(in srgb, var(--fg) 58%, #444) 0%,
-		#222 28%,
-		#101010 50%,
-		#222 72%,
-		color-mix(in srgb, var(--fg) 52%, #444) 100%
+		180deg,
+		color-mix(in srgb, var(--fg) 20%, #343434) 0%,
+		color-mix(in srgb, var(--fg) 14%, #2a2a2a) 100%
 	);
 	--button-primary-fg: var(--fg);
 	/* Pointer highlight + scale (PrimaryButton / GlassButton) */
@@ -305,22 +299,16 @@
 	--black: var(--bg);
 	--nav-plus-bg: color-mix(in srgb, var(--fg) 3.5%, transparent);
 	--nav-plus-fg: color-mix(in srgb, var(--fg) 48%, transparent);
-	/* Dark metal CTA — reset after light theme’s white fill */
+	/* Dark CTA — simple vertical fill after light theme’s white */
 	--button-primary-bg: linear-gradient(
-		90deg,
-		color-mix(in srgb, var(--fg) 48%, #3a3a3a) 0%,
-		#1c1c1c 28%,
-		#0a0a0a 50%,
-		#1c1c1c 72%,
-		color-mix(in srgb, var(--fg) 42%, #3a3a3a) 100%
+		180deg,
+		color-mix(in srgb, var(--fg) 16%, #2e2e2e) 0%,
+		color-mix(in srgb, var(--fg) 11%, #242424) 100%
 	);
 	--button-primary-bg-hover: linear-gradient(
-		90deg,
-		color-mix(in srgb, var(--fg) 58%, #444) 0%,
-		#222 28%,
-		#101010 50%,
-		#222 72%,
-		color-mix(in srgb, var(--fg) 52%, #444) 100%
+		180deg,
+		color-mix(in srgb, var(--fg) 20%, #343434) 0%,
+		color-mix(in srgb, var(--fg) 14%, #2a2a2a) 100%
 	);
 	--button-primary-fg: var(--fg);
 	/* Restore strong follow after light theme softens it */
@@ -544,22 +532,16 @@ html .theme-dark {
 	--white8: color-mix(in srgb, #f8f8f8 8%, transparent);
 	--white4: color-mix(in srgb, #f8f8f8 4%, transparent);
 	--black: #121212;
-	/* Same dark metal CTA as :root — lock when forced dark on light pages */
+	/* Same simple dark CTA as :root — lock when forced dark on light pages */
 	--button-primary-bg: linear-gradient(
-		90deg,
-		color-mix(in srgb, #f8f8f8 48%, #3a3a3a) 0%,
-		#1c1c1c 28%,
-		#0a0a0a 50%,
-		#1c1c1c 72%,
-		color-mix(in srgb, #f8f8f8 42%, #3a3a3a) 100%
+		180deg,
+		color-mix(in srgb, #f8f8f8 16%, #2e2e2e) 0%,
+		color-mix(in srgb, #f8f8f8 11%, #242424) 100%
 	);
 	--button-primary-bg-hover: linear-gradient(
-		90deg,
-		color-mix(in srgb, #f8f8f8 58%, #444) 0%,
-		#222 28%,
-		#101010 50%,
-		#222 72%,
-		color-mix(in srgb, #f8f8f8 52%, #444) 100%
+		180deg,
+		color-mix(in srgb, #f8f8f8 20%, #343434) 0%,
+		color-mix(in srgb, #f8f8f8 14%, #2a2a2a) 100%
 	);
 	--button-primary-fg: #f8f8f8;
 	--button-shine-opacity: 1;
