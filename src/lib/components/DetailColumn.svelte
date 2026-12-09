@@ -2239,7 +2239,8 @@
 		margin: 0 0 12px;
 		font-size: 0.875rem;
 		line-height: 1.4;
-		color: var(--fg-66);
+		/* Match site letter description (~50% ink). */
+		color: color-mix(in srgb, var(--fg) 50%, transparent);
 	}
 
 	.pub-cover {
@@ -2260,7 +2261,8 @@
 		font: inherit;
 		font-size: 0.9375rem;
 		line-height: 1.55;
-		color: var(--fg-66);
+		/* Same as Notes/Tasks prose + site letter body. */
+		color: var(--fg-83);
 		white-space: pre-wrap;
 		word-break: break-word;
 	}
