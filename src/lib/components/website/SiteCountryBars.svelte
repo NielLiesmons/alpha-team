@@ -1,7 +1,7 @@
 <script>
 	/**
-	 * Zapstore StudioCountryChart — multi metric relative bars per country.
-	 * Visits (gray) / subscribers (accent-1) / revenue (accent-2, optional).
+	 * Clean top-countries list: large flag + name + three metric counts.
+	 * No bar chart chrome.
 	 */
 	let {
 		/** @type {{ code: string, label?: string, visits?: number, subscribers?: number, revenue?: number }[]} */
@@ -9,14 +9,11 @@
 		loading = false,
 		showRevenue = false,
 		emptyLabel = 'No country data yet.',
-		/** Format revenue number for the trailing label */
 		/** @type {(n: number) => string} */
-		formatRevenue = (n) => n.toLocaleString()
+		formatRevenue = (n) => n.toLocaleString(),
+		/** Cap how many countries to show. */
+		limit = 8
 	} = $props();
-
-	const maxVisits = $derived(Math.max(1, ...rows.map((r) => Number(r.visits) || 0)));
-	const maxSubs = $derived(Math.max(1, ...rows.map((r) => Number(r.subscribers) || 0)));
-	const maxRev = $derived(Math.max(1, ...rows.map((r) => Number(r.revenue) || 0)));
 
 	const REGIONAL_A = 0x1f1e6;
 
@@ -25,75 +22,45 @@
 		const raw = String(code ?? '')
 			.trim()
 			.toUpperCase();
-		if (!raw || raw === 'XX' || raw === '__UNKNOWN__' || !/^[A-Z]{2}$/.test(raw)) return '';
+		if (!raw || raw === 'XX' || raw === '__UNKNOWN__' || !/^[A-Z]{2}$/.test(raw)) return '🌐';
 		return String.fromCodePoint(
 			REGIONAL_A + raw.charCodeAt(0) - 65,
 			REGIONAL_A + raw.charCodeAt(1) - 65
 		);
 	}
 
-	/** @param {number} value @param {number} max */
-	function pct(value, max) {
-		return `${Math.min(100, Math.round((value / max) * 100))}%`;
-	}
+	const visible = $derived(
+		[...rows]
+			.sort((a, b) => (Number(b.visits) || 0) - (Number(a.visits) || 0))
+			.slice(0, Math.max(1, limit))
+	);
 </script>
 
-<div class="country-chart">
+<div class="country-list">
 	{#if loading}
 		<p class="empty">…</p>
-	{:else if rows.length === 0}
+	{:else if visible.length === 0}
 		<p class="empty">{emptyLabel}</p>
 	{:else}
 		<ul class="list">
-			{#each rows as row (row.code)}
+			{#each visible as row (row.code)}
 				{@const flag = flagEmoji(row.code)}
 				{@const label = row.label || (row.code === 'XX' ? 'Unknown' : row.code)}
 				{@const visits = Number(row.visits) || 0}
 				{@const subscribers = Number(row.subscribers) || 0}
 				{@const revenue = Number(row.revenue) || 0}
 				<li class="row">
-					<div class="name" title={label}>
-						{#if flag}
-							<span class="flag" aria-hidden="true">{flag}</span>
-						{/if}
-						<span class="code">{label}</span>
-					</div>
-					<div class="metrics">
-						<div class="metric-line">
-							<div
-								class="track"
-								role="img"
-								aria-label="Visits: {visits.toLocaleString()}"
-							>
-								<div class="fill visits" style:width={pct(visits, maxVisits)}></div>
-							</div>
-							<span class="num" class:zero={visits === 0}>{visits.toLocaleString()}</span>
-						</div>
-						<div class="metric-line">
-							<div
-								class="track"
-								role="img"
-								aria-label="Subscribers: {subscribers.toLocaleString()}"
-							>
-								<div class="fill subs" style:width={pct(subscribers, maxSubs)}></div>
-							</div>
-							<span class="num" class:zero={subscribers === 0}
-								>{subscribers.toLocaleString()}</span
-							>
-						</div>
+					<span class="flag" aria-hidden="true">{flag}</span>
+					<span class="name" title={label}>{label}</span>
+					<span class="metrics">
+						<span class="num" class:zero={visits === 0}>{visits.toLocaleString()}</span>
+						<span class="num" class:zero={subscribers === 0}
+							>{subscribers.toLocaleString()}</span
+						>
 						{#if showRevenue}
-							<div class="metric-line">
-								<div
-									class="track"
-									role="img"
-									aria-label="Revenue: {formatRevenue(revenue)}"
-								>
-									<div class="fill revenue" style:width={pct(revenue, maxRev)}></div>
-								</div>
-								<span class="num" class:zero={revenue === 0}>{formatRevenue(revenue)}</span>
-							</div>
+							<span class="num" class:zero={revenue === 0}>{formatRevenue(revenue)}</span>
 						{/if}
-					</div>
+					</span>
 				</li>
 			{/each}
 		</ul>
@@ -101,7 +68,7 @@
 </div>
 
 <style>
-	.country-chart {
+	.country-list {
 		width: 100%;
 	}
 
@@ -111,90 +78,56 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: 2px;
 	}
 
 	.row {
 		display: grid;
-		grid-template-columns: clamp(56px, 26%, 96px) minmax(0, 1fr);
-		gap: 8px 10px;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 10px;
 		align-items: center;
+		min-width: 0;
+		padding: 10px 0;
+		box-sizing: border-box;
 	}
 
-	.name {
-		display: flex;
-		align-items: baseline;
-		gap: 8px;
-		min-width: 0;
-		font-size: 0.8125rem;
-		font-weight: 500;
-		color: var(--fg-66);
-		line-height: 1.3;
-		padding-top: 2px;
+	.row + .row {
+		border-top: 1px solid var(--fg-8);
 	}
 
 	.flag {
 		flex-shrink: 0;
-		font-size: 1.05rem;
+		font-size: 1.75rem;
 		line-height: 1;
+		width: 1.75rem;
+		text-align: center;
 	}
 
-	.code {
+	.name {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--fg);
 		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 	}
 
 	.metrics {
 		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-width: 0;
-	}
-
-	.metric-line {
-		display: grid;
-		grid-template-columns: 1fr auto;
+		align-items: baseline;
 		gap: 10px;
-		align-items: center;
-		min-width: 0;
-	}
-
-	.track {
-		height: 8px;
-		border-radius: 4px;
-		background: var(--fg-8);
-		overflow: hidden;
-		min-width: 0;
-	}
-
-	.fill {
-		height: 100%;
-		border-radius: 4px;
-		min-width: 0;
-		transition: width 0.2s ease-out;
-	}
-
-	.fill.visits {
-		background: linear-gradient(90deg, var(--fg-33), var(--fg-66));
-	}
-
-	.fill.subs {
-		background: linear-gradient(90deg, #5445ff, #636aff);
-	}
-
-	.fill.revenue {
-		background: linear-gradient(90deg, #cc7a00, #ffb237);
+		flex-shrink: 0;
 	}
 
 	.num {
-		font-size: 0.75rem;
-		font-family: var(--font-sans, Inter, system-ui, sans-serif);
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--fg-66);
-		min-width: 2.75rem;
+		font-family: var(--font-sans, Inter, system-ui, sans-serif);
+		min-width: 1.75rem;
 		text-align: right;
-		flex-shrink: 0;
 	}
 
 	.num.zero {
