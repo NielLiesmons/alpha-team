@@ -13,7 +13,7 @@
 <script>
 	/**
 	 * Zapstore DownloadChart subset for Website Dashboard.
-	 * Single series OR multi-series (combined) with per-series Y scale + linked hover.
+	 * Multi-series with per-series Y scale, linked hover, and dimmed zero-flat runs.
 	 *
 	 * @typedef {{
 	 *   id: string,
@@ -49,9 +49,7 @@
 	const DAYS = $derived(Math.max(1, labels.length || series[0]?.counts?.length || 7));
 	const xDenom = $derived(Math.max(1, DAYS - 1));
 	const dayLabels = $derived(
-		labels.length
-			? labels
-			: Array.from({ length: DAYS }, (_, i) => String(i + 1))
+		labels.length ? labels : Array.from({ length: DAYS }, (_, i) => String(i + 1))
 	);
 
 	const SVG_H = $derived(plotFloorY + padBottom);
@@ -75,6 +73,8 @@
 
 	const RIGHT_ZONE = 14;
 	const BADGE_H = 24;
+	/** Zero-flat runs render at this opacity (Zapstore DownloadChart). */
+	const ZERO_OPACITY = 1 / 3;
 
 	/** Wider for money labels; keep visits/subs compact. */
 	function badgeW(/** @type {string | number} */ val) {
@@ -88,31 +88,50 @@
 	}
 
 	/**
+	 * Split the smooth line into zero-flat vs active runs so zero traces stay dim.
 	 * @param {number[]} data
 	 * @param {number} cW
 	 * @param {number} cH
 	 * @param {number} maxV
+	 * @returns {{ faded: boolean, d: string }[]}
 	 */
-	function buildPath(data, cW, cH, maxV) {
-		if (!data.length) return '';
+	function buildSegmentedPaths(data, cW, cH, maxV) {
+		if (!data?.length) return [];
 		const pts = data.map((v, i) => [
 			(i / xDenom) * cW,
 			padTop + cH - (v / maxV) * cH
 		]);
-		if (pts.length === 1) return `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
-		let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
-		for (let i = 1; i < pts.length; i++) {
-			const cpx = ((pts[i - 1][0] + pts[i][0]) / 2).toFixed(2);
-			d += ` C ${cpx} ${pts[i - 1][1].toFixed(2)} ${cpx} ${pts[i][1].toFixed(2)} ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+		if (pts.length === 1) {
+			return [
+				{
+					faded: data[0] === 0,
+					d: `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`
+				}
+			];
 		}
-		return d;
+		/** @type {{ faded: boolean, d: string }[]} */
+		const out = [];
+		let i = 1;
+		while (i < pts.length) {
+			const faded = data[i - 1] === 0 && data[i] === 0;
+			let d = `M ${pts[i - 1][0].toFixed(2)} ${pts[i - 1][1].toFixed(2)}`;
+			while (i < pts.length) {
+				const edgeFaded = data[i - 1] === 0 && data[i] === 0;
+				if (edgeFaded !== faded) break;
+				const cpx = ((pts[i - 1][0] + pts[i][0]) / 2).toFixed(2);
+				d += ` C ${cpx} ${pts[i - 1][1].toFixed(2)} ${cpx} ${pts[i][1].toFixed(2)} ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)}`;
+				i++;
+			}
+			out.push({ faded, d });
+		}
+		return out;
 	}
 
 	const chart = $derived.by(() => {
 		const cW = Math.max(1, W - RIGHT_ZONE);
 		const cH = Math.max(1, plotFloorY - padTop);
 		const globalMax = extent(series.flatMap((s) => s.counts || []));
-		/** @type {{ id: string, path: string, endX: number, endY: number, maxV: number, counts: number[] }[]} */
+		/** @type {{ id: string, segments: { faded: boolean, d: string }[], endX: number, endY: number, maxV: number, counts: number[] }[]} */
 		const lines = series.map((s) => {
 			const counts = Array.isArray(s.counts) ? s.counts : [];
 			const padded =
@@ -127,7 +146,7 @@
 			const endY = padTop + cH - ((padded[endI] || 0) / maxV) * cH;
 			return {
 				id: s.id,
-				path: buildPath(padded, cW, cH, maxV),
+				segments: buildSegmentedPaths(padded, cW, cH, maxV),
 				endX,
 				endY,
 				maxV,
@@ -195,21 +214,27 @@
 				{#if !loading}
 					{#each chart.lines as line, i (line.id)}
 						{@const s = series[i]}
-						{#if line.path && s}
-							<path
-								d={line.path}
-								stroke={s.glowColor || s.color0}
-								stroke-width="6"
-								fill="none"
-								filter="url(#{chartId}-glow-{i})"
-								opacity={s.glowOpacity ?? 0.22}
-							/>
-							<path
-								d={line.path}
-								stroke="url(#{chartId}-line-{i})"
-								stroke-width="2.6"
-								fill="none"
-							/>
+						{#if s}
+							{@const glowOp = s.glowOpacity ?? 0.22}
+							{#each line.segments as seg, si (`${line.id}-${si}`)}
+								{#if seg.d}
+									<path
+										d={seg.d}
+										stroke={s.glowColor || s.color0}
+										stroke-width="6"
+										fill="none"
+										filter="url(#{chartId}-glow-{i})"
+										opacity={seg.faded ? glowOp * ZERO_OPACITY : glowOp}
+									/>
+									<path
+										d={seg.d}
+										stroke="url(#{chartId}-line-{i})"
+										stroke-width="2.6"
+										fill="none"
+										opacity={seg.faded ? ZERO_OPACITY : 1}
+									/>
+								{/if}
+							{/each}
 						{/if}
 					{/each}
 
@@ -244,7 +269,6 @@
 						{/if}
 					{/each}
 
-					<!-- Hover count badges (Zapstore DownloadChart) — every series -->
 					{#if hoverIndex != null}
 						{#each chart.lines as line, i (line.id)}
 							{@const s = series[i]}
@@ -252,8 +276,7 @@
 								{@const raw = line.counts[activeIndex] || 0}
 								{@const label = s.format ? s.format(raw) : String(raw)}
 								{@const bw = badgeW(label)}
-								{@const y =
-									padTop + chart.cH - (raw / line.maxV) * chart.cH}
+								{@const y = padTop + chart.cH - (raw / line.maxV) * chart.cH}
 								<rect
 									x={badgeLeft ? activeX - 10 - bw : activeX + 10}
 									y={y - BADGE_H / 2}

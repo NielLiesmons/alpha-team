@@ -1,7 +1,6 @@
 <script>
 	/**
-	 * Clean top-countries list: large flag + name + three metric counts.
-	 * No bar chart chrome.
+	 * Clean top-countries list: quiet flag + name + three accent-tinted counts.
 	 */
 	let {
 		/** @type {{ code: string, label?: string, visits?: number, subscribers?: number, revenue?: number }[]} */
@@ -53,12 +52,14 @@
 					<span class="flag" aria-hidden="true">{flag}</span>
 					<span class="name" title={label}>{label}</span>
 					<span class="metrics">
-						<span class="num" class:zero={visits === 0}>{visits.toLocaleString()}</span>
-						<span class="num" class:zero={subscribers === 0}
+						<span class="num visits" class:zero={visits === 0}>{visits.toLocaleString()}</span>
+						<span class="num subs" class:zero={subscribers === 0}
 							>{subscribers.toLocaleString()}</span
 						>
 						{#if showRevenue}
-							<span class="num" class:zero={revenue === 0}>{formatRevenue(revenue)}</span>
+							<span class="num revenue" class:zero={revenue === 0}
+								>{formatRevenue(revenue)}</span
+							>
 						{/if}
 					</span>
 				</li>
@@ -78,16 +79,16 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 0;
 	}
 
 	.row {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
-		gap: 10px;
+		gap: 8px;
 		align-items: center;
 		min-width: 0;
-		padding: 10px 0;
+		padding: 8px 0;
 		box-sizing: border-box;
 	}
 
@@ -97,10 +98,11 @@
 
 	.flag {
 		flex-shrink: 0;
-		font-size: 1.75rem;
+		font-size: 1.05rem;
 		line-height: 1;
-		width: 1.75rem;
+		width: 1.15rem;
 		text-align: center;
+		opacity: 0.66;
 	}
 
 	.name {
@@ -108,9 +110,9 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		color: var(--fg);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--fg-66);
 		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 	}
 
@@ -124,14 +126,25 @@
 	.num {
 		font-size: 0.8125rem;
 		font-weight: 500;
-		color: var(--fg-66);
 		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 		min-width: 1.75rem;
 		text-align: right;
 	}
 
+	.num.visits {
+		color: var(--fg-66);
+	}
+
+	.num.subs {
+		color: #5c5fff;
+	}
+
+	.num.revenue {
+		color: var(--accent-2, #ffb237);
+	}
+
 	.num.zero {
-		color: var(--fg-33);
+		opacity: 0.66;
 	}
 
 	.empty {

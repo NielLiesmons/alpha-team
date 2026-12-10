@@ -4,6 +4,7 @@
 	 * comments full-width under.
 	 */
 	import { onMount } from 'svelte';
+	import Check from '@alpha/ui/icons/Check.svelte';
 	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
 	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
 	import Impression from '$lib/components/icons/Impression.svelte';
@@ -168,6 +169,16 @@
 		}));
 	});
 
+	/** Plain amount for the big revenue count (mark sits beside it in ink). */
+	function formatAmount(amount) {
+		try {
+			return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(amount);
+		} catch {
+			return String(Math.round(amount));
+		}
+	}
+
+	/** Compact currency for country-row / hover badges. */
 	function formatMoney(amount, currency = 'EUR') {
 		try {
 			return new Intl.NumberFormat(undefined, {
@@ -267,65 +278,71 @@
 	<div class="top-grid">
 		<!-- Left ~2/3: counts + combined graph -->
 		<div class="charts-col">
-			<div class="counts-head">
-				<div class="counts-row">
-					<div class="count-item">
-						<span class="eyebrow count-eyebrow">{t('web.visits')}</span>
-						<div class="count-value-row">
-							<span class="count-ico"><Impression size={22} color="var(--fg-66)" /></span>
-							<span class="count-num">{pageviewsTotal.toLocaleString()}</span>
-						</div>
-					</div>
-					<div class="count-item">
-						<span class="eyebrow count-eyebrow">{t('web.newSubscribers')}</span>
-						<div class="count-value-row">
-							<span class="count-ico" aria-hidden="true"><span class="subs-dot"></span></span>
-							<span class="count-num">{subscriberNewTotal.toLocaleString()}</span>
-						</div>
-					</div>
-					<div class="count-item">
-						<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
-						<div class="count-value-row">
-							<span class="count-ico" style:color="var(--accent-2)">
-								<CurrencyMark currency={shopCurrency} size={20} />
-							</span>
-							<span class="count-num">{formatMoney(revenueTotal, shopCurrency)}</span>
-						</div>
+			<div class="counts-row">
+				<div class="count-item">
+					<span class="eyebrow count-eyebrow">{t('web.visits')}</span>
+					<div class="count-value-row">
+						<span class="count-ico"><Impression size={22} color="var(--fg-66)" /></span>
+						<span class="count-num">{pageviewsTotal.toLocaleString()}</span>
 					</div>
 				</div>
-				<button
-					type="button"
-					class="range-btn"
-					bind:this={rangeAnchor}
-					aria-haspopup="menu"
-					aria-expanded={rangeOpen}
-					onclick={() => (rangeOpen = !rangeOpen)}
-				>
-					<span class="eyebrow">{rangeLabel}</span>
-					<span class="chev"><ChevronDown size={12} /></span>
-				</button>
+				<div class="count-item">
+					<span class="eyebrow count-eyebrow">{t('web.newSubscribers')}</span>
+					<div class="count-value-row">
+						<span class="count-ico subs-check" aria-hidden="true">
+							<Check size={22} strokeWidth={4} />
+						</span>
+						<span class="count-num">{subscriberNewTotal.toLocaleString()}</span>
+					</div>
+				</div>
+				<div class="count-item">
+					<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
+					<div class="count-value-row">
+						<span class="count-num rev-num">
+							<span class="rev-mark"
+								><CurrencyMark currency={shopCurrency} size={null} /></span
+							>{formatAmount(revenueTotal)}
+						</span>
+					</div>
+				</div>
 			</div>
 
-			{#if !getAdminToken()}
-				<p class="hint pad">{t('pub.addToken')}</p>
-			{:else if analyticsError}
-				<p class="hint pad">{analyticsError}</p>
-			{:else if !loading && pageviewsTotal === 0 && subscriberNewTotal === 0 && revenueTotal === 0}
-				<p class="hint pad">{t('web.noVisits')}</p>
-			{/if}
+			<section class="graph-band">
+				<div class="graph-timerange">
+					<button
+						type="button"
+						class="range-btn"
+						bind:this={rangeAnchor}
+						aria-haspopup="menu"
+						aria-expanded={rangeOpen}
+						onclick={() => (rangeOpen = !rangeOpen)}
+					>
+						<span class="eyebrow">{rangeLabel}</span>
+						<span class="chev"><ChevronDown size={12} /></span>
+					</button>
+				</div>
 
-			<div class="chart-pad">
-				<SiteMetricChart
-					chartId="web-combined"
-					series={combinedSeries}
-					labels={chartLabels}
-					{loading}
-					bind:hoverIndex={sharedHover}
-					perSeriesYScale={true}
-					plotFloorY={168}
-					padTop={36}
-				/>
-			</div>
+				{#if !getAdminToken()}
+					<p class="hint pad">{t('pub.addToken')}</p>
+				{:else if analyticsError}
+					<p class="hint pad">{analyticsError}</p>
+				{:else if !loading && pageviewsTotal === 0 && subscriberNewTotal === 0 && revenueTotal === 0}
+					<p class="hint pad">{t('web.noVisits')}</p>
+				{/if}
+
+				<div class="chart-pad">
+					<SiteMetricChart
+						chartId="web-combined"
+						series={combinedSeries}
+						labels={chartLabels}
+						{loading}
+						bind:hoverIndex={sharedHover}
+						perSeriesYScale={true}
+						plotFloorY={168}
+						padTop={40}
+					/>
+				</div>
+			</section>
 		</div>
 
 		<!-- Right ~1/3: top countries -->
@@ -434,16 +451,10 @@
 		box-sizing: border-box;
 	}
 
-	.counts-head {
-		display: flex;
-		align-items: stretch;
-		border-bottom: 1px solid var(--shell-border, var(--fg-8));
-	}
-
 	.counts-row {
 		display: flex;
-		flex: 1;
 		min-width: 0;
+		border-bottom: 1px solid var(--shell-border, var(--fg-8));
 	}
 
 	.count-item {
@@ -480,12 +491,8 @@
 		line-height: 0;
 	}
 
-	.subs-dot {
-		width: 12px;
-		height: 12px;
-		border-radius: 999px;
-		background: var(--gradient-accent-1, var(--accent-1));
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 22%, transparent);
+	.subs-check {
+		color: var(--accent-1, #5445ff);
 	}
 
 	.count-num {
@@ -500,18 +507,49 @@
 		white-space: nowrap;
 	}
 
-	.range-btn {
+	.rev-num {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.06em;
+		min-width: 0;
+	}
+
+	.rev-mark {
+		display: inline-flex;
+		align-items: baseline;
 		flex-shrink: 0;
-		align-self: center;
+		color: inherit;
+		line-height: 1;
+	}
+
+	.rev-mark :global(.mark) {
+		font-size: 1em;
+		font-weight: inherit;
+		letter-spacing: inherit;
+		min-width: 0;
+	}
+
+	.graph-band {
+		position: relative;
+		min-width: 0;
+	}
+
+	.graph-timerange {
+		position: absolute;
+		top: 10px;
+		right: 14px;
+		z-index: 20;
+	}
+
+	.range-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		margin-right: 14px;
-		padding: 8px 12px;
+		padding: 4px 6px;
 		border: 0;
-		border-radius: 8px;
-		background: var(--fg-8);
-		color: var(--fg-66);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--fg-33);
 		cursor: pointer;
 		font: inherit;
 	}
@@ -524,11 +562,11 @@
 		display: inline-flex;
 		padding-top: 2px;
 		line-height: 0;
-		color: var(--fg-33);
+		color: var(--fg-16, var(--fg-33));
 	}
 
 	.chart-pad {
-		padding: 12px 18px 18px;
+		padding: 8px 18px 18px;
 		box-sizing: border-box;
 	}
 
@@ -614,12 +652,8 @@
 			border-right: 0;
 		}
 
-		.counts-head {
+		.counts-row {
 			flex-wrap: wrap;
-		}
-
-		.range-btn {
-			margin: 0 14px 12px auto;
 		}
 	}
 </style>
