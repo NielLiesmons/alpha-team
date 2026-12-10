@@ -3,6 +3,9 @@
 	 * Websites list column.
 	 * Dashboard = full-width insights (wideList). Publications list stays in the
 	 * middle column; Audiences / Content / Shop live in the detail column.
+	 *
+	 * Scroll chrome matches Photos / Tasks: one `.feed` scrollport (top pad under
+	 * list-top fade) + sibling `alpha-content-bottom-fade` (ADR §3f).
 	 */
 	import { onMount } from 'svelte';
 	import WebsiteActivity from '$lib/components/WebsiteActivity.svelte';
@@ -34,8 +37,8 @@
 <svelte:head><title>{site?.host || t('nav.website')}</title></svelte:head>
 
 {#if isDashboard}
-	<div class="fill dash-host" aria-label={t('nav.dashboard')}>
-		<div class="dash-scroll">
+	<div class="dash-host" aria-label={t('nav.dashboard')}>
+		<div class="feed dash">
 			<WebsiteActivity />
 		</div>
 		<div class="alpha-content-bottom-fade" aria-hidden="true"></div>
@@ -55,20 +58,18 @@
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
-		/* Clear comments FAB / bottom veil like other app pages (ADR §3f) */
-		--content-edge-fade: var(--bg);
+		overflow: hidden;
+		/* Match list-top chrome fade fill (ADR §3f) */
+		--content-edge-fade: var(--chrome-fade, var(--bg));
 		--comments-fab-clearance: 0px;
 		box-sizing: border-box;
 	}
 
-	.dash-scroll {
-		flex: 1;
-		min-height: 0;
-		overflow: auto;
-		/* Horizontal inset only — vertical pad comes from .fill + --feed-pad-* */
+	.dash {
+		/* Vertical pad from app.css `.feed` + --feed-pad-*; no nested scrollport */
 		padding-left: 0;
 		padding-right: 0;
-		box-sizing: border-box;
+		min-height: 0;
 	}
 
 	.feed {
