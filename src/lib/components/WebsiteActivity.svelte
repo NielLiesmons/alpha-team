@@ -299,7 +299,7 @@
 					<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
 					<div class="count-value-row">
 						<span class="count-ico rev-ico" aria-hidden="true">
-							<CurrencyMark currency={shopCurrency} size={22} />
+							<CurrencyMark currency={shopCurrency} size={null} />
 						</span>
 						<span class="count-num">{formatAmount(revenueTotal)}</span>
 					</div>
@@ -496,9 +496,21 @@
 
 	.rev-ico {
 		color: var(--accent-2, #ffb237);
-		/* Hug the glyph — no square box padding like SVG icons */
+		/* Match count text height; hug the glyph (no square side pad) */
 		width: auto;
 		min-width: 0;
+		align-self: center;
+		font-size: 1.75rem;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+
+	.rev-ico :global(.mark) {
+		font-size: 1em;
+		font-weight: inherit;
+		letter-spacing: inherit;
+		line-height: inherit;
 	}
 
 	.count-num {
