@@ -298,11 +298,10 @@
 				<div class="count-item">
 					<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
 					<div class="count-value-row">
-						<span class="count-num rev-num">
-							<span class="rev-mark"
-								><CurrencyMark currency={shopCurrency} size={null} /></span
-							>{formatAmount(revenueTotal)}
+						<span class="count-ico rev-ico" aria-hidden="true">
+							<CurrencyMark currency={shopCurrency} size={28} />
 						</span>
+						<span class="count-num">{formatAmount(revenueTotal)}</span>
 					</div>
 				</div>
 			</div>
@@ -495,6 +494,10 @@
 		color: var(--accent-1, #5445ff);
 	}
 
+	.rev-ico {
+		color: var(--accent-2, #ffb237);
+	}
+
 	.count-num {
 		font-size: 1.75rem;
 		font-weight: 650;
@@ -505,28 +508,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.rev-num {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.06em;
-		min-width: 0;
-	}
-
-	.rev-mark {
-		display: inline-flex;
-		align-items: baseline;
-		flex-shrink: 0;
-		color: inherit;
-		line-height: 1;
-	}
-
-	.rev-mark :global(.mark) {
-		font-size: 1em;
-		font-weight: inherit;
-		letter-spacing: inherit;
-		min-width: 0;
 	}
 
 	.graph-band {
