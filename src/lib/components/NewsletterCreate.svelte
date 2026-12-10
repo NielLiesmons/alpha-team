@@ -1,15 +1,18 @@
 <script>
 	/**
-	 * Publication create/edit sheet — NoteCreate-shaped chrome.
-	 * Top: Post / Blog / Event switch. Fields: title, description, content.
-	 * Bottom: author pill (popover) + Publish.
+	 * Publication create/edit sheet — NoteCreate chrome + TipTap body.
+	 * Top: Post / Blog / Event. Bottom: author + Mail-style Publish split (schedule).
+	 * Editing an existing site post always persists via persistUpdatePost.
 	 */
 	import { tick } from 'svelte';
 	import CreateSheet from './CreateSheet.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
+	import FloatPanel from './FloatPanel.svelte';
 	import ProfilePic from './ProfilePic.svelte';
 	import Spinner from './Spinner.svelte';
+	import NoteEditor from './NoteEditor.svelte';
+	import EditorToolbar from './EditorToolbar.svelte';
 	import SegmentedControl from '@alpha/ui/SegmentedControl.svelte';
 	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
 	import {
@@ -19,6 +22,7 @@
 		mailSettings,
 		persistCampaign,
 		persistCreatePost,
+		persistScheduleCampaign,
 		persistSendCampaign,
 		persistUpdateCampaign,
 		persistUpdatePost,
@@ -41,14 +45,20 @@
 	let publisherEmail = $state('');
 	let publisherName = $state('');
 	let publisherOpen = $state(false);
+	let scheduleOpen = $state(false);
+	let scheduleLocal = $state('');
 	/** @type {HTMLButtonElement | undefined} */
 	let authorBtn = $state();
+	/** @type {HTMLButtonElement | null} */
+	let scheduleBtn = $state(null);
 	/** @type {HTMLInputElement | undefined} */
 	let titleInput = $state();
+	/** @type {import('@tiptap/core').Editor | null} */
+	let tipTap = $state(null);
 	let audienceId = $state('subscribers');
 	let busy = $state(false);
 	let err = $state('');
-	/** @type {'idle' | 'saving' | 'saved' | 'published'} */
+	/** @type {'idle' | 'saving' | 'saved' | 'scheduled' | 'published'} */
 	let saveState = $state('idle');
 	/** @type {string | null} */
 	let seededFor = $state(null);
@@ -80,8 +90,11 @@
 	const siteSlug = $derived(
 		editingPostSlug || (editingCampaign?.post_slug ? String(editingCampaign.post_slug) : '')
 	);
-	const isNew = $derived(!editingCampaign && !editingPostSlug);
+	const isExistingSite = $derived(Boolean(siteSlug));
 	const activeKind = $derived(pubKind);
+	const editorKey = $derived(
+		`${open ? '1' : '0'}-${editingPostSlug || editingCampaign?.id || 'new'}-${activeKind}`
+	);
 
 	const kindOptions = $derived.by(() => {
 		locale.value;
@@ -132,27 +145,10 @@
 	});
 
 	/** @param {string} md */
-	function mdToPlain(md) {
-		const text = String(md || '');
-		if (!text.trim()) return '';
-		if (/<[a-z][\s\S]*>/i.test(text)) {
-			return text
-				.replace(/<br\s*\/?>/gi, '\n')
-				.replace(/<\/p>/gi, '\n\n')
-				.replace(/<[^>]+>/g, '')
-				.replace(/&amp;/g, '&')
-				.replace(/&lt;/g, '<')
-				.replace(/&gt;/g, '>')
-				.replace(/&nbsp;/g, ' ')
-				.trim();
-		}
-		return text;
-	}
-
-	/** @param {string} plain */
-	function plainToHtml(plain) {
-		const text = String(plain || '').trim();
+	function mdToEditorHtml(md) {
+		const text = String(md || '').trim();
 		if (!text) return '';
+		if (/<[a-z][\s\S]*>/i.test(text)) return text;
 		return text
 			.split(/\n\n+/)
 			.map(
@@ -165,10 +161,21 @@
 			.join('');
 	}
 
+	/** @param {string} html */
+	function hasBody(html) {
+		const text = String(html || '')
+			.replace(/<[^>]+>/g, ' ')
+			.replace(/&nbsp;/g, ' ')
+			.trim();
+		return text.length > 0;
+	}
+
 	$effect(() => {
 		if (!open) {
 			seededFor = null;
 			publisherOpen = false;
+			scheduleOpen = false;
+			tipTap = null;
 			return;
 		}
 		if (!audiences.length) void refreshAudiences().catch(() => {});
@@ -183,6 +190,8 @@
 		saveState = 'idle';
 		imageUrl = null;
 		publisherOpen = false;
+		scheduleOpen = false;
+		scheduleLocal = '';
 		audienceId =
 			editingCampaign?.audience_id ||
 			mailSettings.default_audience_id ||
@@ -203,7 +212,9 @@
 					const meta = detail?.meta ?? detail;
 					subject = meta?.title || subject;
 					description = meta?.summary || description || '';
-					body = mdToPlain(detail?.body_markdown || detail?.body_html || '');
+					body = mdToEditorHtml(
+						detail?.body_html || detail?.body_markdown || detail?.body || ''
+					);
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					await tick();
@@ -215,10 +226,10 @@
 			return;
 		}
 
-		pubKind = editingCampaign ? 'blog' : 'blog';
+		pubKind = 'blog';
 		subject = editingCampaign?.subject ?? '';
 		description = editingCampaign?.description ?? '';
-		body = mdToPlain(editingCampaign?.body ?? '');
+		body = editingCampaign?.body ?? '';
 		imageUrl = editingCampaign?.image_url || null;
 		publisherEmail = editingCampaign?.publisher_email || me.email || '';
 		publisherName =
@@ -227,6 +238,7 @@
 			me.name ||
 			'';
 		if (editingCampaign?.status === 'sent') saveState = 'published';
+		else if (editingCampaign?.status === 'scheduled') saveState = 'scheduled';
 		else if (editingCampaign) saveState = 'saved';
 		queueMicrotask(() => titleInput?.focus());
 	});
@@ -254,94 +266,85 @@
 		};
 	}
 
-	async function saveWebsite() {
-		const nextSubject = subject.trim();
-		const nextBody = plainToHtml(body);
-		if (!nextSubject || !nextBody) return;
+	/** Always update the public site article when we have a slug. */
+	async function updateSiteArticle() {
 		const slug = siteSlug;
-		if (!slug) {
-			err = 'No public post slug yet - publish the letter first so it lands on the site.';
-			return;
-		}
-		busy = true;
-		saveState = 'saving';
-		err = '';
-		try {
-			await persistUpdatePost(slug, {
-				title: nextSubject,
-				summary: description.trim() || undefined,
-				clear_summary: !description.trim(),
-				body_html: nextBody,
-				kind: activeKind || 'blog'
+		const nextSubject = subject.trim();
+		const nextBody = body.trim();
+		if (!slug || !nextSubject || !hasBody(nextBody)) return false;
+		await persistUpdatePost(slug, {
+			title: nextSubject,
+			summary: description.trim() || undefined,
+			clear_summary: !description.trim(),
+			body_html: nextBody,
+			kind: activeKind || 'blog'
+		});
+		if (editingCampaign && editingCampaign.status !== 'sent') {
+			await persistUpdateCampaign(editingCampaign.id, {
+				subject: nextSubject,
+				body: nextBody,
+				description: description.trim() || undefined,
+				image_url: imageUrl || undefined,
+				...publisherPayload()
 			});
-			saveState = 'published';
-			closeComposer();
-		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
-			saveState = 'idle';
-		} finally {
-			busy = false;
 		}
+		return true;
 	}
 
-	/** @param {boolean} [confirmSend] */
-	async function publishSiteOnly(confirmSend = true) {
-		const kind = activeKind || 'post';
-		const caption = description.trim() || body.trim();
-		const title =
-			subject.trim() ||
-			(kind === 'post' ? caption.split('\n')[0]?.slice(0, 80) || 'Post' : subject.trim());
-		if (kind === 'post') {
-			if (!imageUrl && !caption && !body.trim()) return;
-		} else if (!title.trim() || !(body.trim() || caption)) {
+	async function publishNow() {
+		scheduleOpen = false;
+		const nextSubject = subject.trim();
+		const nextBody = body.trim();
+		if (!nextSubject || !hasBody(nextBody) || busy) return;
+
+		/* Existing site article → update in place (never remmail). */
+		if (isExistingSite) {
+			busy = true;
+			saveState = 'saving';
+			err = '';
+			try {
+				const ok = await updateSiteArticle();
+				if (!ok) {
+					err = 'Could not update the site article.';
+					saveState = 'idle';
+					return;
+				}
+				saveState = 'published';
+				closeComposer();
+			} catch (e) {
+				err = e instanceof Error ? e.message : String(e);
+				saveState = 'idle';
+			} finally {
+				busy = false;
+			}
 			return;
 		}
-		if (busy) return;
-		busy = true;
-		saveState = 'saving';
-		err = '';
-		try {
-			const html = plainToHtml(body.trim() || caption);
-			if (editingPostSlug) {
-				await persistUpdatePost(editingPostSlug, {
-					title,
-					summary: description.trim() || undefined,
-					clear_summary: !description.trim(),
-					body_html: html,
-					kind
-				});
-			} else {
+
+		/* New post / event → site-only create */
+		if (activeKind === 'post' || activeKind === 'event') {
+			busy = true;
+			saveState = 'saving';
+			err = '';
+			try {
 				await persistCreatePost({
-					title,
-					kind,
+					title: nextSubject,
+					kind: activeKind,
 					summary: description.trim() || undefined,
-					body_html: html || `<p>${caption}</p>`,
+					body_html: nextBody,
 					image_url: imageUrl || undefined
 				});
+				saveState = 'published';
+				closeComposer();
+			} catch (e) {
+				err = e instanceof Error ? e.message : String(e);
+				saveState = 'idle';
+			} finally {
+				busy = false;
 			}
-			saveState = 'published';
-			closeComposer();
-		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
-			saveState = 'idle';
-		} finally {
-			busy = false;
+			return;
 		}
-		void confirmSend;
-	}
 
-	async function saveAndSend() {
-		if (activeKind === 'post' || activeKind === 'event') {
-			await publishSiteOnly(true);
-			return;
-		}
-		const nextSubject = subject.trim();
-		const nextBody = plainToHtml(body);
-		if (!nextSubject || !nextBody || busy) return;
-		if (editingPostSlug || editingCampaign?.status === 'sent') {
-			await saveWebsite();
-			return;
-		}
+		/* New blog → campaign + send to list (creates site post) */
 		if (!confirm(t('pub.publishConfirm'))) return;
 		busy = true;
 		saveState = 'saving';
@@ -372,23 +375,65 @@
 		}
 	}
 
+	async function confirmSchedule() {
+		const when = scheduleLocal ? new Date(scheduleLocal) : null;
+		if (!when || Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+			err = 'Pick a future date and time.';
+			return;
+		}
+		const nextSubject = subject.trim();
+		const nextBody = body.trim();
+		if (!nextSubject || !hasBody(nextBody) || busy) return;
+
+		/* Scheduling is campaign-based; site-only edits just update now. */
+		if (isExistingSite && (activeKind === 'post' || activeKind === 'event' || editingPostSlug)) {
+			await publishNow();
+			return;
+		}
+
+		busy = true;
+		err = '';
+		try {
+			const payload = {
+				subject: nextSubject,
+				body: nextBody,
+				description: description.trim() || undefined,
+				image_url: imageUrl || undefined,
+				...publisherPayload()
+			};
+			let id = editingCampaign?.id;
+			if (!id) {
+				const c = await persistCampaign(payload);
+				id = c.id;
+			} else {
+				await persistUpdateCampaign(id, payload);
+			}
+			await persistScheduleCampaign(id, when.toISOString());
+			saveState = 'scheduled';
+			scheduleOpen = false;
+			closeComposer();
+		} catch (e) {
+			err = e instanceof Error ? e.message : String(e);
+		} finally {
+			busy = false;
+		}
+	}
+
 	const primaryLabel = $derived.by(() => {
 		locale.value;
 		if (busy) return t('common.saving');
-		if (editingPostSlug || editingCampaign?.status === 'sent') return t('pub.updateOnSite');
+		if (isExistingSite) return t('pub.updateOnSite');
 		return t('web.publish');
 	});
 
 	const canSubmit = $derived.by(() => {
 		if (busy) return false;
-		if (activeKind === 'post') {
-			return Boolean(subject.trim() || description.trim() || body.trim());
-		}
-		if (activeKind === 'event') {
-			return Boolean(subject.trim() && (body.trim() || description.trim()));
-		}
-		return Boolean(subject.trim() && body.trim());
+		return Boolean(subject.trim() && hasBody(body));
 	});
+
+	const scheduleDisabled = $derived(
+		!canSubmit || isExistingSite || editingCampaign?.status === 'sent'
+	);
 
 	const authorLabel = $derived(
 		publisherName || displayNameFromEmail(publisherEmail) || t('web.publisher')
@@ -397,10 +442,15 @@
 
 <CreateSheet
 	{open}
+	tall
 	label={sheetLabel}
 	onclose={() => {
 		if (publisherOpen) {
 			publisherOpen = false;
+			return;
+		}
+		if (scheduleOpen) {
+			scheduleOpen = false;
 			return;
 		}
 		closeComposer();
@@ -442,17 +492,27 @@
 	<div class="form-divider"></div>
 
 	<div class="body-scroll">
-		<textarea
-			class="body-input"
-			placeholder={t('pub.content')}
-			bind:value={body}
-			aria-label={t('pub.content')}
-		></textarea>
+		{#key editorKey}
+			{#if open}
+				<NoteEditor
+					value={body}
+					placeholder={t('notes.typeCommands')}
+					onChange={(html) => (body = html)}
+					onReady={(ed) => (tipTap = ed)}
+				/>
+			{/if}
+		{/key}
 	</div>
 
 	{#if err}
 		<p class="err" role="alert">{err}</p>
 	{/if}
+
+	<div class="form-divider"></div>
+
+	<div class="editor-tools">
+		<EditorToolbar editor={tipTap} />
+	</div>
 
 	<div class="form-divider"></div>
 
@@ -466,7 +526,10 @@
 				aria-label={t('web.publisher')}
 				aria-expanded={publisherOpen}
 				aria-haspopup="listbox"
-				onclick={() => (publisherOpen = !publisherOpen)}
+				onclick={() => {
+					scheduleOpen = false;
+					publisherOpen = !publisherOpen;
+				}}
 			>
 				{#if publisherEmail}
 					<ProfilePic
@@ -481,12 +544,49 @@
 			</button>
 		</div>
 
-		<PrimaryButton size="sheet" disabled={!canSubmit} onclick={saveAndSend}>
-			{#if busy}
-				<Spinner size={14} label={t('common.saving')} />
-			{/if}
-			{primaryLabel}
-		</PrimaryButton>
+		<div
+			class="send-split"
+			class:is-disabled={!canSubmit}
+			role="group"
+			aria-label={t('web.publish')}
+		>
+			<PrimaryButton
+				size="sheet"
+				class="send-main"
+				disabled={!canSubmit}
+				onclick={publishNow}
+			>
+				{#if busy}
+					<Spinner size={14} label={t('common.saving')} />
+				{/if}
+				{primaryLabel}
+			</PrimaryButton>
+			<span class="send-divider" aria-hidden="true"></span>
+			<button
+				type="button"
+				class="send-schedule"
+				bind:this={scheduleBtn}
+				aria-label={t('web.schedule')}
+				aria-expanded={scheduleOpen}
+				disabled={scheduleDisabled}
+				onclick={() => {
+					publisherOpen = false;
+					scheduleOpen = !scheduleOpen;
+				}}
+			>
+				<span class="send-chevron" aria-hidden="true">
+					<svg width="16" height="16" viewBox="0 0 12 12" fill="none">
+						<path
+							d="M3 4.5 6 7.5 9 4.5"
+							stroke="currentColor"
+							stroke-width="1.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</span>
+			</button>
+		</div>
 	</div>
 </CreateSheet>
 
@@ -522,6 +622,35 @@
 	</div>
 </DropdownMenu>
 
+<FloatPanel
+	open={scheduleOpen}
+	anchor={scheduleBtn}
+	placement="above"
+	align="end"
+	width={240}
+	maxHeight={260}
+	onclose={() => (scheduleOpen = false)}
+>
+	<div class="schedule-panel">
+		<button type="button" class="schedule-opt" onclick={publishNow}>{t('web.publishNow')}</button>
+		<label class="schedule-label" for="pub-schedule-at">{t('web.schedule')}</label>
+		<input
+			id="pub-schedule-at"
+			class="schedule-input"
+			type="datetime-local"
+			bind:value={scheduleLocal}
+		/>
+		<button
+			type="button"
+			class="schedule-confirm"
+			disabled={!scheduleLocal}
+			onclick={() => void confirmSchedule()}
+		>
+			{t('web.scheduleTitle')}
+		</button>
+	</div>
+</FloatPanel>
+
 <style>
 	.kind-row {
 		flex-shrink: 0;
@@ -541,8 +670,7 @@
 		box-sizing: border-box;
 	}
 
-	.desc-input,
-	.body-input {
+	.desc-input {
 		display: block;
 		width: 100%;
 		margin: 0;
@@ -551,21 +679,16 @@
 		outline: none;
 		resize: none;
 		background: transparent;
-		color: var(--fg);
+		color: var(--fg-66);
 		font: inherit;
 		font-size: 0.9375rem;
 		font-weight: 400;
 		line-height: 1.45;
+		min-height: 2.75rem;
 		box-sizing: border-box;
 	}
 
-	.desc-input {
-		min-height: 2.75rem;
-		color: var(--fg-66);
-	}
-
-	.desc-input::placeholder,
-	.body-input::placeholder {
+	.desc-input::placeholder {
 		color: var(--fg-33);
 		font-weight: 500;
 	}
@@ -573,7 +696,6 @@
 	.body-scroll {
 		flex: 1 1 auto;
 		min-height: 0;
-		max-height: min(42svh, 360px);
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
@@ -582,8 +704,9 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
-	.body-input {
-		min-height: 10rem;
+	.editor-tools {
+		padding: 0 16px 10px;
+		flex-shrink: 0;
 	}
 
 	.err {
@@ -658,5 +781,146 @@
 		line-height: 0;
 		color: var(--fg-33);
 		flex-shrink: 0;
+	}
+
+	.send-split {
+		position: relative;
+		margin-left: auto;
+		display: inline-flex;
+		align-items: stretch;
+		height: var(--ctrl-h, 36px);
+		border-radius: 9999px;
+		overflow: visible;
+		flex-shrink: 0;
+		background:
+			var(--button-primary-bg) padding-box,
+			var(--glass-shine) border-box;
+		border: 1px solid transparent;
+		box-sizing: border-box;
+	}
+
+	.send-split.is-disabled {
+		opacity: 0.5;
+	}
+
+	.send-split :global(.send-main.alpha-btn.sheet) {
+		margin-left: 0;
+		border-radius: 9999px 0 0 9999px;
+		padding-right: 14px;
+		padding-left: 16px;
+		border: 0;
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		height: 100%;
+		min-height: 0;
+		transform: none;
+	}
+
+	.send-split.is-disabled :global(.send-main.alpha-btn.sheet:disabled),
+	.send-split.is-disabled :global(.send-main.alpha-btn.sheet.disabled) {
+		opacity: 1;
+	}
+
+	.send-split :global(.send-main.alpha-btn.sheet:hover:not(:disabled)),
+	.send-split :global(.send-main.alpha-btn.sheet:active:not(:disabled)) {
+		transform: none;
+		background: color-mix(in srgb, var(--fg) 6%, transparent);
+	}
+
+	.send-divider {
+		width: 1px;
+		align-self: stretch;
+		margin: 0;
+		background: color-mix(in srgb, var(--button-primary-fg, var(--fg)) 22%, transparent);
+		flex-shrink: 0;
+		z-index: 1;
+	}
+
+	.send-schedule {
+		width: 30px;
+		margin: 0;
+		padding: 0 8px 0 6px;
+		border: 0;
+		border-radius: 0 9999px 9999px 0;
+		display: grid;
+		place-items: center;
+		background: transparent;
+		color: color-mix(in srgb, var(--button-primary-fg, var(--fg)) 55%, transparent);
+		cursor: pointer;
+		line-height: 0;
+		box-sizing: border-box;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.send-chevron {
+		display: grid;
+		place-items: center;
+		padding-top: 2px;
+		line-height: 0;
+	}
+
+	.send-schedule:disabled {
+		opacity: 1;
+		cursor: default;
+	}
+
+	.send-schedule:not(:disabled):hover {
+		background: color-mix(in srgb, var(--fg) 6%, transparent);
+	}
+
+	.schedule-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 12px;
+		box-sizing: border-box;
+	}
+
+	.schedule-label {
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--fg-66);
+	}
+
+	.schedule-input {
+		width: 100%;
+		margin: 0;
+		padding: 8px 10px;
+		border: 0;
+		border-radius: 8px;
+		background: var(--fg-8);
+		color: var(--fg);
+		font: inherit;
+		font-size: 0.875rem;
+		box-sizing: border-box;
+	}
+
+	.schedule-opt,
+	.schedule-confirm {
+		width: 100%;
+		padding: 8px 10px;
+		border: 0;
+		border-radius: 8px;
+		background: var(--fg-8);
+		color: var(--fg);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 500;
+		cursor: pointer;
+		text-align: left;
+		box-sizing: border-box;
+	}
+
+	.schedule-confirm {
+		background: var(--button-primary-bg, var(--fg));
+		color: var(--button-primary-fg, var(--bg));
+		text-align: center;
+	}
+
+	.schedule-confirm:disabled,
+	.schedule-opt:disabled {
+		opacity: 0.45;
+		cursor: default;
 	}
 </style>

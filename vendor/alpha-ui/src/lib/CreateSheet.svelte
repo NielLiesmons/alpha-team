@@ -4,21 +4,23 @@
 	import { dragDismiss as dragDismissAction } from './drag-dismiss.js';
 
 	/**
-	 * Create / edit overlay — mobile bottom sheet, desktop centered card.
+	 * Create / edit overlay - mobile bottom sheet, desktop centered card.
 	 * Pass fullscreen for true edge-to-edge mobile (e.g. now-playing).
 	 * Mobile: optional drag-down dismiss (full surface; respects inner scroll).
-	 * Never show a visual drag handle — Alpha design system forbids grabbers on modals/sheets.
+	 * Never show a visual drag handle - Alpha design system forbids grabbers on modals/sheets.
 	 * Content owns title/actions (no extra SheetTopbar row). Pickers use FloatPanel.
 	 */
 	let {
 		open = false,
 		label = 'Create',
 		fullscreen = false,
-		/** Enable drag-down dismiss on mobile (gesture only — no handle UI) */
+		/** ~80% viewport height (publication compose / site-modal scale). */
+		tall = false,
+		/** Enable drag-down dismiss on mobile (gesture only - no handle UI) */
 		dragDismiss = true,
-		/** @deprecated Ignored — creation sheets use content chrome, not a topbar row */
+		/** @deprecated Ignored - creation sheets use content chrome, not a topbar row */
 		showTopbar: _showTopbar = false,
-		/** @deprecated Ignored — drag handles are banned in the design system */
+		/** @deprecated Ignored - drag handles are banned in the design system */
 		showHandle: _showHandle = false,
 		onclose = () => {},
 		onmore: _onmore = undefined,
@@ -68,6 +70,7 @@
 		<div
 			class="sheet"
 			class:fullscreen
+			class:tall
 			transition:sheetSlide
 			use:dragDismissAction={{
 				onclose: close,
@@ -84,7 +87,7 @@
 
 <style>
 	.overlay {
-		/* Full layout viewport — cover safe areas; sheet wrap still tracks visualViewport */
+		/* Full layout viewport - cover safe areas; sheet wrap still tracks visualViewport */
 		position: fixed;
 		inset: 0;
 		z-index: 60;
@@ -125,7 +128,7 @@
 		backdrop-filter: blur(var(--glass-blur));
 		-webkit-backdrop-filter: blur(var(--glass-blur));
 		overflow: visible;
-		/* No top pad — content rows own their inset; never a drag handle.
+		/* No top pad - content rows own their inset; never a drag handle.
 		 * Bottom matches typical 16px side inset under the CTA row. */
 		padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
 		box-sizing: border-box;
@@ -148,6 +151,13 @@
 		background: var(--bg, var(--glass-panel));
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
+	}
+
+	/* Publication compose — ~80% of the visual viewport (site pub-modal scale). */
+	.sheet.tall:not(.fullscreen) {
+		height: min(80%, calc(var(--app-height, 100dvh) * 0.8));
+		max-height: min(80%, calc(var(--app-height, 100dvh) * 0.8), 880px);
+		min-height: min(80%, calc(var(--app-height, 100dvh) * 0.8));
 	}
 
 	.sheet.fullscreen .sheet-inner {
@@ -187,6 +197,14 @@
 			border-bottom: 1px solid var(--glass-border);
 			padding: 0 0 16px;
 			overflow: hidden;
+		}
+
+		.sheet.tall:not(.fullscreen) {
+			width: min(720px, calc(100vw - 7.5rem));
+			max-width: min(720px, calc(100vw - 7.5rem));
+			height: min(80svh, 880px);
+			max-height: min(80svh, 880px);
+			min-height: min(80svh, 880px);
 		}
 
 		.sheet-inner {
