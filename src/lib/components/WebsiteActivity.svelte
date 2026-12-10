@@ -299,7 +299,7 @@
 					<span class="eyebrow count-eyebrow">{t('web.shopRevenue')}</span>
 					<div class="count-value-row">
 						<span class="count-ico rev-ico" aria-hidden="true">
-							<CurrencyMark currency={shopCurrency} size={28} />
+							<CurrencyMark currency={shopCurrency} size={22} />
 						</span>
 						<span class="count-num">{formatAmount(revenueTotal)}</span>
 					</div>
@@ -496,6 +496,9 @@
 
 	.rev-ico {
 		color: var(--accent-2, #ffb237);
+		/* Hug the glyph — no square box padding like SVG icons */
+		width: auto;
+		min-width: 0;
 	}
 
 	.count-num {
@@ -632,9 +635,33 @@
 		.charts-col {
 			border-right: 0;
 		}
+	}
 
+	@media (max-width: 767px) {
 		.counts-row {
-			flex-wrap: wrap;
+			flex-direction: column;
+		}
+
+		.count-item {
+			flex: none;
+			width: 100%;
+			border-right: 0;
+			border-bottom: 1px solid var(--shell-border, var(--fg-8));
+		}
+
+		.count-item:last-child {
+			border-bottom: 0;
+		}
+
+		/* Bleed pill strip to the section edges while keeping the eyebrow padded */
+		.countries-body {
+			padding-left: 0;
+			padding-right: 0;
+		}
+
+		.countries-body :global(.list) {
+			padding-left: 18px;
+			padding-right: 18px;
 		}
 	}
 </style>

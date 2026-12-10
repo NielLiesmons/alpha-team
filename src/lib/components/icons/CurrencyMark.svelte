@@ -27,15 +27,15 @@
 
 <style>
 	.mark {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
+		display: block;
 		flex-shrink: 0;
 		line-height: 1;
 		font-weight: 650;
-		letter-spacing: -0.04em;
+		letter-spacing: 0;
 		font-family: var(--font-sans, Inter, system-ui, sans-serif);
 		color: inherit;
-		min-width: 1em;
+		width: max-content;
+		padding: 0;
+		margin: 0;
 	}
 </style>
