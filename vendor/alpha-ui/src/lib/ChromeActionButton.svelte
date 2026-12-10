@@ -1,10 +1,12 @@
 <script>
 	/**
 	 * Shared top-bar glass action button (Team + Player + marketing overlays).
-	 * Desktop 28×28 radius 10px; mobile 44 round. Glass + --glass-shine.
+	 * Desktop 28×28 radius 10px; mobile 44 round.
+	 * Fill = `--glass` (66% of `--glass-fill` over transparent) + separate `--glass-shine`
+	 * specular hairline — do not paint an opaque underlay behind these.
 	 * Pass `round` to force the round hit target + large Close glyph at any breakpoint
 	 * (publication modals, etc.).
-	 * Pass `size="modal"` for modals / sheets / pub overlays — slightly under page
+	 * Pass `size="modal"` for modals / sheets / pub overlays - slightly under page
 	 * top-bar 44 (`--chrome-modal`), without shrinking page chrome.
 	 * @type {{
 	 *   variant?: 'more' | 'icon',
@@ -75,7 +77,7 @@
 		flex-shrink: 0;
 	}
 
-	/* Scale only — match page topbar (UiShell); no hover color wash. */
+	/* Scale only - match page topbar (UiShell); no hover color wash. */
 	.chrome-btn:hover,
 	.chrome-btn[aria-expanded='true'] {
 		transform: scale(1.06);
@@ -91,7 +93,7 @@
 		height: var(--chrome-icon-desk, 1rem);
 	}
 
-	/* Close (X) / back chevron — see icons/Close + ChevronLeft (+ mobile / .round). */
+	/* Close (X) / back chevron - see icons/Close + ChevronLeft (+ mobile / .round). */
 	.chrome-btn :global(.close-icon),
 	.chrome-btn :global(.close-icon svg),
 	.chrome-btn :global(.back-icon),
@@ -100,7 +102,7 @@
 		height: var(--close-size, 1.125rem);
 	}
 
-	/* ⋮ inside the same glass hit target — keep compact (was briefly oversized). */
+	/* ⋮ inside the same glass hit target - keep compact (was briefly oversized). */
 	.chrome-btn.more-btn :global(svg) {
 		width: var(--chrome-icon-desk, 1rem);
 		height: var(--chrome-icon-desk, 1rem);
@@ -136,7 +138,7 @@
 		height: var(--close-icon-size-mobile, 1.75rem);
 	}
 
-	/* Modals / sheets / pub overlays — under page top-bar 44 */
+	/* Modals / sheets / pub overlays - under page top-bar 44 */
 	.chrome-btn.round.size-modal {
 		width: var(--chrome-modal, 2.25rem);
 		height: var(--chrome-modal, 2.25rem);

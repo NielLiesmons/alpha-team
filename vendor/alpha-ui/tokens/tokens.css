@@ -117,6 +117,7 @@
 	 */
 	--lift: color-mix(in srgb, var(--fg) 6%, var(--bg));
 	--glass-fill: var(--lift);
+	/* Top-bar chrome base fill — 66% only; --glass-shine is independent */
 	--glass: color-mix(in srgb, var(--glass-fill) 66%, transparent);
 	/* Large surfaces (modals / sheets): quiet dark lift - not bright */
 	--glass-panel: color-mix(
