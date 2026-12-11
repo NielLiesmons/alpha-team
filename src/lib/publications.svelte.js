@@ -184,7 +184,7 @@ export function buildPubsFeed() {
 			title: p.title || slug || 'Untitled',
 			bucket,
 			status: 'published',
-			when: p.updated_at || p.published_at,
+			when: p.published_at,
 			preview: p.summary || '',
 			source: 'post',
 			slug: slug || undefined,
@@ -426,7 +426,8 @@ export async function persistScheduleCampaign(id, scheduledAt) {
  *   body_html?: string,
  *   body_markdown?: string,
  *   slug?: string,
- *   image_url?: string
+ *   image_url?: string,
+ *   published_at?: string
  * }} input
  */
 export async function persistCreatePost(input) {
@@ -453,7 +454,7 @@ export async function persistCreatePost(input) {
 /**
  * Update the public website post (no subscriber re-mail).
  * @param {string} idOrSlug
- * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string }} patch
+ * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, published_at?: string, clear_summary?: boolean }} patch
  */
 export async function persistUpdatePost(idOrSlug, patch) {
 	const detail = await updatePost(idOrSlug, patch);

@@ -136,7 +136,8 @@ export function fetchPosts() {
  *   body_html?: string,
  *   body_markdown?: string,
  *   slug?: string,
- *   image_url?: string
+ *   image_url?: string,
+ *   published_at?: string
  * }} input
  */
 export function createPost(input) {
@@ -153,8 +154,9 @@ export function fetchPost(idOrSlug) {
 
 /**
  * Update website post (sets updated_at). Does not re-email subscribers.
+ * Pass `published_at` to edit the public ordering / display date.
  * @param {string} idOrSlug
- * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, clear_summary?: boolean }} patch
+ * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, clear_summary?: boolean, published_at?: string }} patch
  */
 export function updatePost(idOrSlug, patch) {
 	return api(`/v1/projects/${project()}/posts/${encodeURIComponent(idOrSlug)}`, {

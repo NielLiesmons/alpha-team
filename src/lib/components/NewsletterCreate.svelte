@@ -47,6 +47,8 @@
 	let publisherOpen = $state(false);
 	let scheduleOpen = $state(false);
 	let scheduleLocal = $state('');
+	/** datetime-local for public `published_at` (ordering / display date). */
+	let publishDateLocal = $state('');
 	/** @type {HTMLButtonElement | undefined} */
 	let authorBtn = $state();
 	/** @type {HTMLButtonElement | null} */
@@ -170,6 +172,24 @@
 		return text.length > 0;
 	}
 
+	/** @param {string | undefined | null} iso */
+	function toLocalInput(iso) {
+		if (!iso) return '';
+		const d = new Date(iso);
+		if (Number.isNaN(d.getTime())) return '';
+		const pad = (n) => String(n).padStart(2, '0');
+		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+	}
+
+	/** @param {string} local */
+	function fromLocalInput(local) {
+		const s = String(local || '').trim();
+		if (!s) return undefined;
+		const d = new Date(s);
+		if (Number.isNaN(d.getTime())) return undefined;
+		return d.toISOString();
+	}
+
 	$effect(() => {
 		if (!open) {
 			seededFor = null;
@@ -192,6 +212,7 @@
 		publisherOpen = false;
 		scheduleOpen = false;
 		scheduleLocal = '';
+		publishDateLocal = '';
 		audienceId =
 			editingCampaign?.audience_id ||
 			mailSettings.default_audience_id ||
@@ -206,6 +227,7 @@
 			subject = editingPostMeta?.title || '';
 			description = editingPostMeta?.summary || '';
 			body = '';
+			publishDateLocal = toLocalInput(editingPostMeta?.published_at);
 			void (async () => {
 				try {
 					const detail = await loadPostDetail(editingPostSlug);
@@ -217,6 +239,7 @@
 					);
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
+					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
 					await tick();
 				} catch (e) {
 					err = e instanceof Error ? e.message : String(e);
@@ -237,6 +260,7 @@
 			displayNameFromEmail(publisherEmail) ||
 			me.name ||
 			'';
+		publishDateLocal = '';
 		if (editingCampaign?.status === 'sent') saveState = 'published';
 		else if (editingCampaign?.status === 'scheduled') saveState = 'scheduled';
 		else if (editingCampaign) saveState = 'saved';
@@ -272,12 +296,14 @@
 		const nextSubject = subject.trim();
 		const nextBody = body.trim();
 		if (!slug || !nextSubject || !hasBody(nextBody)) return false;
+		const publishedAt = fromLocalInput(publishDateLocal);
 		await persistUpdatePost(slug, {
 			title: nextSubject,
 			summary: description.trim() || undefined,
 			clear_summary: !description.trim(),
 			body_html: nextBody,
-			kind: activeKind || 'blog'
+			kind: activeKind || 'blog',
+			...(publishedAt ? { published_at: publishedAt } : {})
 		});
 		if (editingCampaign && editingCampaign.status !== 'sent') {
 			await persistUpdateCampaign(editingCampaign.id, {
@@ -326,12 +352,14 @@
 			saveState = 'saving';
 			err = '';
 			try {
+				const publishedAt = fromLocalInput(publishDateLocal);
 				await persistCreatePost({
 					title: nextSubject,
 					kind: activeKind,
 					summary: description.trim() || undefined,
 					body_html: nextBody,
-					image_url: imageUrl || undefined
+					image_url: imageUrl || undefined,
+					...(publishedAt ? { published_at: publishedAt } : {})
 				});
 				saveState = 'published';
 				closeComposer();
@@ -376,6 +404,17 @@
 	}
 
 	async function confirmSchedule() {
+		/* Existing site / site-only kinds: chevron edits public publish date. */
+		if (isPublishDatePanel) {
+			if (!publishDateLocal) {
+				err = t('web.publishDateRequired');
+				return;
+			}
+			scheduleOpen = false;
+			await publishNow();
+			return;
+		}
+
 		const when = scheduleLocal ? new Date(scheduleLocal) : null;
 		if (!when || Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
 			err = 'Pick a future date and time.';
@@ -384,12 +423,6 @@
 		const nextSubject = subject.trim();
 		const nextBody = body.trim();
 		if (!nextSubject || !hasBody(nextBody) || busy) return;
-
-		/* Scheduling is campaign-based; site-only edits just update now. */
-		if (isExistingSite && (activeKind === 'post' || activeKind === 'event' || editingPostSlug)) {
-			await publishNow();
-			return;
-		}
 
 		busy = true;
 		err = '';
@@ -431,8 +464,13 @@
 		return Boolean(subject.trim() && hasBody(body));
 	});
 
+	/** Chevron edits publish date for existing / post / event; schedules email for new blogs. */
+	const isPublishDatePanel = $derived(
+		isExistingSite || activeKind === 'post' || activeKind === 'event'
+	);
+
 	const scheduleDisabled = $derived(
-		!canSubmit || isExistingSite || editingCampaign?.status === 'sent'
+		!canSubmit || (!isPublishDatePanel && editingCampaign?.status === 'sent')
 	);
 
 	const authorLabel = $derived(
@@ -566,7 +604,7 @@
 				type="button"
 				class="send-schedule"
 				bind:this={scheduleBtn}
-				aria-label={t('web.schedule')}
+				aria-label={isPublishDatePanel ? t('web.publishDate') : t('web.schedule')}
 				aria-expanded={scheduleOpen}
 				disabled={scheduleDisabled}
 				onclick={() => {
@@ -632,22 +670,49 @@
 	onclose={() => (scheduleOpen = false)}
 >
 	<div class="schedule-panel">
-		<button type="button" class="schedule-opt" onclick={publishNow}>{t('web.publishNow')}</button>
-		<label class="schedule-label" for="pub-schedule-at">{t('web.schedule')}</label>
-		<input
-			id="pub-schedule-at"
-			class="schedule-input"
-			type="datetime-local"
-			bind:value={scheduleLocal}
-		/>
-		<button
-			type="button"
-			class="schedule-confirm"
-			disabled={!scheduleLocal}
-			onclick={() => void confirmSchedule()}
-		>
-			{t('web.scheduleTitle')}
-		</button>
+		{#if isPublishDatePanel}
+			<label class="schedule-label" for="pub-published-at">{t('web.publishDate')}</label>
+			<input
+				id="pub-published-at"
+				class="schedule-input"
+				type="datetime-local"
+				bind:value={publishDateLocal}
+			/>
+			<button
+				type="button"
+				class="schedule-opt"
+				onclick={() => {
+					publishDateLocal = toLocalInput(new Date().toISOString());
+				}}
+			>
+				{t('web.publishDateNow')}
+			</button>
+			<button
+				type="button"
+				class="schedule-confirm"
+				disabled={!publishDateLocal || !canSubmit}
+				onclick={() => void confirmSchedule()}
+			>
+				{isExistingSite ? t('pub.updateOnSite') : t('web.publish')}
+			</button>
+		{:else}
+			<button type="button" class="schedule-opt" onclick={publishNow}>{t('web.publishNow')}</button>
+			<label class="schedule-label" for="pub-schedule-at">{t('web.schedule')}</label>
+			<input
+				id="pub-schedule-at"
+				class="schedule-input"
+				type="datetime-local"
+				bind:value={scheduleLocal}
+			/>
+			<button
+				type="button"
+				class="schedule-confirm"
+				disabled={!scheduleLocal}
+				onclick={() => void confirmSchedule()}
+			>
+				{t('web.scheduleTitle')}
+			</button>
+		{/if}
 	</div>
 </FloatPanel>
 
