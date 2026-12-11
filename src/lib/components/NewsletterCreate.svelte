@@ -32,6 +32,7 @@
 	import { activePerson, displayNameFromEmail } from '$lib/actor.svelte.js';
 	import { members } from '$lib/members.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
+	import { htmlToMarkdown } from '$lib/note-text.js';
 	import { closeComposer, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 
@@ -146,23 +147,6 @@
 		return t('pub.newLetter');
 	});
 
-	/** @param {string} md */
-	function mdToEditorHtml(md) {
-		const text = String(md || '').trim();
-		if (!text) return '';
-		if (/<[a-z][\s\S]*>/i.test(text)) return text;
-		return text
-			.split(/\n\n+/)
-			.map(
-				(p) =>
-					`<p>${p
-						.replace(/&/g, '&amp;')
-						.replace(/</g, '&lt;')
-						.replace(/\n/g, '<br>')}</p>`
-			)
-			.join('');
-	}
-
 	/** @param {string} html */
 	function hasBody(html) {
 		const text = String(html || '')
@@ -235,13 +219,13 @@
 					subject = meta?.title_en || meta?.title || subject;
 					/* Prefer EN fields — live Niel (and EN locales) read summary_en / body_en. */
 					description = meta?.summary_en || meta?.summary || description || '';
-					body = mdToEditorHtml(
+					/* Raw MD/HTML — NoteEditor.toEditorDoc parses ## / lists / paste MD. */
+					body =
 						detail?.body_markdown_en ||
-							detail?.body_html ||
-							detail?.body_markdown ||
-							detail?.body ||
-							''
-					);
+						detail?.body_markdown ||
+						detail?.body_html ||
+						detail?.body ||
+						'';
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
@@ -306,7 +290,8 @@
 			title: nextSubject,
 			summary: description.trim() || undefined,
 			clear_summary: !description.trim(),
-			body_html: nextBody,
+			/* Store Markdown directly — avoids API whitespace-crushing HTML→MD. */
+			body_markdown: htmlToMarkdown(nextBody),
 			kind: activeKind || 'blog',
 			...(publishedAt ? { published_at: publishedAt } : {})
 		});
@@ -362,7 +347,7 @@
 					title: nextSubject,
 					kind: activeKind,
 					summary: description.trim() || undefined,
-					body_html: nextBody,
+					body_markdown: htmlToMarkdown(nextBody),
 					image_url: imageUrl || undefined,
 					...(publishedAt ? { published_at: publishedAt } : {})
 				});

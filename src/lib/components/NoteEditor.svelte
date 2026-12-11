@@ -15,7 +15,7 @@
 		clipboardHtmlIsRich,
 		looksLikeMarkdown,
 		markdownToHtml,
-		noteLooksLikeHtml
+		toEditorDoc
 	} from '$lib/note-text.js';
 
 	/** @typedef {{ id: string, label: string, group?: string, run: (ed: Editor) => void }} SlashItem */
@@ -47,21 +47,6 @@
 
 	/** @type {{ open: boolean, top: number, left: number, query: string, from: number } | null} */
 	let slash = $state(null);
-
-	/** @param {string} raw */
-	function toDoc(raw) {
-		if (!raw) return '';
-		if (noteLooksLikeHtml(raw)) return raw;
-		if (looksLikeMarkdown(raw)) return markdownToHtml(raw);
-		const escaped = raw
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;');
-		return escaped
-			.split(/\n\n+/)
-			.map((block) => `<p>${block.replace(/\n/g, '<br>')}</p>`)
-			.join('');
-	}
 
 	/**
 	 * Prefer Markdown when plain text looks like MD.
@@ -267,7 +252,7 @@
 					showOnlyCurrent: true
 				})
 			],
-			content: toDoc(value),
+			content: toEditorDoc(value),
 			editorProps: {
 				attributes: {
 					class: 'note-prose'
@@ -322,7 +307,7 @@
 	});
 
 	$effect(() => {
-		const next = toDoc(value);
+		const next = toEditorDoc(value);
 		if (!editor || editor.isDestroyed) return;
 		if (editor.isFocused) return;
 		if (editor.getHTML() === next) return;

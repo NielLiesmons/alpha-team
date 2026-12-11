@@ -27,6 +27,7 @@
 	import { selectEntity, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 	import { sitePublicationUrl } from '$lib/site-pubs.js';
+	import { htmlToMarkdown } from '$lib/note-text.js';
 
 	/** @type {{ campaignId?: string | null, postSlug?: string | null }} */
 	let { campaignId = null, postSlug = null } = $props();
@@ -121,17 +122,6 @@
 		return rows;
 	});
 
-	/** @param {string} md */
-	function mdToEditorHtml(md) {
-		const raw = String(md || '');
-		if (!raw.trim()) return '';
-		if (/<[a-z][\s\S]*>/i.test(raw)) return raw;
-		return raw
-			.split(/\n\n+/)
-			.map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`)
-			.join('');
-	}
-
 	$effect(() => {
 		const key = `${campaignId || ''}:${postSlug || ''}`;
 		if (!key || key === ':') return;
@@ -170,7 +160,7 @@
 					const meta = detail?.meta ?? detail;
 					subject = meta?.title || subject;
 					description = meta?.summary_en || meta?.summary || description || '';
-					body = mdToEditorHtml(detail?.body_markdown || '');
+					body = detail?.body_markdown_en || detail?.body_markdown || detail?.body_html || '';
 					await tick();
 				} catch (e) {
 					err = e instanceof Error ? e.message : String(e);
@@ -245,7 +235,7 @@
 				title: nextSubject,
 				summary: description.trim() || undefined,
 				clear_summary: !description.trim(),
-				body_html: nextBody
+				body_markdown: htmlToMarkdown(nextBody)
 			});
 			saveState = 'published';
 		} catch (e) {
