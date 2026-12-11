@@ -464,8 +464,10 @@ export async function persistUpdatePost(idOrSlug, patch) {
 	const row = {
 		id: meta?.id || slug,
 		slug,
-		title: meta?.title || '',
-		summary: meta?.summary || '',
+		title: meta?.title_en || meta?.title || '',
+		summary: meta?.summary_en || meta?.summary || '',
+		summary_en: meta?.summary_en || meta?.summary || '',
+		title_en: meta?.title_en || meta?.title || '',
 		published_at: meta?.published_at,
 		updated_at: meta?.updated_at,
 		kind: meta?.kind || 'blog'

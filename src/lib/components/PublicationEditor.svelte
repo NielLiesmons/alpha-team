@@ -169,7 +169,7 @@
 					const detail = await loadPostDetail(postSlug);
 					const meta = detail?.meta ?? detail;
 					subject = meta?.title || subject;
-					description = meta?.summary || description || '';
+					description = meta?.summary_en || meta?.summary || description || '';
 					body = mdToEditorHtml(detail?.body_markdown || '');
 					await tick();
 				} catch (e) {

@@ -224,18 +224,23 @@
 			pubKind = k === 'post' || k === 'event' ? k : 'blog';
 			publisherEmail = me.email || '';
 			publisherName = me.name || displayNameFromEmail(me.email) || '';
-			subject = editingPostMeta?.title || '';
-			description = editingPostMeta?.summary || '';
+			subject = editingPostMeta?.title_en || editingPostMeta?.title || '';
+			description = editingPostMeta?.summary_en || editingPostMeta?.summary || '';
 			body = '';
 			publishDateLocal = toLocalInput(editingPostMeta?.published_at);
 			void (async () => {
 				try {
 					const detail = await loadPostDetail(editingPostSlug);
 					const meta = detail?.meta ?? detail;
-					subject = meta?.title || subject;
-					description = meta?.summary || description || '';
+					subject = meta?.title_en || meta?.title || subject;
+					/* Prefer EN fields — live Niel (and EN locales) read summary_en / body_en. */
+					description = meta?.summary_en || meta?.summary || description || '';
 					body = mdToEditorHtml(
-						detail?.body_html || detail?.body_markdown || detail?.body || ''
+						detail?.body_markdown_en ||
+							detail?.body_html ||
+							detail?.body_markdown ||
+							detail?.body ||
+							''
 					);
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
