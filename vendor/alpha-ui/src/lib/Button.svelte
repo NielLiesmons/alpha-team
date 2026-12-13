@@ -167,6 +167,15 @@
 		transform: translate(-50%, -50%);
 	}
 
+	/* Metal / dark-fill primaries: follow-circle uses CTA label color (bright), not page --fg */
+	.alpha-btn.primary::before {
+		background: radial-gradient(
+			circle,
+			color-mix(in srgb, var(--button-primary-fg, var(--fg, var(--ink))) 42%, transparent) 0%,
+			transparent 70%
+		);
+	}
+
 	.alpha-btn.primary:hover:not(:disabled):not(.disabled),
 	.alpha-btn.glass:hover:not(:disabled):not(.disabled) {
 		transform: scale(var(--btn-hover-scale));

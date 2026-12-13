@@ -336,7 +336,8 @@
 	 *   --glass          light-gray frost → comment FABs, modal chrome, top-bar pills
 	 *   --nav-selected   white glass → Team nav selected + segmented .on chips
 	 *   --nav-glass      white frost → marketing SiteNav bar (Bley)
-	 *   --glass-cta-fill opaque white → primary CTAs only
+	 *   --glass-cta-fill opaque white → nav selected + segmented chips
+	 *   --button-primary-* dark metal → actual PrimaryButtons (not glass/selectors)
 	 */
 	--lift: color-mix(in srgb, #ffffff 10%, var(--bg));
 	--glass-fill: var(--lift);
@@ -383,11 +384,15 @@
 	--scrim: color-mix(in srgb, var(--fg) 42%, transparent);
 	--shadow: color-mix(in srgb, var(--fg-raw) 14%, transparent);
 	--shadow-strong: color-mix(in srgb, var(--fg-raw) 22%, transparent);
-	/* Light primary = same glass fill + shine stack as chrome CTAs */
-	--button-primary-bg: linear-gradient(var(--glass-cta-fill), var(--glass-cta-fill));
-	/* No full-bg darken on hover — only the cursor-follow circle */
+	/* Actual CTAs: same dark metal as dark theme (selectors keep --glass-cta-fill) */
+	--button-primary-bg: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--bg-raw) 16%, #2e2e2e) 0%,
+		color-mix(in srgb, var(--bg-raw) 11%, #242424) 100%
+	);
 	--button-primary-bg-hover: var(--button-primary-bg);
-	--button-shine-opacity: 0.42;
+	--button-primary-fg: var(--bg-raw);
+	--button-shine-opacity: 1;
 	--ink: var(--fg);
 	--ink83: var(--fg-83);
 	--ink66: var(--fg-66);
@@ -599,11 +604,13 @@ html .theme-light {
 	--box-plate: color-mix(in srgb, #000000 6%, #f8f8f8);
 	--scrim: color-mix(in srgb, #000000 42%, transparent);
 	--button-primary-bg: linear-gradient(
-		color-mix(in srgb, #ffffff 80%, #f8f8f8),
-		color-mix(in srgb, #ffffff 80%, #f8f8f8)
+		180deg,
+		color-mix(in srgb, #f8f8f8 16%, #2e2e2e) 0%,
+		color-mix(in srgb, #f8f8f8 11%, #242424) 100%
 	);
 	--button-primary-bg-hover: var(--button-primary-bg);
-	--button-shine-opacity: 0.42;
+	--button-primary-fg: #f8f8f8;
+	--button-shine-opacity: 1;
 	--white: #000000;
 	--white83: color-mix(in srgb, #000000 83%, transparent);
 	--white66: color-mix(in srgb, #000000 75%, transparent);
