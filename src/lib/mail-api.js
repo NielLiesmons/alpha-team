@@ -218,6 +218,18 @@ export function deletePost(idOrSlug) {
 }
 
 /**
+ * Pin exactly one publication to the first spot on the public site (`null` clears).
+ * @param {string | null} slug
+ * @returns {Promise<{ project: string, pinned_slug?: string | null }>}
+ */
+export function setPinnedPost(slug) {
+	return api(`/v1/projects/${project()}/pinned`, {
+		method: 'PUT',
+		body: JSON.stringify({ slug: slug || null })
+	});
+}
+
+/**
  * @param {{
  *   subject: string,
  *   body: string,

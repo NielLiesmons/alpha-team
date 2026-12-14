@@ -14,6 +14,7 @@
 	import UnreadDot from './icons/UnreadDot.svelte';
 	import Reply from './icons/Reply.svelte';
 	import ReplyAll from './icons/ReplyAll.svelte';
+	import Pin from './icons/Pin.svelte';
 	import Share from './icons/Share.svelte';
 	import Trash from './icons/Trash.svelte';
 	import { activePerson, displayNameFromEmail } from '$lib/actor.svelte.js';
@@ -23,7 +24,9 @@
 		mailSettings,
 		persistDeleteCampaign,
 		persistDeletePost,
+		persistPinnedPost,
 		persistSendCampaign,
+		pinnedSlug,
 		publicPosts
 	} from '$lib/publications.svelte.js';
 	import {
@@ -418,8 +421,17 @@
 				fileEntry
 		)
 	);
+	const pinTargetSlug = $derived(
+		pubPost?.slug
+			? String(pubPost.slug)
+			: newsletter?.post_slug
+				? String(newsletter.post_slug)
+				: ''
+	);
+	const canPin = $derived(Boolean(pinTargetSlug));
+	const isPinned = $derived(Boolean(pinTargetSlug && pinnedSlug.value === pinTargetSlug));
 	const showMoreMenu = $derived(
-		Boolean(canDelete || canShare || canComposerEdit || mailMsg)
+		Boolean(canDelete || canShare || canComposerEdit || canPin || mailMsg)
 	);
 
 	const typeLabel = $derived.by(() => {
@@ -704,6 +716,16 @@
 			await navigator.clipboard.writeText(url);
 		} catch {
 			window.prompt(t('invite.copyLink'), url);
+		}
+	}
+
+	async function togglePinCurrent() {
+		menuOpen = false;
+		if (!pinTargetSlug) return;
+		try {
+			await persistPinnedPost(isPinned ? null : pinTargetSlug);
+		} catch (e) {
+			alert(e instanceof Error ? e.message : String(e));
 		}
 	}
 
@@ -1055,6 +1077,12 @@
 						<button type="button" class="alpha-popover-item dropdown-item" role="menuitem" onclick={editCurrent}>
 							<span class="alpha-popover-ico"><Pen size={13} /></span>
 							<span class="alpha-popover-label">{t('common.edit')}</span>
+						</button>
+					{/if}
+					{#if canPin}
+						<button type="button" class="alpha-popover-item dropdown-item" role="menuitem" onclick={() => void togglePinCurrent()}>
+							<span class="alpha-popover-ico"><Pin size={14} /></span>
+							<span class="alpha-popover-label">{isPinned ? t('pub.unpinFromSite') : t('pub.pinToSite')}</span>
 						</button>
 					{/if}
 					{#if canDelete}

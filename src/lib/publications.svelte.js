@@ -27,6 +27,7 @@ import {
 	saveMailSettings,
 	scheduleCampaign,
 	sendCampaign,
+	setPinnedPost,
 	updatePost
 } from './mail-api.js';
 import { space } from './sections.js';
@@ -40,6 +41,9 @@ export const audiences = $state([]);
 
 /** @type {any[]} */
 export const publicPosts = $state([]);
+
+/** Slug pinned first on the public website (`''` when none). */
+export const pinnedSlug = $state({ value: '' });
 
 /** Site mail branding defaults - match alpha-api `MailBranding::default`. */
 export const defaultMailBranding = {
@@ -142,7 +146,8 @@ export const moderationComments = $state([]);
  *   campaignId?: string,
  *   slug?: string,
  *   siteUrl?: string,
- *   updatedAt?: string
+ *   updatedAt?: string,
+ *   pinned?: boolean
  * }} PubsFeedItem
  */
 
@@ -152,6 +157,7 @@ export function buildPubsFeed() {
 	const out = [];
 	/** @type {Set<string>} */
 	const claimedSlugs = new Set();
+	const pin = String(pinnedSlug.value || '');
 	for (const c of campaigns) {
 		const slug = c.post_slug ? String(c.post_slug) : '';
 		if (slug) claimedSlugs.add(slug);
@@ -168,7 +174,8 @@ export function buildPubsFeed() {
 			source: 'campaign',
 			campaignId: c.id,
 			slug: slug || undefined,
-			siteUrl: slug ? sitePublicationUrl(slug) : undefined
+			siteUrl: slug ? sitePublicationUrl(slug) : undefined,
+			pinned: Boolean(slug && pin && slug === pin)
 		});
 	}
 
@@ -189,11 +196,14 @@ export function buildPubsFeed() {
 			source: 'post',
 			slug: slug || undefined,
 			siteUrl: slug ? sitePublicationUrl(slug) : undefined,
-			updatedAt: p.updated_at ? String(p.updated_at) : undefined
+			updatedAt: p.updated_at ? String(p.updated_at) : undefined,
+			pinned: Boolean(slug && pin && slug === pin)
 		});
 	}
 
 	out.sort((a, b) => {
+		if (a.pinned && !b.pinned) return -1;
+		if (!a.pinned && b.pinned) return 1;
 		const ta = a.when ? Date.parse(String(a.when)) : 0;
 		const tb = b.when ? Date.parse(String(b.when)) : 0;
 		return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
@@ -218,6 +228,7 @@ export async function refreshPublications() {
 		applyMailSettings(settings);
 		campaigns.splice(0, campaigns.length, ...(list.items || []));
 		publicPosts.splice(0, publicPosts.length, ...(posts.items || []));
+		pinnedSlug.value = posts.pinned_slug ? String(posts.pinned_slug) : '';
 		moderationComments.splice(0, moderationComments.length, ...(mod.items || []));
 		pendingComments.splice(
 			0,
@@ -478,6 +489,18 @@ export async function persistUpdatePost(idOrSlug, patch) {
 }
 
 /**
+ * Pin (or unpin) a publication as the first item on the public website.
+ * Only one pin is allowed — pinning another replaces the previous.
+ * @param {string | null} slug
+ */
+export async function persistPinnedPost(slug) {
+	const next = slug ? String(slug) : null;
+	const res = await setPinnedPost(next);
+	pinnedSlug.value = res?.pinned_slug ? String(res.pinned_slug) : '';
+	return pinnedSlug.value;
+}
+
+/**
  * Delete a public site post (blog / post / event).
  * @param {string} idOrSlug
  */
@@ -488,6 +511,7 @@ export async function persistDeletePost(idOrSlug) {
 		const p = publicPosts[i];
 		if (p.slug === key || p.id === key) publicPosts.splice(i, 1);
 	}
+	if (pinnedSlug.value === key) pinnedSlug.value = '';
 	/* Clear linked campaign post_slug locally */
 	for (const c of campaigns) {
 		if (c.post_slug === key) c.post_slug = null;
@@ -509,6 +533,7 @@ export async function persistDeleteCampaign(id, opts = {}) {
 		for (let i = publicPosts.length - 1; i >= 0; i--) {
 			if (publicPosts[i].slug === slug) publicPosts.splice(i, 1);
 		}
+		if (pinnedSlug.value === slug) pinnedSlug.value = '';
 	}
 }
 

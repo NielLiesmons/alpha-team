@@ -8,12 +8,15 @@
 	import FeedSkeleton from '$lib/components/FeedSkeleton.svelte';
 	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
 	import MoreDots from '$lib/components/icons/MoreDots.svelte';
+	import Pin from '$lib/components/icons/Pin.svelte';
 	import PubKind from '$lib/components/icons/PubKind.svelte';
 	import {
 		buildPubsFeed,
 		campaigns,
 		persistDeleteCampaign,
 		persistDeletePost,
+		persistPinnedPost,
+		pinnedSlug,
 		pubsUi,
 		refreshPublications
 	} from '$lib/publications.svelte.js';
@@ -149,10 +152,27 @@
 		}
 	}
 
+	/** @param {ReturnType<typeof buildPubsFeed>[number]} item */
+	async function togglePinItem(item) {
+		const slug = item.slug ? String(item.slug) : '';
+		if (!slug) return;
+		actionBusy = true;
+		try {
+			const next = pinnedSlug.value === slug ? null : slug;
+			await persistPinnedPost(next);
+		} catch (e) {
+			alert(e instanceof Error ? e.message : String(e));
+		} finally {
+			actionBusy = false;
+		}
+	}
+
 	const menuItems = $derived.by(() => {
+		locale.value;
 		const item = menuItem;
 		if (!item) return [];
-		return [
+		/** @type {{ id?: string, label: string, danger?: boolean, disabled?: boolean, icon?: import('svelte').Component<any>, onclick?: () => void }[]} */
+		const items = [
 			{
 				id: 'edit',
 				label: t('common.edit'),
@@ -160,18 +180,32 @@
 					closeRowMenu();
 					editItem(item);
 				}
-			},
-			{
-				id: 'delete',
-				label: t('common.delete'),
-				danger: true,
+			}
+		];
+		if (item.slug) {
+			const isPinned = pinnedSlug.value === item.slug;
+			items.push({
+				id: 'pin',
+				label: isPinned ? t('pub.unpinFromSite') : t('pub.pinToSite'),
+				icon: Pin,
 				disabled: actionBusy,
 				onclick: () => {
 					closeRowMenu();
-					void deleteItem(item);
+					void togglePinItem(item);
 				}
+			});
+		}
+		items.push({
+			id: 'delete',
+			label: t('common.delete'),
+			danger: true,
+			disabled: actionBusy,
+			onclick: () => {
+				closeRowMenu();
+				void deleteItem(item);
 			}
-		];
+		});
+		return items;
 	});
 </script>
 
@@ -229,6 +263,11 @@
 								<PubKind kind={item.bucket} size={18} />
 							</span>
 							<span class="pub-title">{item.title || t('common.untitled')}</span>
+							{#if item.pinned}
+								<span class="pin-mark" title={t('pub.pinnedOnSite')} aria-label={t('pub.pinnedOnSite')}>
+									<Pin size={13} />
+								</span>
+							{/if}
 							<button
 								type="button"
 								class="more"
@@ -396,6 +435,13 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.pin-mark {
+		flex-shrink: 0;
+		display: grid;
+		place-items: center;
+		color: var(--fg-66);
 	}
 
 	.more {
