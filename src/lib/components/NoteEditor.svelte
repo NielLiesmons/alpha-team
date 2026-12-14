@@ -54,9 +54,32 @@
 	/** @type {{ open: boolean, top: number, left: number, query: string, from: number, active: number } | null} */
 	let slash = $state(null);
 
-	/** Floating + on the empty focused line. */
-	/** @type {{ top: number, left: number } | null} */
+	/** Floating + after the placeholder on the empty focused line. */
+	/** @type {{ top: number, left: number, size: number } | null} */
 	let plusPos = $state(null);
+
+	/** Width of the placeholder copy in prose metrics (for parking + after it). */
+	function measurePlaceholderWidth() {
+		const label = String(placeholder || '').trim();
+		if (!label || typeof document === 'undefined') return 0;
+		const probe = document.createElement('span');
+		probe.textContent = label;
+		probe.setAttribute('aria-hidden', 'true');
+		probe.style.cssText = [
+			'position:absolute',
+			'visibility:hidden',
+			'pointer-events:none',
+			'white-space:nowrap',
+			'font-family:Inter,var(--font),system-ui,sans-serif',
+			'font-size:0.9375rem',
+			'font-weight:400',
+			'letter-spacing:normal'
+		].join(';');
+		(wrapEl || document.body).appendChild(probe);
+		const w = probe.getBoundingClientRect().width;
+		probe.remove();
+		return w;
+	}
 
 	/**
 	 * Prefer Markdown when plain text looks like MD.
@@ -118,12 +141,15 @@
 				plusPos = null;
 				return;
 			}
-			/* Sit on the same line as the placeholder — left of the caret, no gutter column. */
-			const lineMid = coords.top - hostRect.top + (coords.bottom - coords.top) / 2;
+			const lineH = Math.max(16, coords.bottom - coords.top);
+			const lineMid = coords.top - hostRect.top + lineH / 2;
 			const caretLeft = coords.left - hostRect.left;
+			const gap = 8;
+			const after = caretLeft + measurePlaceholderWidth() + gap;
 			plusPos = {
 				top: lineMid,
-				left: Math.max(0, caretLeft)
+				left: Math.max(0, after),
+				size: lineH
 			};
 		} catch {
 			plusPos = null;
@@ -441,6 +467,8 @@
 				class="line-plus"
 				style:top="{plusPos.top}px"
 				style:left="{plusPos.left}px"
+				style:width="{plusPos.size}px"
+				style:height="{plusPos.size}px"
 				aria-label={t('notes.insertMedia')}
 				tabindex="-1"
 				onmousedown={(e) => {
@@ -448,10 +476,17 @@
 					openMediaPicker();
 				}}
 			>
-				<span aria-hidden="true">+</span>
+				<svg class="line-plus-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path
+						d="M8 3.25v9.5M3.25 8h9.5"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+					/>
+				</svg>
 			</button>
 		{/if}
-		<div class="host" class:plus-line={Boolean(plusPos)} bind:this={host}></div>
+		<div class="host" bind:this={host}></div>
 		{#if slash?.open && filteredSlash.length}
 			<div
 				class="slash-menu alpha-popover alpha-popover-multi"
@@ -514,17 +549,9 @@
 		min-height: inherit;
 	}
 
-	/* Indent only the placeholder copy so + sits on the same line — never shift typed body. */
-	.host.plus-line :global(.ProseMirror p.is-empty::before),
-	.host.plus-line :global(.ProseMirror p.is-editor-empty::before) {
-		padding-left: 1.5rem;
-	}
-
 	.line-plus {
 		position: absolute;
 		z-index: 5;
-		width: 1.125rem;
-		height: 1.125rem;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -532,19 +559,24 @@
 		display: grid;
 		place-items: center;
 		transform: translateY(-50%);
-		background: color-mix(in srgb, var(--fg) 8%, transparent);
-		color: var(--fg-33);
-		font: inherit;
-		font-size: 0.875rem;
-		font-weight: 500;
+		background: var(--fg-8);
+		color: var(--fg-66);
 		line-height: 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
+		box-sizing: border-box;
+	}
+
+	.line-plus-ico {
+		display: block;
+		width: 62%;
+		height: 62%;
+		/* Optical center — same chrome plus as list Create */
 	}
 
 	.line-plus:hover {
 		transform: translateY(-50%) scale(1.06);
-		color: var(--fg-66);
+		color: var(--fg);
 	}
 
 	.slash-menu {
