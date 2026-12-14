@@ -31,21 +31,21 @@ import { parentDomain } from './space-host.js';
 
 /**
  * Per-site surfaces (Mail-style nav children under Websites).
- * Opened via selectEntity('pubs', selectionId). Dashboard spans list+detail.
+ * Each child is a real sub-route; selectionId stays the internal pubs id.
  * @type {{ href: string, selectionId: string, labelKey: string, icon: string, createKind?: string }[]}
  */
 export const websiteChildren = [
 	{ href: '/website', selectionId: 'dashboard', labelKey: 'nav.dashboard', icon: 'chat' },
 	{
-		href: '/website',
+		href: '/website/publications',
 		selectionId: 'hub',
 		labelKey: 'nav.publications',
 		icon: 'publications',
 		createKind: 'newsletter'
 	},
-	{ href: '/website', selectionId: 'audiences', labelKey: 'nav.audiences', icon: 'mail' },
-	{ href: '/website', selectionId: 'content', labelKey: 'nav.content', icon: 'website' },
-	{ href: '/website', selectionId: 'shop', labelKey: 'nav.shop', icon: 'shop' }
+	{ href: '/website/audiences', selectionId: 'audiences', labelKey: 'nav.audiences', icon: 'mail' },
+	{ href: '/website/content', selectionId: 'content', labelKey: 'nav.content', icon: 'website' },
+	{ href: '/website/shop', selectionId: 'shop', labelKey: 'nav.shop', icon: 'shop' }
 ];
 
 /**

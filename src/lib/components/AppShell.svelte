@@ -54,6 +54,12 @@
 	import { chatUi } from '$lib/chat.svelte.js';
 	import { sectionForPath } from '$lib/drive/change-summary.svelte.js';
 	import { mailUi } from '$lib/mail.svelte.js';
+	import {
+		mailFolderFromPath,
+		mailPathForFolder,
+		websitePathForSurface,
+		websiteSurfaceFromPath
+	} from '$lib/section-routes.js';
 	import { isSectionSyncing } from '$lib/sync-progress.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 	import ListTitleChrome from '@alpha/ui/ListTitleChrome.svelte';
@@ -172,7 +178,9 @@
 		}
 		if (path.startsWith('/website') || path.startsWith('/publications')) {
 			/* Content-type filter for Publications hub (not Dashboard). */
+			const surface = websiteSurfaceFromPath(path);
 			const onPubsHub =
+				surface === 'hub' ||
 				(ui.selection?.kind === 'pubs' && String(ui.selection.id || '') === 'hub') ||
 				ui.selection?.kind === 'newsletter' ||
 				ui.selection?.kind === 'welcome';
@@ -235,8 +243,10 @@
 		};
 	}
 
-	/** Active Website child id (dashboard / hub / audiences / …). */
+	/** Active Website child id (dashboard / hub / audiences / …). Prefer path. */
 	function websiteChildActiveId() {
+		const fromPath = websiteSurfaceFromPath(path);
+		if (fromPath) return fromPath;
 		const sel = ui.selection;
 		if (sel?.kind === 'pubs') return String(sel.id || 'dashboard');
 		if (sel?.kind === 'newsletter' || sel?.kind === 'welcome') return 'hub';
@@ -263,12 +273,13 @@
 		locale.value;
 		if (item.href === '/mail') {
 			mailView.folder;
+			const activeFolder = mailFolderFromPath(path) || mailView.folder;
 			return {
 				...labeled,
 				children: MAIL_FOLDERS.map((id) => ({
 					id,
 					label: mailFolderLabel(id),
-					active: mailView.folder === id
+					active: activeFolder === id
 				}))
 			};
 		}
@@ -425,7 +436,9 @@
 	const photosList = $derived(path.startsWith('/photos'));
 	/** Website Dashboard fills list+detail (studio grid insights). */
 	const websiteDashboard = $derived(
-		websiteOpen && ui.selection?.kind === 'pubs' && ui.selection?.id === 'dashboard'
+		websiteOpen &&
+			(websiteSurfaceFromPath(path) === 'dashboard' ||
+				(ui.selection?.kind === 'pubs' && ui.selection?.id === 'dashboard'))
 	);
 	/** Planning / Photos / Website Dashboard fill list+detail columns. */
 	const wideList = $derived(planningList || photosList || websiteDashboard);
@@ -516,11 +529,17 @@
 		/* Clear before goto so detail never keeps Chat activity on Mail/Photos. */
 		forceClearSelection();
 		/* Fresh entry to Mail always lands on In / Out; in-section folder picks keep state. */
-		if (href === '/mail' && !path.startsWith('/mail')) setMailFolder('mailbox');
-		/* Websites lands on Dashboard (wide list+detail). */
-		if (href === '/website' || href.startsWith('/website')) {
-			void goto('/website', { replaceState: replace }).then(() =>
-				selectEntity('pubs', 'dashboard')
+		if (href === '/mail' || href.startsWith('/mail/')) {
+			const folder = mailFolderFromPath(href) || 'mailbox';
+			setMailFolder(folder);
+			void goto(mailPathForFolder(folder), { replaceState: replace });
+			return;
+		}
+		/* Website parent → dashboard; deep website hrefs keep their surface. */
+		if (href === '/website' || href.startsWith('/website/') || href.startsWith('/publications')) {
+			const surface = websiteSurfaceFromPath(href) || 'dashboard';
+			void goto(websitePathForSurface(surface), { replaceState: replace }).then(() =>
+				selectEntity('pubs', surface)
 			);
 			return;
 		}
@@ -544,11 +563,7 @@
 		else if (kind === 'project') go('/projects');
 		else if (kind === 'note') go('/notes');
 		else if (kind === 'newsletter') {
-			if (path.startsWith('/website')) {
-				selectEntity('pubs', 'hub');
-			} else {
-				void goto('/website').then(() => selectEntity('pubs', 'hub'));
-			}
+			go('/website/publications');
 		} else if (kind === 'mail') go('/mail');
 		else if (
 			kind === 'ledger' ||
@@ -596,20 +611,11 @@
 	 */
 	function onNavChild(parentHref, childId) {
 		if (parentHref === '/mail') {
-			setMailFolder(/** @type {import('$lib/mail-view.svelte.js').MailFolder} */ (childId));
-			/* Keep top-bar Archive filter in sync with the archive folder. */
-			if (childId === 'archive') ui.listFilter = 'archived';
-			else if (ui.listFilter === 'archived') ui.listFilter = 'all';
-			if (!path.startsWith('/mail')) go('/mail');
+			go(mailPathForFolder(childId));
 			return;
 		}
 		if (parentHref === '/website') {
-			const id = String(childId || 'dashboard');
-			if (!path.startsWith('/website')) {
-				void goto('/website').then(() => selectEntity('pubs', id));
-			} else {
-				selectEntity('pubs', id);
-			}
+			go(websitePathForSurface(String(childId || 'dashboard')));
 		}
 	}
 
@@ -659,10 +665,12 @@
 	onGroupPlus={onGroupPlus}
 	onFilterChange={(id) => {
 		ui.listFilter = id;
-		/* Mail Archive filter ↔ archive folder (JMAP role). */
+		/* Mail Archive filter ↔ archive folder route. */
 		if (path.startsWith('/mail')) {
-			if (id === 'archived') setMailFolder('archive');
-			else if (mailView.folder === 'archive') setMailFolder('mailbox');
+			if (id === 'archived') go('/mail/archive');
+			else if (mailView.folder === 'archive' || mailFolderFromPath(path) === 'archive') {
+				go('/mail');
+			}
 		}
 	}}
 	onRefresh={() => refreshCurrentSectionDrive()}

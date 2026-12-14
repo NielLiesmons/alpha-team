@@ -26,6 +26,10 @@ var SHELL_PATHS = [
 	'/',
 	'/chat',
 	'/mail',
+	'/mail/drafts',
+	'/mail/archive',
+	'/mail/junk',
+	'/mail/trash',
 	'/drive',
 	'/photos',
 	'/projects',
@@ -34,6 +38,10 @@ var SHELL_PATHS = [
 	'/entreprises',
 	'/planning',
 	'/website',
+	'/website/publications',
+	'/website/audiences',
+	'/website/content',
+	'/website/shop',
 	'/settings'
 ];
 /** Kit runtime env + version - not in workbox precache; required for offline boot. */
