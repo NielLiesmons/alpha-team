@@ -118,9 +118,12 @@
 				plusPos = null;
 				return;
 			}
+			/* Sit on the same line as the placeholder — left of the caret, no gutter column. */
+			const lineMid = coords.top - hostRect.top + (coords.bottom - coords.top) / 2;
+			const caretLeft = coords.left - hostRect.left;
 			plusPos = {
-				top: coords.top - hostRect.top + (coords.bottom - coords.top) / 2,
-				left: 0
+				top: lineMid,
+				left: Math.max(0, caretLeft)
 			};
 		} catch {
 			plusPos = null;
@@ -448,7 +451,7 @@
 				<span aria-hidden="true">+</span>
 			</button>
 		{/if}
-		<div class="host" class:with-plus={Boolean(plusPos)} bind:this={host}></div>
+		<div class="host" class:plus-line={Boolean(plusPos)} bind:this={host}></div>
 		{#if slash?.open && filteredSlash.length}
 			<div
 				class="slash-menu alpha-popover alpha-popover-multi"
@@ -511,16 +514,17 @@
 		min-height: inherit;
 	}
 
-	.host.with-plus :global(.ProseMirror) {
-		/* Room for the round + beside the placeholder. */
-		padding-left: 2rem;
+	/* Indent only the placeholder copy so + sits on the same line — never shift typed body. */
+	.host.plus-line :global(.ProseMirror p.is-empty::before),
+	.host.plus-line :global(.ProseMirror p.is-editor-empty::before) {
+		padding-left: 1.5rem;
 	}
 
 	.line-plus {
 		position: absolute;
 		z-index: 5;
-		width: 1.375rem;
-		height: 1.375rem;
+		width: 1.125rem;
+		height: 1.125rem;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -528,10 +532,10 @@
 		display: grid;
 		place-items: center;
 		transform: translateY(-50%);
-		background: var(--fg-8);
-		color: var(--fg-66);
+		background: color-mix(in srgb, var(--fg) 8%, transparent);
+		color: var(--fg-33);
 		font: inherit;
-		font-size: 1rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		line-height: 0;
 		cursor: pointer;
@@ -540,6 +544,7 @@
 
 	.line-plus:hover {
 		transform: translateY(-50%) scale(1.06);
+		color: var(--fg-66);
 	}
 
 	.slash-menu {
@@ -583,7 +588,6 @@
 		overflow-wrap: anywhere;
 		word-break: break-word;
 		white-space: pre-wrap;
-		transition: padding-left 120ms ease;
 	}
 
 	.note-editor.readonly :global(.tiptap),
