@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * Shared rich text editor (notes, tasks, mail, publications).
-	 * Empty lines: “Type / for commands” + subtle round + (attach media).
-	 * `/` opens a grouped WYSIWYG slash popover (headers, lists, code, …).
+	 * Empty lines: “Type / for commands” + round + (attach media).
+	 * `/` opens a flat Aa-style WYSIWYG style list (not categorized).
 	 */
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { Editor } from '@tiptap/core';
@@ -21,8 +21,9 @@
 	import { persistEditorMedia } from '$lib/pub-media.js';
 	import { Video } from '$lib/tiptap-video.js';
 	import { t } from '$lib/i18n.svelte.js';
+	import EditorGlyph from './icons/EditorGlyph.svelte';
 
-	/** @typedef {{ id: string, label: string, group: string, hint?: string, run: (ed: Editor) => void }} SlashItem */
+	/** @typedef {{ id: string, label: string, kind: 'style' | 'inline' | 'list' | 'sep', preview?: string, mark?: string, glyph?: string, run?: (ed: Editor) => void }} SlashItem */
 
 	/**
 	 * @type {{
@@ -192,73 +193,82 @@
 		const items = [
 			{
 				id: 'h1',
-				label: t('notes.heading1'),
-				group: t('notes.slashTurnInto'),
-				hint: 'H1',
+				label: t('fmt.heading1'),
+				kind: 'style',
+				preview: 'h1',
 				run: (ed) => ed.chain().focus().toggleHeading({ level: 1 }).run()
 			},
 			{
 				id: 'h2',
-				label: t('notes.heading2'),
-				group: t('notes.slashTurnInto'),
-				hint: 'H2',
+				label: t('fmt.heading2'),
+				kind: 'style',
+				preview: 'h2',
 				run: (ed) => ed.chain().focus().toggleHeading({ level: 2 }).run()
 			},
 			{
 				id: 'h3',
-				label: t('notes.heading3'),
-				group: t('notes.slashTurnInto'),
-				hint: 'H3',
+				label: t('fmt.heading3'),
+				kind: 'style',
+				preview: 'h3',
 				run: (ed) => ed.chain().focus().toggleHeading({ level: 3 }).run()
 			},
 			{
+				id: 'p',
+				label: t('fmt.paragraph'),
+				kind: 'style',
+				preview: 'p',
+				run: (ed) => ed.chain().focus().setParagraph().run()
+			},
+			{
 				id: 'quote',
-				label: t('notes.blockQuote'),
-				group: t('notes.slashTurnInto'),
-				hint: '“',
+				label: t('fmt.quote'),
+				kind: 'style',
+				preview: 'quote',
 				run: (ed) => ed.chain().focus().toggleBlockquote().run()
 			},
+			{ id: 'sep-1', label: '', kind: 'sep' },
 			{
-				id: 'code',
-				label: t('notes.codeBlock'),
-				group: t('notes.slashTurnInto'),
-				hint: '</>',
-				run: (ed) => ed.chain().focus().toggleCodeBlock().run()
+				id: 'bold',
+				label: t('fmt.bold'),
+				kind: 'inline',
+				mark: 'B',
+				run: (ed) => ed.chain().focus().toggleBold().run()
 			},
 			{
+				id: 'italic',
+				label: t('fmt.italic'),
+				kind: 'inline',
+				mark: 'I',
+				run: (ed) => ed.chain().focus().toggleItalic().run()
+			},
+			{ id: 'sep-2', label: '', kind: 'sep' },
+			{
 				id: 'bullet',
-				label: t('notes.bulletList'),
-				group: t('notes.slashLists'),
-				hint: '•',
+				label: t('fmt.bulletList'),
+				kind: 'list',
+				glyph: 'list',
 				run: (ed) => ed.chain().focus().toggleBulletList().run()
 			},
 			{
 				id: 'ordered',
-				label: t('notes.numberedList'),
-				group: t('notes.slashLists'),
-				hint: '1.',
+				label: t('fmt.numberedList'),
+				kind: 'list',
+				glyph: 'numbered',
 				run: (ed) => ed.chain().focus().toggleOrderedList().run()
 			},
 			{
 				id: 'task',
 				label: t('fmt.taskList'),
-				group: t('notes.slashLists'),
-				hint: '☑',
+				kind: 'list',
+				glyph: 'checklist',
 				run: (ed) => ed.chain().focus().toggleTaskList().run()
 			},
 			{
-				id: 'media',
-				label: t('notes.insertMedia'),
-				group: t('notes.slashInsert'),
-				hint: '+',
-				run: () => mediaInput?.click()
-			},
-			{
-				id: 'emoji',
-				label: t('notes.emoji'),
-				group: t('notes.slashInsert'),
-				hint: '🙂',
-				run: (ed) => ed.chain().focus().insertContent('🙂').run()
+				id: 'code',
+				label: t('fmt.codeBlock'),
+				kind: 'list',
+				glyph: 'code',
+				run: (ed) => ed.chain().focus().toggleCodeBlock().run()
 			}
 		];
 		return items;
@@ -267,33 +277,18 @@
 	const filteredSlash = $derived.by(() => {
 		const q = (slash?.query || '').trim().toLowerCase();
 		if (!q) return slashItems;
-		return slashItems.filter(
-			(i) =>
-				i.label.toLowerCase().includes(q) ||
-				i.id.includes(q) ||
-				i.group.toLowerCase().includes(q)
-		);
+		return slashItems.filter((i) => {
+			if (i.kind === 'sep') return false;
+			return i.label.toLowerCase().includes(q) || i.id.includes(q);
+		});
 	});
 
-	const slashGroups = $derived.by(() => {
-		/** @type {{ name: string, items: SlashItem[] }[]} */
-		const groups = [];
-		/** @type {Map<string, SlashItem[]>} */
-		const map = new Map();
-		for (const item of filteredSlash) {
-			const list = map.get(item.group) || [];
-			list.push(item);
-			map.set(item.group, list);
-		}
-		for (const [name, items] of map) {
-			groups.push({ name, items });
-		}
-		return groups;
-	});
+	/** Actionable rows only (keyboard highlight skips separators). */
+	const slashActions = $derived(filteredSlash.filter((i) => i.kind !== 'sep' && i.run));
 
 	/** @param {SlashItem} item */
 	function runSlash(item) {
-		if (!editor) return;
+		if (!editor || !item.run) return;
 		const from = slash?.from ?? editor.state.selection.from;
 		const to = editor.state.selection.from;
 		editor.chain().focus().deleteRange({ from, to }).run();
@@ -378,7 +373,7 @@
 				},
 				handleKeyDown(_view, event) {
 					if (!slash?.open) return false;
-					const items = filteredSlash;
+					const items = slashActions;
 					if (event.key === 'Escape') {
 						event.preventDefault();
 						closeSlash();
@@ -446,7 +441,7 @@
 
 	/* Keep slash active index in range when filter shrinks. */
 	$effect(() => {
-		const n = filteredSlash.length;
+		const n = slashActions.length;
 		if (slash?.open && (slash.active ?? 0) >= n) {
 			slash = { ...slash, active: Math.max(0, n - 1) };
 		}
@@ -487,35 +482,50 @@
 			</button>
 		{/if}
 		<div class="host" bind:this={host}></div>
-		{#if slash?.open && filteredSlash.length}
+		{#if slash?.open && slashActions.length}
 			<div
-				class="slash-menu alpha-popover alpha-popover-multi"
+				class="slash-menu alpha-popover"
 				style:top="{slash.top}px"
 				style:left="{slash.left}px"
 				role="listbox"
 				aria-label={t('notes.typeCommands')}
 			>
-				{#each slashGroups as group (group.name)}
-					<p class="alpha-eyebrow alpha-popover-eyebrow">{group.name}</p>
-					<div class="alpha-popover-group-box">
-						<div class="alpha-popover-list">
-							{#each group.items as item (item.id)}
-								{@const flatIdx = filteredSlash.findIndex((x) => x.id === item.id)}
-								<button
-									type="button"
-									class="alpha-popover-item"
-									class:on={flatIdx === (slash?.active ?? 0)}
-									role="option"
-									aria-selected={flatIdx === (slash?.active ?? 0)}
-									onclick={() => runSlash(item)}
-								>
-									<span class="alpha-popover-ico slash-hint" aria-hidden="true">{item.hint || ''}</span>
-									<span class="slash-label">{item.label}</span>
-								</button>
-							{/each}
-						</div>
-					</div>
-				{/each}
+				<div class="slash-list style-menu" role="presentation">
+					{#each filteredSlash as item (item.id)}
+						{#if item.kind === 'sep'}
+							<div class="style-sep" role="separator"></div>
+						{:else}
+							{@const actionIdx = slashActions.findIndex((x) => x.id === item.id)}
+							<button
+								type="button"
+								class="slash-row"
+								class:style-opt={item.kind === 'style'}
+								class:inline-opt={item.kind === 'inline' || item.kind === 'list'}
+								class:on={actionIdx === (slash?.active ?? 0)}
+								role="option"
+								aria-selected={actionIdx === (slash?.active ?? 0)}
+								onclick={() => runSlash(item)}
+							>
+								{#if item.kind === 'style'}
+									<span class="style-preview {item.preview}">{item.label}</span>
+								{:else if item.kind === 'inline'}
+									<span class="inline-mark" class:italic={item.id === 'italic'} class:bold={item.id === 'bold'}
+										>{item.mark}</span
+									>
+									<span>{item.label}</span>
+								{:else}
+									<span class="list-ico" aria-hidden="true">
+										<EditorGlyph
+											name={/** @type {'list' | 'numbered' | 'checklist' | 'code'} */ (item.glyph || 'list')}
+											size={16}
+										/>
+									</span>
+									<span>{item.label}</span>
+								{/if}
+							</button>
+						{/if}
+					{/each}
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -582,29 +592,126 @@
 	.slash-menu {
 		position: absolute;
 		z-index: 30;
-		min-width: min(280px, 100%);
-		max-width: min(320px, 100%);
-		max-height: min(420px, 55vh);
+		min-width: min(260px, 100%);
+		max-width: min(300px, 100%);
+		max-height: min(480px, 60vh);
 		overflow: auto;
 		overscroll-behavior: contain;
-		padding: 0.55rem;
+		padding: 4px;
 		box-sizing: border-box;
 	}
 
-	.slash-hint {
-		display: grid;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		font-size: 0.6875rem;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+	.style-menu {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.slash-row {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		margin: 0;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
 		color: var(--fg-66);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		box-sizing: border-box;
+	}
+
+	.slash-row.style-opt {
+		justify-content: flex-start;
+		min-height: 40px;
+		padding: 8px 12px;
+	}
+
+	.slash-row.inline-opt {
+		gap: 10px;
+		min-height: 2.5rem;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.slash-row.on,
+	.slash-row:hover {
+		background: var(--fg-4);
+		color: var(--fg);
+	}
+
+	.style-preview {
+		display: block;
+		width: 100%;
+		font-family: 'Inter', var(--font), system-ui, sans-serif;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		color: var(--fg);
+		text-align: left;
+	}
+
+	.style-preview.h1 {
+		font-size: 1.45rem;
+		font-weight: 700;
+	}
+
+	.style-preview.h2 {
+		font-size: 1.2rem;
+		font-weight: 700;
+	}
+
+	.style-preview.h3 {
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+
+	.style-preview.p {
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+
+	.style-preview.quote {
+		font-size: 0.875rem;
+		font-weight: 500;
+		font-style: italic;
+		color: var(--fg-66);
+		border-left: 2px solid var(--fg-16, var(--fg-8));
+		padding-left: 10px;
+	}
+
+	.style-sep {
+		height: 1px;
+		margin: 4px 8px;
+		background: var(--fg-8);
+	}
+
+	.inline-mark {
+		width: 18px;
+		text-align: center;
+		font-family: 'Inter', var(--font), system-ui, sans-serif;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--fg);
 		flex-shrink: 0;
 	}
 
-	.slash-label {
-		min-width: 0;
+	.inline-mark.italic {
+		font-style: italic;
+		font-weight: 600;
+	}
+
+	.list-ico {
+		display: grid;
+		place-items: center;
+		width: 18px;
+		flex-shrink: 0;
+		color: var(--fg-66);
+		line-height: 0;
+	}
+
+	.slash-row.on .list-ico,
+	.slash-row:hover .list-ico {
+		color: var(--fg);
 	}
 
 	.note-editor :global(.tiptap),
