@@ -1,9 +1,10 @@
 <script>
 	/**
-	 * Website Audiences list — one-row cards (title + member count). Detail in column 3.
-	 * Create via list chrome (+) → AudienceCreate sheet (never an inline field CTA).
+	 * Website Audiences list — check (default) + title + bare count.
+	 * Create via list chrome (+) → AudienceCreate sheet.
 	 */
 	import { onMount } from 'svelte';
+	import Check from '@alpha/ui/icons/Check.svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import FeedSkeleton from '$lib/components/FeedSkeleton.svelte';
 	import { audiences, pubsUi, refreshAudiences } from '$lib/publications.svelte.js';
@@ -52,15 +53,13 @@
 					onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), openAudience(a.id))}
 				>
 					<div class="row-main">
-						<span class="pub-title">
-							{a.title || t('common.untitled')}
-							{#if a.is_default}
-								<span class="badge">{t('aud.default')}</span>
-							{/if}
-						</span>
-						<span class="pub-meta">
-							{t('aud.memberCount', { n: String(a.member_count ?? 0) })}
-						</span>
+						{#if a.is_default}
+							<span class="check" aria-hidden="true">
+								<Check size={16} strokeWidth={4} />
+							</span>
+						{/if}
+						<span class="pub-title">{a.title || t('common.untitled')}</span>
+						<span class="pub-meta">{a.member_count ?? 0}</span>
 					</div>
 				</article>
 			{/each}
@@ -125,16 +124,22 @@
 	.row-main {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 8px;
 		min-height: 24px;
+	}
+
+	.check {
+		flex-shrink: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		line-height: 0;
+		color: var(--accent-1, #5a58fe);
 	}
 
 	.pub-title {
 		flex: 1;
 		min-width: 0;
-		display: flex;
-		align-items: center;
-		gap: 8px;
 		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--fg);
@@ -142,18 +147,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-
-	.badge {
-		flex-shrink: 0;
-		font-size: 0.625rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--fg-33);
-		background: var(--fg-8);
-		border-radius: 999px;
-		padding: 2px 8px;
 	}
 
 	.pub-meta {

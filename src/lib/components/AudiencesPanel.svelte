@@ -6,28 +6,25 @@
 	 * Import CSV + delete list live in DetailColumn top-bar ⋮.
 	 */
 	import { onMount } from 'svelte';
-	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
 	import FieldShell from '@alpha/ui/FieldShell.svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import PrimaryButton from '$lib/components/PrimaryButton.svelte';
 	import ProfilePic from '$lib/components/ProfilePic.svelte';
 	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
+	import PublishersModal from '$lib/components/PublishersModal.svelte';
 	import Copy from '$lib/components/icons/Copy.svelte';
 	import Trash from '$lib/components/icons/Trash.svelte';
 	import {
 		audiences,
-		campaigns,
 		loadAudienceMembers,
 		mailSettings,
 		persistAddAudienceMember,
 		persistRemoveAudienceMember,
-		publicPosts,
 		refreshAudiences
 	} from '$lib/publications.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
 	import { displayNameFromEmail } from '$lib/actor.svelte.js';
 	import { getAdminToken } from '$lib/mail-api.js';
-	import { mailDomain } from '$lib/space-host.js';
 	import { t } from '$lib/i18n.svelte.js';
 
 	/** @type {{ audienceId: string, refreshToken?: number }} */
@@ -48,43 +45,14 @@
 	/** @type {{ x: number, y: number } | null} */
 	let memberMenuPoint = $state(null);
 
-	/** Publishers explain popover */
-	let pubInfoOpen = $state(false);
-	/** @type {HTMLElement | null} */
-	let pubInfoAnchor = $state(null);
+	let publishersOpen = $state(false);
 
 	const active = $derived(audiences.find((a) => a.id === audienceId) || null);
 
-	const linkedLabel = $derived.by(() => {
-		const id = audienceId;
-		const camps = campaigns.filter((c) => String(c.audience_id || '') === id);
-		const posts = publicPosts.filter((p) => String(p.audience_id || '') === id);
-		const n = camps.length + posts.length;
-		if (!n) return t('aud.linkedNone');
-		if (n === 1) {
-			const title =
-				camps[0]?.subject ||
-				camps[0]?.title ||
-				posts[0]?.title ||
-				t('aud.linkedOne');
-			return t('aud.linkedOneNamed', { title: String(title).trim() || t('aud.linkedOne') });
-		}
-		return t('aud.linkedMany', { n: String(n) });
-	});
-
-	const publishersLabel = $derived.by(() => {
-		const pubs = mailSettings.publishers || [];
-		if (!pubs.length) return t('aud.publishersNone');
-		if (pubs.length === 1) {
-			const p = pubs[0];
-			return t('aud.publishersOne', {
-				name: String(p.name || '').trim() || displayNameFromEmail(p.email) || p.email
-			});
-		}
-		return t('aud.publishersMany', { n: String(pubs.length) });
-	});
-
-	const publishAddr = $derived(`publish@${mailDomain()}`);
+	const memberCount = $derived(
+		Number(active?.member_count ?? members.filter((m) => m.status === 'subscribed').length) || 0
+	);
+	const publisherCount = $derived((mailSettings.publishers || []).length);
 
 	onMount(() => {
 		if (!audiences.length) void refreshAudiences().catch(() => {});
@@ -166,7 +134,6 @@
 		if (!email) return;
 		try {
 			await navigator.clipboard.writeText(email);
-			info = t('aud.emailCopied');
 		} catch {
 			window.prompt(t('aud.copyEmail'), email);
 		}
@@ -190,16 +157,6 @@
 		}
 	}
 
-	/** @param {MouseEvent} e */
-	function togglePubInfo(e) {
-		const btn = /** @type {HTMLElement} */ (e.currentTarget);
-		if (pubInfoOpen && pubInfoAnchor === btn) {
-			pubInfoOpen = false;
-			return;
-		}
-		pubInfoAnchor = btn;
-		pubInfoOpen = true;
-	}
 </script>
 
 <div class="aud">
@@ -216,23 +173,15 @@
 		<section class="hero">
 			<h2 class="hero-title">{active.title || t('common.untitled')}</h2>
 			<p class="hero-meta">
-				<span class="meta-bit">
-					{t('aud.memberCount', {
-						n: String(active.member_count ?? members.filter((m) => m.status === 'subscribed').length)
-					})}
-				</span>
-				<span class="meta-sep" aria-hidden="true">·</span>
-				<span class="meta-bit">{linkedLabel}</span>
+				<span class="meta-bit">{t('aud.membersCount', { n: String(memberCount) })}</span>
 				<span class="meta-sep" aria-hidden="true">·</span>
 				<button
 					type="button"
 					class="meta-pub"
-					aria-expanded={pubInfoOpen}
-					aria-haspopup="menu"
-					onclick={togglePubInfo}
+					aria-haspopup="dialog"
+					onclick={() => (publishersOpen = true)}
 				>
-					<span>{publishersLabel}</span>
-					<span class="meta-chev" aria-hidden="true"><ChevronDown size={12} /></span>
+					{t('aud.publishersCount', { n: String(publisherCount) })}
 				</button>
 			</p>
 			{#if active.description}
@@ -323,28 +272,7 @@
 	</div>
 </DropdownMenu>
 
-<DropdownMenu
-	open={pubInfoOpen}
-	anchor={pubInfoAnchor}
-	placement="below"
-	align="start"
-	width={280}
-	onclose={() => (pubInfoOpen = false)}
->
-	<div class="pub-info">
-		<p class="pub-info-title">{t('aud.publishers')}</p>
-		<p class="pub-info-body">{t('aud.publishersHint', { addr: publishAddr })}</p>
-		{#if mailSettings.publishers.length}
-			<ul class="pub-info-list">
-				{#each mailSettings.publishers as p (p.email)}
-					<li>{p.name ? `${p.name} · ${p.email}` : p.email}</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="pub-info-empty">{t('aud.noPublishers')}</p>
-		{/if}
-	</div>
-</DropdownMenu>
+<PublishersModal bind:open={publishersOpen} />
 
 <style>
 	.aud {
@@ -409,9 +337,6 @@
 	}
 
 	.meta-pub {
-		display: inline-flex;
-		align-items: center;
-		gap: 2px;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -421,16 +346,13 @@
 		font-weight: 500;
 		color: var(--fg-66);
 		cursor: pointer;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--fg) 16%, transparent);
+		text-underline-offset: 2px;
 	}
 
 	.meta-pub:hover {
 		color: var(--fg);
-	}
-
-	.meta-chev {
-		display: inline-flex;
-		padding-top: 2px;
-		color: var(--fg-33);
 	}
 
 	.hero-desc {
@@ -503,41 +425,5 @@
 	.domain {
 		color: var(--fg-33);
 		font-weight: 450;
-	}
-
-	.pub-info {
-		padding: 12px 14px 14px;
-		box-sizing: border-box;
-	}
-
-	.pub-info-title {
-		margin: 0 0 6px;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: var(--fg-66);
-	}
-
-	.pub-info-body {
-		margin: 0;
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--fg-66);
-	}
-
-	.pub-info-list {
-		list-style: none;
-		margin: 10px 0 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		font-size: 0.8125rem;
-		color: var(--fg);
-	}
-
-	.pub-info-empty {
-		margin: 10px 0 0;
-		font-size: 0.8125rem;
-		color: var(--fg-33);
 	}
 </style>
