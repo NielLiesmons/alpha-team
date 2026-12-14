@@ -58,6 +58,7 @@
 		"./icons/Copy.svelte": "./src/lib/icons/Copy.svelte",
 		"./icons/Send.svelte": "./src/lib/icons/Send.svelte",
 		"./icons/Trash.svelte": "./src/lib/icons/Trash.svelte",
+		"./icons/Pin.svelte": "./src/lib/icons/Pin.svelte",
 		"./icons/Archive.svelte": "./src/lib/icons/Archive.svelte",
 		"./archive-path.js": "./src/lib/archive-path.js",
 		"./icons/Next.svelte": "./src/lib/icons/Next.svelte",
