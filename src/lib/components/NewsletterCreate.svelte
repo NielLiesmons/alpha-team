@@ -33,9 +33,11 @@
 	import { members } from '$lib/members.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
 	import { htmlToMarkdown } from '$lib/note-text.js';
-	import { absolutizeSiteMedia } from '$lib/pub-media.js';
+	import { absolutizeSiteMedia, persistEditorMedia } from '$lib/pub-media.js';
 	import { closeComposer, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
+	import Camera from './icons/Camera.svelte';
+	import { isVideoSrc } from '$lib/tiptap-video.js';
 
 	/** @typedef {'blog' | 'post' | 'event'} PubKind */
 
@@ -57,6 +59,10 @@
 	let scheduleBtn = $state(null);
 	/** @type {HTMLInputElement | undefined} */
 	let titleInput = $state();
+	/** @type {HTMLTextAreaElement | undefined} */
+	let captionInput = $state();
+	/** @type {HTMLInputElement | undefined} */
+	let coverInput = $state();
 	/** @type {import('@tiptap/core').Editor | null} */
 	let tipTap = $state(null);
 	let audienceId = $state('subscribers');
@@ -238,12 +244,25 @@
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
+					/* Moment posts: caption lives in description (or plain body). */
+					if (pubKind === 'post') {
+						const fromBody = String(body || '')
+							.replace(/<[^>]+>/g, ' ')
+							.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
+							.replace(/[#>*_`~\-]+/g, ' ')
+							.replace(/\s+/g, ' ')
+							.trim();
+						description = String(description || fromBody || '').trim();
+					}
 					await tick();
 				} catch (e) {
 					err = e instanceof Error ? e.message : String(e);
 				}
 			})();
-			queueMicrotask(() => titleInput?.focus());
+			queueMicrotask(() => {
+				if (pubKind === 'post') captionInput?.focus();
+				else titleInput?.focus();
+			});
 			return;
 		}
 
@@ -270,6 +289,10 @@
 		if (next === 'post' || next === 'blog' || next === 'event') {
 			pubKind = next;
 			err = '';
+			queueMicrotask(() => {
+				if (next === 'post') captionInput?.focus();
+				else titleInput?.focus();
+			});
 		}
 	}
 
@@ -291,17 +314,23 @@
 	/** Always update the public site article when we have a slug. */
 	async function updateSiteArticle() {
 		const slug = siteSlug;
-		const nextSubject = subject.trim();
-		const nextBody = body.trim();
-		if (!slug || !nextSubject || !hasBody(nextBody)) return false;
+		const caption = description.trim();
+		const nextSubject = isMomentPost ? titleFromCaption(caption) : subject.trim();
+		const nextBody = isMomentPost ? caption : body.trim();
+		if (!slug || !nextSubject) return false;
+		if (isMomentPost) {
+			if (!imageUrl || !caption) return false;
+		} else if (!hasBody(nextBody)) {
+			return false;
+		}
 		const publishedAt = fromLocalInput(publishDateLocal);
-		const md = htmlToMarkdown(nextBody);
+		const md = isMomentPost ? caption : htmlToMarkdown(nextBody);
 		const leading = md.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)/);
 		const cover = String(imageUrl || leading?.[2] || '').trim() || undefined;
 		await persistUpdatePost(slug, {
 			title: nextSubject,
-			summary: description.trim() || undefined,
-			clear_summary: !description.trim(),
+			summary: caption || undefined,
+			clear_summary: !caption,
 			/* Store Markdown directly — avoids API whitespace-crushing HTML→MD. */
 			body_markdown: md,
 			kind: activeKind || 'blog',
@@ -312,8 +341,8 @@
 		if (editingCampaign && editingCampaign.status !== 'sent') {
 			await persistUpdateCampaign(editingCampaign.id, {
 				subject: nextSubject,
-				body: nextBody,
-				description: description.trim() || undefined,
+				body: isMomentPost ? caption : nextBody,
+				description: caption || undefined,
 				image_url: imageUrl || undefined,
 				...publisherPayload()
 			});
@@ -323,9 +352,15 @@
 
 	async function publishNow() {
 		scheduleOpen = false;
-		const nextSubject = subject.trim();
-		const nextBody = body.trim();
-		if (!nextSubject || !hasBody(nextBody) || busy) return;
+		const caption = description.trim();
+		const nextSubject = isMomentPost ? titleFromCaption(caption) : subject.trim();
+		const nextBody = isMomentPost ? caption : body.trim();
+		if (busy) return;
+		if (isMomentPost) {
+			if (!imageUrl || !caption) return;
+		} else if (!nextSubject || !hasBody(nextBody)) {
+			return;
+		}
 
 		/* Existing site article → update in place (never remmail). */
 		if (isExistingSite) {
@@ -360,8 +395,8 @@
 				await persistCreatePost({
 					title: nextSubject,
 					kind: activeKind,
-					summary: description.trim() || undefined,
-					body_markdown: htmlToMarkdown(nextBody),
+					summary: caption || undefined,
+					body_markdown: isMomentPost ? caption : htmlToMarkdown(nextBody),
 					image_url: imageUrl || undefined,
 					...(publishedAt ? { published_at: publishedAt } : {})
 				});
@@ -463,8 +498,23 @@
 		return t('web.publish');
 	});
 
+	/** Instagram-style posts: media + caption. Blogs/events: cover + title + summary + body. */
+	const isMomentPost = $derived(activeKind === 'post');
+	const showArticleFields = $derived(activeKind === 'blog' || activeKind === 'event');
+
+	/** @param {string} caption */
+	function titleFromCaption(caption) {
+		const line = String(caption || '')
+			.replace(/<[^>]+>/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+		if (!line) return t('pub.post');
+		return line.length > 72 ? `${line.slice(0, 71)}…` : line;
+	}
+
 	const canSubmit = $derived.by(() => {
 		if (busy) return false;
+		if (isMomentPost) return Boolean(imageUrl && description.trim());
 		return Boolean(subject.trim() && hasBody(body));
 	});
 
@@ -484,13 +534,31 @@
 	/** Type-aware title chrome — never reuse notes “Note title”. */
 	const titlePlaceholder = $derived.by(() => {
 		locale.value;
-		if (activeKind === 'post') return t('pub.titlePlaceholderPost');
 		if (activeKind === 'event') return t('pub.titlePlaceholderEvent');
 		return t('pub.titlePlaceholderBlog');
 	});
 
-	/** Posts stay lean (title + body). Blogs / events keep a summary line. */
-	const showSummary = $derived(activeKind === 'blog' || activeKind === 'event');
+	const coverIsVideo = $derived(Boolean(imageUrl && isVideoSrc(imageUrl)));
+
+	function pickCover() {
+		coverInput?.click();
+	}
+
+	/** @param {Event} e */
+	function onCoverFile(e) {
+		const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		void (async () => {
+			try {
+				const { src } = await persistEditorMedia(file);
+				if (src) imageUrl = src;
+			} catch (err) {
+				console.warn('[NewsletterCreate] cover upload failed', err);
+			}
+		})();
+	}
 </script>
 
 <CreateSheet
@@ -518,17 +586,44 @@
 		/>
 	</div>
 
-	<div class="sheet-title-row">
-		<input
-			bind:this={titleInput}
-			class="sheet-input"
-			placeholder={titlePlaceholder}
-			bind:value={subject}
-			aria-label={titlePlaceholder}
-		/>
-	</div>
+	<!-- Cover / media first — blog & event hero, Instagram-style for posts -->
+	<button
+		type="button"
+		class="cover-frame"
+		class:has-media={Boolean(imageUrl)}
+		class:moment={isMomentPost}
+		style:--cover-photo={imageUrl && !coverIsVideo ? `url(${imageUrl})` : 'none'}
+		onclick={pickCover}
+		aria-label={imageUrl ? t('pub.changeCover') : t('pub.addCover')}
+	>
+		{#if imageUrl && coverIsVideo}
+			<video class="cover-video" src={imageUrl} muted playsinline preload="metadata"></video>
+		{/if}
+		<span class="cover-affordance">
+			<Camera size={imageUrl ? 28 : 24} />
+		</span>
+	</button>
+	<input
+		bind:this={coverInput}
+		type="file"
+		accept={isMomentPost ? 'image/*,video/mp4,video/webm,video/quicktime' : 'image/*'}
+		hidden
+		onchange={onCoverFile}
+	/>
 
-	{#if showSummary}
+	{#if showArticleFields}
+		<div class="sheet-title-row">
+			<input
+				bind:this={titleInput}
+				class="sheet-input pub-title"
+				placeholder={titlePlaceholder}
+				bind:value={subject}
+				aria-label={titlePlaceholder}
+			/>
+		</div>
+
+		<div class="form-divider"></div>
+
 		<div class="field-pad">
 			<textarea
 				class="desc-input"
@@ -538,30 +633,45 @@
 				aria-label={t('tasks.addDescription')}
 			></textarea>
 		</div>
+
+		<div class="form-divider"></div>
+
+		<div class="body-scroll">
+			{#key editorKey}
+				{#if open}
+					<NoteEditor
+						value={body}
+						placeholder={t('notes.typeCommands')}
+						onChange={(html) => (body = html)}
+						onReady={(ed) => (tipTap = ed)}
+					/>
+				{/if}
+			{/key}
+		</div>
+
+		{#if err}
+			<p class="err" role="alert">{err}</p>
+		{/if}
+
+		<div class="editor-tools">
+			<EditorToolbar editor={tipTap} />
+		</div>
+	{:else}
+		<!-- Post: media + caption only -->
+		<div class="field-pad caption-pad">
+			<textarea
+				bind:this={captionInput}
+				class="desc-input caption-input"
+				rows="4"
+				placeholder={t('pub.captionPlaceholder')}
+				bind:value={description}
+				aria-label={t('pub.captionPlaceholder')}
+			></textarea>
+		</div>
+		{#if err}
+			<p class="err" role="alert">{err}</p>
+		{/if}
 	{/if}
-
-	<div class="form-divider"></div>
-
-	<div class="body-scroll">
-		{#key editorKey}
-			{#if open}
-				<NoteEditor
-					value={body}
-					placeholder={t('notes.typeCommands')}
-					onChange={(html) => (body = html)}
-					onReady={(ed) => (tipTap = ed)}
-				/>
-			{/if}
-		{/key}
-	</div>
-
-	{#if err}
-		<p class="err" role="alert">{err}</p>
-	{/if}
-
-	<div class="editor-tools">
-		<EditorToolbar editor={tipTap} />
-	</div>
 
 	<div class="form-divider"></div>
 
@@ -734,16 +844,96 @@
 		box-sizing: border-box;
 	}
 
+	.cover-frame {
+		position: relative;
+		display: block;
+		width: calc(100% - 32px);
+		margin: 8px 16px 4px;
+		aspect-ratio: 16 / 9;
+		border: 0;
+		border-radius: 16px;
+		overflow: hidden;
+		cursor: pointer;
+		flex-shrink: 0;
+		box-sizing: border-box;
+		background:
+			var(--cover-photo) center / cover no-repeat,
+			var(--fg-8);
+		color: var(--fg-33);
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.cover-frame.moment {
+		aspect-ratio: 1 / 1;
+		max-height: min(52vh, 420px);
+		margin-top: 10px;
+		border-radius: 20px;
+	}
+
+	.cover-frame.has-media {
+		color: #fff;
+	}
+
+	.cover-frame:hover {
+		transform: scale(1.01);
+	}
+
+	.cover-video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.cover-affordance {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: color-mix(in srgb, var(--bg, #000) 0%, transparent);
+		transition: background 160ms ease;
+	}
+
+	.cover-frame:not(.has-media) .cover-affordance {
+		background: transparent;
+	}
+
+	.cover-frame.has-media .cover-affordance {
+		opacity: 0;
+		background: color-mix(in srgb, #000 28%, transparent);
+	}
+
+	.cover-frame.has-media:hover .cover-affordance,
+	.cover-frame.has-media:focus-visible .cover-affordance {
+		opacity: 1;
+	}
+
 	.sheet-title-row {
 		flex-shrink: 0;
-		padding: 8px 16px 6px;
+		padding: 10px 16px 8px;
 		box-sizing: border-box;
+	}
+
+	.sheet-title-row :global(.sheet-input.pub-title) {
+		font-size: 1.375rem;
+		font-weight: 650;
+		line-height: 1.25;
+		letter-spacing: -0.01em;
 	}
 
 	.field-pad {
 		flex-shrink: 0;
 		padding: 10px 16px;
 		box-sizing: border-box;
+	}
+
+	.caption-pad {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: flex;
+		padding-top: 14px;
 	}
 
 	.desc-input {
@@ -762,6 +952,14 @@
 		line-height: 1.45;
 		min-height: 2.75rem;
 		box-sizing: border-box;
+	}
+
+	.caption-input {
+		flex: 1 1 auto;
+		min-height: 6.5rem;
+		font-size: 1.0625rem;
+		color: var(--fg);
+		line-height: 1.5;
 	}
 
 	.desc-input::placeholder {
