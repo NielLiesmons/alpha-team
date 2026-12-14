@@ -1,20 +1,21 @@
 <script>
 	/**
-	 * Edit one content page’s fields — live on save. Form fields only (no WYSIWYG).
+	 * Content page fields — design-system inputs, title+desc compose pairs, save per group.
+	 * No page title here (lives in detail topbar). Lang = SegmentedControl only.
 	 */
-	import { tick } from 'svelte';
+	import SegmentedControl from '@alpha/ui/SegmentedControl.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
 	import {
 		contentPageById,
 		contentPageValues,
 		contentUi,
+		groupContentFields,
 		localizedLabel,
-		persistContentPage
+		persistContentFields
 	} from '$lib/content.svelte.js';
 	import { persistEditorMedia } from '$lib/pub-media.js';
 	import { getAdminToken } from '$lib/mail-api.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
-	import { activeWebsite } from '$lib/sections.js';
 
 	/** @type {{ pageId: string }} */
 	let { pageId } = $props();
@@ -22,12 +23,17 @@
 	/** @type {Record<string, unknown>} */
 	let draft = $state({});
 	/** @type {string} */
-	let seededFor = $state('');
-	let busy = $state(false);
-	let savedFlash = $state(false);
-	let err = $state('');
+	let lang = $state('en');
 	/** @type {string} */
-	let lang = $state('fr');
+	let seededPage = $state('');
+	/** @type {string} */
+	let seededStamp = $state('');
+	/** @type {Record<string, boolean>} */
+	let busyMap = $state({});
+	/** @type {Record<string, string>} */
+	let savedMap = $state({});
+	/** @type {Record<string, string>} */
+	let errMap = $state({});
 
 	const page = $derived(contentPageById(pageId));
 	const locales = $derived(
@@ -36,22 +42,40 @@
 	const hasLocalized = $derived(
 		Boolean(page?.fields?.some((f) => f.localized || f.item_fields?.some((i) => i.localized)))
 	);
-	const site = $derived(activeWebsite());
+	const groups = $derived(groupContentFields(page?.fields || []));
+	const langOptions = $derived(
+		locales.map((code) => ({
+			value: code,
+			label: code.toUpperCase()
+		}))
+	);
+	const canSave = $derived(Boolean(getAdminToken()));
 
+	/* Seed draft from live API values whenever the page or loaded values change. */
 	$effect(() => {
 		const id = pageId;
-		const p = contentPageById(id);
-		if (!p) return;
-		const key = `${id}:${contentUi.updatedAt || ''}`;
-		if (seededFor === key) return;
-		seededFor = key;
-		draft = structuredClone(contentPageValues(id));
-		lang = locales.includes(contentUi.defaultLocale)
-			? contentUi.defaultLocale
-			: locales[0] || 'en';
-		err = '';
-		savedFlash = false;
-		tick();
+		const stamp = contentUi.updatedAt || (contentUi.loading ? 'loading' : 'ready');
+		const vals = contentPageValues(id);
+		const hasVals = Object.keys(vals).length > 0;
+		if (seededPage !== id) {
+			seededPage = id;
+			seededStamp = stamp;
+			draft = structuredClone(vals);
+			lang = locales.includes(contentUi.defaultLocale)
+				? contentUi.defaultLocale
+				: locales[0] || 'en';
+			busyMap = {};
+			savedMap = {};
+			errMap = {};
+			return;
+		}
+		/* Values arrived after empty seed (common race on first open). */
+		if (stamp !== seededStamp && (hasVals || !contentUi.loading)) {
+			seededStamp = stamp;
+			if (hasVals || Object.keys(draft).length === 0) {
+				draft = structuredClone(vals);
+			}
+		}
 	});
 
 	/**
@@ -61,7 +85,14 @@
 	function readScalar(value, localized) {
 		if (localized) {
 			const map = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-			return String(/** @type {Record<string, unknown>} */ (map)[lang] ?? '');
+			const hit = /** @type {Record<string, unknown>} */ (map)[lang];
+			if (hit != null) return String(hit);
+			/* Fall back so editors never look empty when another locale has copy. */
+			const en = /** @type {Record<string, unknown>} */ (map).en;
+			const fr = /** @type {Record<string, unknown>} */ (map).fr;
+			if (en != null) return String(en);
+			if (fr != null) return String(fr);
+			return '';
 		}
 		if (value == null) return '';
 		return String(value);
@@ -87,7 +118,7 @@
 
 	/**
 	 * @param {string} key
-	 * @param {string | number} next
+	 * @param {string} next
 	 * @param {'number' | 'text'} as
 	 */
 	function writePlain(key, next, as) {
@@ -122,8 +153,6 @@
 				row[item.key] = loc;
 			} else if (item.type === 'number') {
 				row[item.key] = 0;
-			} else if (item.type === 'list') {
-				row[item.key] = [];
 			} else {
 				row[item.key] = '';
 			}
@@ -147,8 +176,7 @@
 	 * @param {number} index
 	 */
 	function removeRow(key, index) {
-		const rows = listRows(key).filter((_, i) => i !== index);
-		draft = { ...draft, [key]: rows };
+		draft = { ...draft, [key]: listRows(key).filter((_, i) => i !== index) };
 	}
 
 	/**
@@ -201,49 +229,62 @@
 	async function onImagePick(key, files) {
 		const file = files?.[0];
 		if (!file) return;
-		busy = true;
-		err = '';
+		busyMap = { ...busyMap, [key]: true };
+		errMap = { ...errMap, [key]: '' };
 		try {
 			const { src } = await persistEditorMedia(file);
 			draft = { ...draft, [key]: src };
 		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
+			errMap = { ...errMap, [key]: e instanceof Error ? e.message : String(e) };
 		} finally {
-			busy = false;
+			busyMap = { ...busyMap, [key]: false };
 		}
 	}
 
-	async function save() {
-		if (!page) return;
-		busy = true;
-		err = '';
-		savedFlash = false;
+	/**
+	 * @param {string} groupId
+	 * @param {string[]} keys
+	 */
+	async function saveKeys(groupId, keys) {
+		if (!canSave) return;
+		busyMap = { ...busyMap, [groupId]: true };
+		errMap = { ...errMap, [groupId]: '' };
+		savedMap = { ...savedMap, [groupId]: '' };
 		try {
-			await persistContentPage(pageId, draft);
-			savedFlash = true;
+			/** @type {Record<string, unknown>} */
+			const patch = {};
+			for (const key of keys) {
+				if (key in draft) patch[key] = draft[key];
+			}
+			await persistContentFields(pageId, patch);
+			/* Keep draft in sync with server merge (other locales intact). */
+			draft = { ...draft, ...contentPageValues(pageId) };
+			seededStamp = contentUi.updatedAt || seededStamp;
+			savedMap = { ...savedMap, [groupId]: '1' };
 			setTimeout(() => {
-				savedFlash = false;
-			}, 1600);
+				savedMap = { ...savedMap, [groupId]: '' };
+			}, 1400);
 		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
+			errMap = { ...errMap, [groupId]: e instanceof Error ? e.message : String(e) };
 		} finally {
-			busy = false;
+			busyMap = { ...busyMap, [groupId]: false };
 		}
 	}
 
-	function openOnSite() {
-		const base = String(site?.siteUrl || '').replace(/\/$/, '');
-		const path = page?.path || '/';
-		if (!base) return;
-		const def = contentUi.defaultLocale || 'fr';
-		const multilang = locales.length > 1 && def !== 'en';
-		const href =
-			multilang && path === '/'
-				? `${base}/${def}`
-				: multilang && !path.startsWith(`/${def}`)
-					? `${base}/${def}${path.startsWith('/') ? path : `/${path}`}`
-					: `${base}${path.startsWith('/') ? path : `/${path}`}`;
-		window.open(href, '_blank', 'noopener,noreferrer');
+	/**
+	 * Group heading: prefer title field label for pairs.
+	 * @param {ReturnType<typeof groupContentFields>[number]} group
+	 */
+	function groupTitle(group) {
+		if (group.kind === 'pair') {
+			const stem = group.title.key.includes('.')
+				? group.title.key.slice(0, group.title.key.lastIndexOf('.'))
+				: group.title.key;
+			const pretty = stem.replace(/[._-]+/g, ' ').trim();
+			return pretty ? pretty.charAt(0).toUpperCase() + pretty.slice(1) : group.title.key;
+		}
+		const f = group.field;
+		return localizedLabel(f.label, locale.value) || f.key;
 	}
 </script>
 
@@ -251,51 +292,77 @@
 	<p class="muted">{t('content.pageMissing')}</p>
 {:else}
 	<div class="editor">
-		<div class="head">
-			<div class="head-text">
-				<h2 class="title">{localizedLabel(page.label, locale.value) || page.id}</h2>
-				{#if page.path}
-					<p class="path">{page.path}</p>
-				{/if}
-			</div>
-			<div class="head-actions">
-				{#if page.path && site?.siteUrl}
-					<button type="button" class="pill quiet" onclick={openOnSite}>{t('content.openSite')}</button>
-				{/if}
-			</div>
-		</div>
-
 		{#if hasLocalized && locales.length > 1}
-			<div class="lang-seg" role="group" aria-label={t('common.language')}>
-				{#each locales as code (code)}
-					<button type="button" class:on={lang === code} onclick={() => (lang = code)}>
-						{code.toUpperCase()}
-					</button>
-				{/each}
+			<div class="lang-wrap">
+				<SegmentedControl
+					options={langOptions}
+					value={lang}
+					label={t('common.language')}
+					onchange={(next) => (lang = next)}
+				/>
 			</div>
 		{/if}
 
-		{#if !getAdminToken()}
+		{#if !canSave}
 			<p class="banner">{t('content.needToken')}</p>
 		{/if}
 
-		{#each page.fields as field (field.key)}
-			{#if field.type === 'list'}
-				<section class="list-block">
-					<div class="list-head">
-						<span class="field-label">{localizedLabel(field.label, locale.value) || field.key}</span>
+		{#each groups as group (group.id)}
+			{#if group.kind === 'pair'}
+				<section class="block">
+					<h3 class="block-title">{groupTitle(group)}</h3>
+					<div class="compose">
+						<input
+							class="compose-title"
+							type="text"
+							disabled={busyMap[group.id]}
+							value={readScalar(draft[group.title.key], !!group.title.localized)}
+							oninput={(e) =>
+								writeScalar(group.title.key, e.currentTarget.value, !!group.title.localized)}
+							placeholder={localizedLabel(group.title.label, locale.value)}
+						/>
+						<div class="compose-rule" aria-hidden="true"></div>
+						<textarea
+							class="compose-body"
+							rows="4"
+							disabled={busyMap[group.id]}
+							value={readScalar(draft[group.body.key], !!group.body.localized)}
+							oninput={(e) =>
+								writeScalar(group.body.key, e.currentTarget.value, !!group.body.localized)}
+							placeholder={localizedLabel(group.body.label, locale.value)}
+						></textarea>
+						<div class="compose-foot">
+							{#if savedMap[group.id]}
+								<span class="saved">{t('content.saved')}</span>
+							{:else if errMap[group.id]}
+								<span class="err">{errMap[group.id]}</span>
+							{:else}
+								<span></span>
+							{/if}
+							<PrimaryButton
+								size="sm"
+								disabled={busyMap[group.id] || !canSave}
+								onclick={() => void saveKeys(group.id, [group.title.key, group.body.key])}
+							>
+								{busyMap[group.id] ? t('web.saving') : t('common.save')}
+							</PrimaryButton>
+						</div>
+					</div>
+				</section>
+			{:else if group.kind === 'list'}
+				{@const field = group.field}
+				<section class="block">
+					<div class="block-head">
+						<h3 class="block-title">{groupTitle(group)}</h3>
 						<button
 							type="button"
 							class="pill"
-							disabled={busy || listRows(field.key).length >= (field.max_items ?? 99)}
+							disabled={busyMap[group.id] || listRows(field.key).length >= (field.max_items ?? 99)}
 							onclick={() => addRow(field.key, field)}
 						>
 							{t('content.addRow')}
 						</button>
 					</div>
-					{#if field.hint}
-						<p class="hint">{localizedLabel(field.hint, locale.value)}</p>
-					{/if}
 					{#if listRows(field.key).length === 0}
 						<p class="muted tight">{t('content.emptyList')}</p>
 					{:else}
@@ -307,40 +374,31 @@
 										<button
 											type="button"
 											class="pill quiet"
-											disabled={busy || index === 0}
+											disabled={busyMap[group.id] || index === 0}
 											onclick={() => moveRow(field.key, index, -1)}
-											aria-label={t('content.moveUp')}
+											aria-label={t('content.moveUp')}>↑</button
 										>
-											↑
-										</button>
 										<button
 											type="button"
 											class="pill quiet"
-											disabled={busy || index >= listRows(field.key).length - 1}
+											disabled={busyMap[group.id] || index >= listRows(field.key).length - 1}
 											onclick={() => moveRow(field.key, index, 1)}
-											aria-label={t('content.moveDown')}
+											aria-label={t('content.moveDown')}>↓</button
 										>
-											↓
-										</button>
 										<button
 											type="button"
 											class="pill quiet danger"
-											disabled={busy}
-											onclick={() => removeRow(field.key, index)}
+											disabled={busyMap[group.id]}
+											onclick={() => removeRow(field.key, index)}>{t('common.delete')}</button
 										>
-											{t('common.delete')}
-										</button>
 									</div>
 									{#each field.item_fields || [] as item (item.key)}
-										<label class="field">
-											<span class="field-label"
-												>{localizedLabel(item.label, locale.value) || item.key}</span
-											>
+										<label class="row">
+											<span>{localizedLabel(item.label, locale.value) || item.key}</span>
 											{#if item.type === 'textarea'}
 												<textarea
-													class="sheet-input desc"
 													rows="3"
-													disabled={busy}
+													disabled={busyMap[group.id]}
 													value={readScalar(row[item.key], !!item.localized)}
 													oninput={(e) =>
 														writeListCell(
@@ -354,10 +412,9 @@
 												></textarea>
 											{:else if item.type === 'number'}
 												<input
-													class="sheet-input"
 													type="number"
 													step="any"
-													disabled={busy}
+													disabled={busyMap[group.id]}
 													value={row[item.key] ?? ''}
 													oninput={(e) =>
 														writeListCell(
@@ -371,9 +428,8 @@
 												/>
 											{:else}
 												<input
-													class="sheet-input"
 													type="text"
-													disabled={busy}
+													disabled={busyMap[group.id]}
 													value={readScalar(row[item.key], !!item.localized)}
 													oninput={(e) =>
 														writeListCell(
@@ -392,22 +448,28 @@
 							{/each}
 						</ul>
 					{/if}
+					<div class="block-foot">
+						{#if savedMap[group.id]}
+							<span class="saved">{t('content.saved')}</span>
+						{:else if errMap[group.id]}
+							<span class="err">{errMap[group.id]}</span>
+						{:else}
+							<span></span>
+						{/if}
+						<PrimaryButton
+							size="sm"
+							disabled={busyMap[group.id] || !canSave}
+							onclick={() => void saveKeys(group.id, [field.key])}
+						>
+							{busyMap[group.id] ? t('web.saving') : t('common.save')}
+						</PrimaryButton>
+					</div>
 				</section>
 			{:else}
-				<label class="field">
-					<span class="field-label">{localizedLabel(field.label, locale.value) || field.key}</span>
-					{#if field.hint}
-						<span class="hint">{localizedLabel(field.hint, locale.value)}</span>
-					{/if}
-					{#if field.type === 'textarea'}
-						<textarea
-							class="sheet-input desc"
-							rows="4"
-							disabled={busy}
-							value={readScalar(draft[field.key], !!field.localized)}
-							oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
-						></textarea>
-					{:else if field.type === 'image'}
+				{@const field = group.field}
+				<section class="block">
+					<h3 class="block-title">{groupTitle(group)}</h3>
+					{#if field.type === 'image'}
 						<div class="image-field">
 							{#if draft[field.key]}
 								<img class="preview" src={String(draft[field.key])} alt="" />
@@ -417,7 +479,7 @@
 								<input
 									type="file"
 									accept="image/*"
-									disabled={busy}
+									disabled={busyMap[group.id]}
 									onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
 								/>
 							</label>
@@ -425,58 +487,76 @@
 								<button
 									type="button"
 									class="pill quiet"
-									disabled={busy}
+									disabled={busyMap[group.id]}
 									onclick={() => (draft = { ...draft, [field.key]: '' })}
 								>
 									{t('content.clearImage')}
 								</button>
 							{/if}
 						</div>
-					{:else if field.type === 'number'}
-						<input
-							class="sheet-input"
-							type="number"
-							step="any"
-							disabled={busy}
-							value={draft[field.key] ?? ''}
-							oninput={(e) => writePlain(field.key, e.currentTarget.value, 'number')}
-						/>
-					{:else if field.type === 'url'}
-						<input
-							class="sheet-input"
-							type="url"
-							disabled={busy}
-							value={readScalar(draft[field.key], !!field.localized)}
-							oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
-						/>
+					{:else if field.type === 'textarea'}
+						<div class="compose">
+							<textarea
+								class="compose-body solo"
+								rows="4"
+								disabled={busyMap[group.id]}
+								value={readScalar(draft[field.key], !!field.localized)}
+								oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
+								placeholder={localizedLabel(field.label, locale.value)}
+							></textarea>
+							<div class="compose-foot">
+								{#if savedMap[group.id]}
+									<span class="saved">{t('content.saved')}</span>
+								{:else if errMap[group.id]}
+									<span class="err">{errMap[group.id]}</span>
+								{:else}
+									<span></span>
+								{/if}
+								<PrimaryButton
+									size="sm"
+									disabled={busyMap[group.id] || !canSave}
+									onclick={() => void saveKeys(group.id, [field.key])}
+								>
+									{busyMap[group.id] ? t('web.saving') : t('common.save')}
+								</PrimaryButton>
+							</div>
+						</div>
 					{:else}
-						<input
-							class="sheet-input"
-							type="text"
-							disabled={busy}
-							value={readScalar(draft[field.key], !!field.localized)}
-							oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
-						/>
+						<label class="row">
+							<span class="sr-only">{localizedLabel(field.label, locale.value) || field.key}</span>
+							<input
+								type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
+								step={field.type === 'number' ? 'any' : undefined}
+								disabled={busyMap[group.id]}
+								value={field.type === 'number'
+									? (draft[field.key] ?? '')
+									: readScalar(draft[field.key], !!field.localized)}
+								oninput={(e) =>
+									field.type === 'number'
+										? writePlain(field.key, e.currentTarget.value, 'number')
+										: writeScalar(field.key, e.currentTarget.value, !!field.localized)}
+							/>
+						</label>
+						<div class="block-foot">
+							{#if savedMap[group.id]}
+								<span class="saved">{t('content.saved')}</span>
+							{:else if errMap[group.id]}
+								<span class="err">{errMap[group.id]}</span>
+							{:else}
+								<span></span>
+							{/if}
+							<PrimaryButton
+								size="sm"
+								disabled={busyMap[group.id] || !canSave}
+								onclick={() => void saveKeys(group.id, [field.key])}
+							>
+								{busyMap[group.id] ? t('web.saving') : t('common.save')}
+							</PrimaryButton>
+						</div>
 					{/if}
-				</label>
+				</section>
 			{/if}
-			<div class="form-divider"></div>
 		{/each}
-
-		{#if err}
-			<p class="err" role="alert">{err}</p>
-		{/if}
-
-		<div class="dock">
-			{#if savedFlash}
-				<span class="saved">{t('content.saved')}</span>
-			{:else}
-				<span class="hint-live">{t('content.liveHint')}</span>
-			{/if}
-			<PrimaryButton size="sheet" disabled={busy || !getAdminToken()} onclick={() => void save()}>
-				{busy ? t('web.saving') : t('common.save')}
-			</PrimaryButton>
-		</div>
 	</div>
 {/if}
 
@@ -484,99 +564,165 @@
 	.editor {
 		display: flex;
 		flex-direction: column;
-		gap: 0;
-		padding: 4px 4px 88px;
+		gap: 1.25rem;
+		padding: 4px 2px 32px;
 		box-sizing: border-box;
-		max-width: 40rem;
+		max-width: 36rem;
 	}
 
-	.head {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 12px;
-		margin-bottom: 12px;
+	.lang-wrap {
+		max-width: 14rem;
 	}
 
-	.title {
+	.banner {
 		margin: 0;
-		font-size: 1.05rem;
+		font-size: 0.8125rem;
+		color: var(--fg-66);
+	}
+
+	.block {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+	}
+
+	.block-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.block-title {
+		margin: 0;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--fg);
 		line-height: 1.3;
 	}
 
-	.path {
-		margin: 4px 0 0;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--fg-33);
-	}
-
-	.head-actions {
-		display: flex;
-		gap: 8px;
-		flex-shrink: 0;
-	}
-
-	.lang-seg {
-		display: inline-flex;
-		gap: 2px;
-		padding: 3px;
-		margin-bottom: 14px;
-		border-radius: 999px;
-		background: var(--fg-8);
-		width: fit-content;
-	}
-
-	.lang-seg button {
-		border: 0;
-		background: transparent;
-		color: var(--fg-66);
-		font: inherit;
-		font-size: 0.75rem;
-		font-weight: 600;
-		padding: 6px 12px;
-		border-radius: 999px;
-		cursor: pointer;
-	}
-
-	.lang-seg button.on {
-		background: var(--fg-4);
-		color: var(--fg);
-	}
-
-	.field {
+	.compose {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin: 0;
-	}
-
-	.field-label {
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--fg-66);
-		letter-spacing: var(--eyebrow-tracking, 0.02em);
-	}
-
-	.hint,
-	.hint-live {
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--fg-33);
-		line-height: 1.35;
-	}
-
-	.sheet-input {
 		width: 100%;
+		box-sizing: border-box;
+		border-radius: 16px;
+		border: 1px solid var(--fg-8);
+		background: color-mix(in srgb, var(--fg) 4%, transparent);
+		overflow: hidden;
+	}
+
+	.compose-title,
+	.compose-body {
+		display: block;
+		width: 100%;
+		margin: 0;
+		border: none;
+		background: transparent;
+		color: var(--fg);
+		font: inherit;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.35;
+		outline: none;
 		box-sizing: border-box;
 	}
 
-	.sheet-input.desc {
-		min-height: 5.5rem;
+	.compose-title {
+		height: 2.75rem;
+		padding: 0 1rem;
+	}
+
+	.compose-body {
+		min-height: 6.5rem;
+		padding: 0.85rem 1rem;
+		resize: vertical;
+		font-weight: 400;
+		line-height: 1.45;
+	}
+
+	.compose-body.solo {
+		min-height: 7rem;
+	}
+
+	.compose-title::placeholder,
+	.compose-body::placeholder {
+		color: var(--fg-33);
+	}
+
+	.compose-rule {
+		height: 1px;
+		background: var(--fg-8);
+	}
+
+	.compose-foot,
+	.block-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 0.55rem 0.75rem 0.65rem;
+	}
+
+	.block-foot {
+		padding: 0.15rem 0 0;
+	}
+
+	.row {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.35rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.row span {
+		color: var(--fg-66);
+		font-weight: 500;
+		font-size: 0.8125rem;
+	}
+
+	.row input,
+	.row textarea {
+		width: 100%;
+		padding: 0 0.75rem;
+		border-radius: 999px;
+		border: 1px solid var(--fg-8);
+		background: color-mix(in srgb, var(--fg) 4%, transparent);
+		color: var(--fg);
+		font: inherit;
+		font-weight: 400;
+		box-sizing: border-box;
+		outline: none;
+	}
+
+	.row input {
+		height: 2.5rem;
+	}
+
+	.row textarea {
+		border-radius: 14px;
+		padding: 0.75rem;
+		min-height: 4.5rem;
 		resize: vertical;
 		line-height: 1.45;
+	}
+
+	.row input:focus,
+	.row textarea:focus {
+		border-color: var(--fg-16);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		border: 0;
 	}
 
 	.image-field {
@@ -598,7 +744,6 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 6px;
 		border: 0;
 		border-radius: 999px;
 		padding: 8px 14px;
@@ -636,19 +781,6 @@
 		cursor: pointer;
 	}
 
-	.list-block {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.list-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-	}
-
 	.rows {
 		list-style: none;
 		margin: 0;
@@ -682,12 +814,6 @@
 		padding-right: 2px;
 	}
 
-	.banner {
-		margin: 0 0 12px;
-		font-size: 0.8125rem;
-		color: var(--fg-66);
-	}
-
 	.muted {
 		color: var(--fg-33);
 		font-size: 0.875rem;
@@ -697,34 +823,14 @@
 		margin: 0;
 	}
 
-	.err {
-		margin: 8px 0 0;
-		color: var(--accent-3, var(--destructive, #c44));
-		font-size: 0.8125rem;
-	}
-
-	.dock {
-		position: sticky;
-		bottom: 0;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 0 4px;
-		margin-top: 8px;
-		background: linear-gradient(to top, var(--modal-bg, var(--bg)) 70%, transparent);
-	}
-
 	.saved {
 		font-size: 0.8125rem;
 		font-weight: 600;
 		color: var(--accent-1, var(--fg-66));
 	}
 
-	.form-divider {
-		height: 1px;
-		margin: 14px 0;
-		background: var(--fg-8);
-		border: 0;
+	.err {
+		font-size: 0.8125rem;
+		color: var(--accent-3, var(--destructive, #c44));
 	}
 </style>

@@ -56,7 +56,11 @@
 	import FormDetail from './FormDetail.svelte';
 	import AudiencesPanel from './AudiencesPanel.svelte';
 	import ContentPageEditor from './ContentPageEditor.svelte';
-	import { contentPageById, localizedLabel } from '$lib/content.svelte.js';
+	import {
+		contentPageById,
+		contentPageSiteUrl,
+		localizedLabel
+	} from '$lib/content.svelte.js';
 	import SettingsSectionDetail from './SettingsSectionDetail.svelte';
 	import { channelById, entityHasComments, loadComments } from '$lib/chat.svelte.js';
 	import {
@@ -1444,6 +1448,18 @@
 					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
 				{/if}
 			</div>
+			{#if contentPageSiteUrl(contentPage?.path)}
+				<div class="detail-top-actions">
+					<button
+						type="button"
+						class="content-open-site"
+						onclick={() =>
+							window.open(contentPageSiteUrl(contentPage?.path), '_blank', 'noopener,noreferrer')}
+					>
+						{t('content.openSite')}
+					</button>
+				</div>
+			{/if}
 		</header>
 		<div class="body content-body">
 			<ContentPageEditor pageId={contentPageId} />
@@ -2590,6 +2606,32 @@
 		align-items: center;
 		/* Match list-col filter + plus chrome spacing */
 		gap: 6px;
+	}
+
+	.content-open-site {
+		border: 1px solid transparent;
+		border-radius: 999px;
+		padding: 0 12px;
+		height: 28px;
+		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--fg-66);
+		cursor: pointer;
+		background:
+			linear-gradient(var(--glass), var(--glass)) padding-box,
+			var(--glass-shine) border-box;
+		backdrop-filter: blur(var(--glass-blur));
+		-webkit-backdrop-filter: blur(var(--glass-blur));
+		transition: transform 0.15s var(--ease);
+	}
+
+	.content-open-site:hover {
+		transform: scale(1.06);
+	}
+
+	.content-open-site:active {
+		transform: scale(0.96);
 	}
 
 	/* Glass chrome only on detail top-bar hits - not status/priority pickers in the body */

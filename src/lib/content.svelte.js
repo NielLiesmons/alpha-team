@@ -1,7 +1,8 @@
 /**
  * Website Content — schema pages + editable field values (live on save).
  */
-import { fetchContent, getAdminToken, putContentPage } from '$lib/mail-api.js';
+import { fetchContent, getAdminToken, patchContent } from '$lib/mail-api.js';
+import { activeWebsite } from '$lib/sections.js';
 
 /** @typedef {{
  *   key: string,
@@ -72,14 +73,77 @@ export function contentPageValues(pageId) {
 	return raw && typeof raw === 'object' ? { ...raw } : {};
 }
 
+/**
+ * Public URL for a content page path (Open on site).
+ * @param {string | null | undefined} path
+ */
+export function contentPageSiteUrl(path) {
+	const base = String(activeWebsite()?.siteUrl || '').replace(/\/$/, '');
+	if (!base) return '';
+	const p = String(path || '/').trim() || '/';
+	const locales = contentUi.locales;
+	const def = contentUi.defaultLocale || 'en';
+	const multilang = locales.length > 1 && def !== 'en';
+	if (multilang && p === '/') return `${base}/${def}`;
+	if (multilang && !p.startsWith(`/${def}`)) {
+		return `${base}/${def}${p.startsWith('/') ? p : `/${p}`}`;
+	}
+	return `${base}${p.startsWith('/') ? p : `/${p}`}`;
+}
+
+/**
+ * Pair title/header + description fields into edit groups.
+ * @param {ContentFieldDef[]} fields
+ * @returns {Array<
+ *   | { kind: 'pair', id: string, title: ContentFieldDef, body: ContentFieldDef }
+ *   | { kind: 'single', id: string, field: ContentFieldDef }
+ *   | { kind: 'list', id: string, field: ContentFieldDef }
+ * >}
+ */
+export function groupContentFields(fields) {
+	/** @type {ReturnType<typeof groupContentFields>} */
+	const out = [];
+	const list = Array.isArray(fields) ? fields : [];
+	for (let i = 0; i < list.length; i++) {
+		const field = list[i];
+		if (field.type === 'list') {
+			out.push({ kind: 'list', id: field.key, field });
+			continue;
+		}
+		const next = list[i + 1];
+		const stem = field.key.includes('.') ? field.key.slice(0, field.key.lastIndexOf('.')) : '';
+		const leaf = field.key.includes('.') ? field.key.slice(field.key.lastIndexOf('.') + 1) : field.key;
+		const nextLeaf = next?.key?.includes('.')
+			? next.key.slice(next.key.lastIndexOf('.') + 1)
+			: next?.key;
+		const nextStem = next?.key?.includes('.') ? next.key.slice(0, next.key.lastIndexOf('.')) : '';
+		const headerLeaf = /^(title|name|heading)$/i.test(leaf);
+		const bodyLeaf = /^(desc|description|sub|subtitle|body|long|text)$/i.test(String(nextLeaf || ''));
+		const pairable =
+			next &&
+			next.type !== 'list' &&
+			headerLeaf &&
+			bodyLeaf &&
+			stem &&
+			stem === nextStem &&
+			(field.type === 'text' || field.type === 'textarea') &&
+			(next.type === 'text' || next.type === 'textarea');
+		if (pairable) {
+			out.push({ kind: 'pair', id: `${field.key}+${next.key}`, title: field, body: next });
+			i++;
+			continue;
+		}
+		out.push({ kind: 'single', id: field.key, field });
+	}
+	return out;
+}
+
 export async function refreshContent() {
 	const seq = ++refreshSeq;
 	contentUi.loading = true;
 	contentUi.error = '';
 	try {
-		if (!getAdminToken()) {
-			/* Still allow public GET; token only needed to save. */
-		}
+		void getAdminToken();
 		const doc = await fetchContent();
 		if (seq !== refreshSeq) return;
 		contentUi.locales = Array.isArray(doc?.locales) ? doc.locales.map(String) : ['en'];
@@ -87,7 +151,7 @@ export async function refreshContent() {
 		contentUi.pages = Array.isArray(doc?.pages) ? doc.pages : [];
 		contentUi.values =
 			doc?.values && typeof doc.values === 'object' && !Array.isArray(doc.values)
-				? /** @type {Record<string, Record<string, unknown>>} */ (doc.values)
+				? /** @type {Record<string, Record<string, unknown>>} */ (structuredClone(doc.values))
 				: {};
 		contentUi.updatedAt = doc?.updated_at ? String(doc.updated_at) : null;
 	} catch (e) {
@@ -101,18 +165,18 @@ export async function refreshContent() {
 }
 
 /**
- * Replace one page’s fields and refresh local state from the response.
+ * Merge a subset of fields for one page (live). Updates local values from response.
  * @param {string} pageId
  * @param {Record<string, unknown>} fields
  */
-export async function persistContentPage(pageId, fields) {
-	const doc = await putContentPage(pageId, fields);
+export async function persistContentFields(pageId, fields) {
+	const doc = await patchContent({ pages: { [pageId]: fields } });
 	contentUi.locales = Array.isArray(doc?.locales) ? doc.locales.map(String) : contentUi.locales;
 	contentUi.defaultLocale = String(doc?.default_locale || contentUi.defaultLocale);
 	contentUi.pages = Array.isArray(doc?.pages) ? doc.pages : contentUi.pages;
 	contentUi.values =
 		doc?.values && typeof doc.values === 'object' && !Array.isArray(doc.values)
-			? /** @type {Record<string, Record<string, unknown>>} */ (doc.values)
+			? /** @type {Record<string, Record<string, unknown>>} */ (structuredClone(doc.values))
 			: contentUi.values;
 	contentUi.updatedAt = doc?.updated_at ? String(doc.updated_at) : contentUi.updatedAt;
 	return doc;
