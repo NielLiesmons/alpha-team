@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * Websites list column.
-	 * Dashboard = full-width insights (wideList). Publications list stays in the
-	 * middle column; Audiences / Content / Shop live in the detail column.
+	 * Dashboard = full-width insights (wideList). Publications / Content / Audiences
+	 * use a 2nd-column feed; Shop still detail-only for now.
 	 *
 	 * Scroll chrome matches Photos / Tasks: one `.feed` scrollport (top pad under
 	 * list-top fade) + sibling `alpha-content-bottom-fade` (ADR §3f).
@@ -14,8 +14,9 @@
 	import WebsiteActivity from '$lib/components/WebsiteActivity.svelte';
 	import PublicationsFeed from '$lib/components/PublicationsFeed.svelte';
 	import ContentFeed from '$lib/components/ContentFeed.svelte';
+	import AudiencesFeed from '$lib/components/AudiencesFeed.svelte';
 	import { refreshContent } from '$lib/content.svelte.js';
-	import { refreshPublications } from '$lib/publications.svelte.js';
+	import { refreshAudiences, refreshPublications } from '$lib/publications.svelte.js';
 	import { activeWebsite } from '$lib/sections.js';
 	import { websiteSurfaceFromPath } from '$lib/section-routes.js';
 	import { selectEntity, ui } from '$lib/workspace.svelte.js';
@@ -32,11 +33,14 @@
 				? 'hub'
 				: ui.selection?.kind === 'content-page'
 					? 'content'
-					: 'dashboard'
+					: ui.selection?.kind === 'audience'
+						? 'audiences'
+						: 'dashboard'
 	);
 	const isDashboard = $derived(childId === 'dashboard');
 	const isPubs = $derived(childId === 'hub');
 	const isContent = $derived(childId === 'content');
+	const isAudiences = $derived(childId === 'audiences');
 
 	/* Path is the source of truth for the Website surface. */
 	$effect(() => {
@@ -45,6 +49,7 @@
 		const sel = ui.selection;
 		if (surface === 'hub' && (sel?.kind === 'newsletter' || sel?.kind === 'welcome')) return;
 		if (surface === 'content' && sel?.kind === 'content-page') return;
+		if (surface === 'audiences' && sel?.kind === 'audience') return;
 		if (sel?.kind === 'pubs' && String(sel.id || '') === surface) return;
 		selectEntity('pubs', surface);
 	});
@@ -52,6 +57,7 @@
 	onMount(() => {
 		void refreshPublications();
 		void refreshContent();
+		void refreshAudiences().catch(() => {});
 	});
 </script>
 
@@ -71,6 +77,10 @@
 {:else if isContent}
 	<nav class="feed" aria-label={t('nav.content')}>
 		<ContentFeed />
+	</nav>
+{:else if isAudiences}
+	<nav class="feed" aria-label={t('nav.audiences')}>
+		<AudiencesFeed />
 	</nav>
 {:else}
 	<div class="quiet feed" aria-hidden="true"></div>

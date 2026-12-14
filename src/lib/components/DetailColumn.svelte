@@ -20,6 +20,7 @@
 	import { activePerson, displayNameFromEmail } from '$lib/actor.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 	import {
+		audiences,
 		campaigns,
 		mailSettings,
 		persistDeleteCampaign,
@@ -277,6 +278,10 @@
 			(selection?.id === 'dashboard' || selection?.id === 'activity')
 	);
 	const pubsAudiences = $derived(selection?.kind === 'pubs' && selection?.id === 'audiences');
+	const audienceId = $derived(selection?.kind === 'audience' ? String(selection.id || '') : '');
+	const audienceDoc = $derived(
+		audienceId ? audiences.find((a) => a.id === audienceId) || null : null
+	);
 	const pubsShop = $derived(selection?.kind === 'pubs' && selection?.id === 'shop');
 	const pubsContent = $derived(selection?.kind === 'pubs' && selection?.id === 'content');
 	const contentPageId = $derived(
@@ -457,6 +462,7 @@
 		}
 		if (welcomeSelected) return t('detail.welcome');
 		if (pubsDashboard) return t('nav.dashboard');
+		if (audienceId) return audienceDoc?.title || t('nav.audiences');
 		if (pubsAudiences) return t('nav.audiences');
 		if (pubsShop) return t('nav.shop');
 		if (contentPageId)
@@ -489,6 +495,7 @@
 				pubPost ||
 				welcomeSelected ||
 				pubsAudiences ||
+				audienceId ||
 				pubsShop ||
 				pubsContent ||
 				contentPageId ||
@@ -781,6 +788,11 @@
 		/* Content page → back to Content hub (keep page list). */
 		if (selection?.kind === 'content-page') {
 			selectEntity('pubs', 'content');
+			return;
+		}
+		/* Audience → back to Audiences hub (keep list). */
+		if (selection?.kind === 'audience') {
+			selectEntity('pubs', 'audiences');
 			return;
 		}
 		clearSelection();
@@ -1420,6 +1432,29 @@
 			tip={{ title: String(note.title || '').trim() || t('nav.notes') }}
 			onMore={toggleMoreMenu}
 		/>
+	{:else if audienceId}
+		<header class="detail-top desktop-head">
+			<div class="detail-top-start">
+				<button type="button" class="icon-hit" aria-label={t('common.back')} onclick={close}>
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path
+							d="M10 3.5 5.5 8 10 12.5"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</button>
+				<span class="detail-top-label">{audienceDoc?.title || t('nav.audiences')}</span>
+				{#if detailSyncing}
+					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
+				{/if}
+			</div>
+		</header>
+		<div class="body">
+			<AudiencesPanel audienceId={audienceId} />
+		</div>
 	{:else if pubsAudiences}
 		<header class="detail-top desktop-head">
 			<div class="detail-top-start">
@@ -1441,7 +1476,12 @@
 			</div>
 		</header>
 		<div class="body">
-			<AudiencesPanel />
+			<div class="web-stub-bento">
+				<section class="web-stub-panel">
+					<span class="eyebrow-label-xs">{t('nav.audiences')}</span>
+					<p class="muted tight">{t('aud.pickList')}</p>
+				</section>
+			</div>
 		</div>
 	{:else if pubsShop}
 		<header class="detail-top desktop-head">

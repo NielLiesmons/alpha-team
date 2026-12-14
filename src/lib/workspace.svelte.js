@@ -266,7 +266,7 @@ export function ensureWorkspaceEntity(kind, id) {
 
 /**
  * Open an entity in the third column (does not open the create/edit modal).
- * @param {'task' | 'project' | 'note' | 'mail' | 'chat' | 'newsletter' | 'welcome' | 'pubs' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'table' | 'metric' | 'form' | 'view' | 'settings' | 'file'} kind
+ * @param {'task' | 'project' | 'note' | 'mail' | 'chat' | 'newsletter' | 'welcome' | 'pubs' | 'content-page' | 'audience' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'table' | 'metric' | 'form' | 'view' | 'settings' | 'file'} kind
  * @param {string} id
  */
 export function selectEntity(kind, id) {

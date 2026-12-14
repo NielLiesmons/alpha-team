@@ -251,6 +251,7 @@
 		if (sel?.kind === 'pubs') return String(sel.id || 'dashboard');
 		if (sel?.kind === 'newsletter' || sel?.kind === 'welcome') return 'hub';
 		if (sel?.kind === 'content-page') return 'content';
+		if (sel?.kind === 'audience') return 'audiences';
 		return 'dashboard';
 	}
 
