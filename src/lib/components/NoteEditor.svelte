@@ -22,8 +22,9 @@
 	import { Video } from '$lib/tiptap-video.js';
 	import { t } from '$lib/i18n.svelte.js';
 	import EditorGlyph from './icons/EditorGlyph.svelte';
+	import Camera from './icons/Camera.svelte';
 
-	/** @typedef {{ id: string, label: string, kind: 'style' | 'inline' | 'list' | 'sep', preview?: string, mark?: string, glyph?: string, run?: (ed: Editor) => void }} SlashItem */
+	/** @typedef {{ id: string, label: string, kind: 'style' | 'inline' | 'list' | 'media' | 'sep', preview?: string, mark?: string, glyph?: string, run?: (ed: Editor) => void }} SlashItem */
 
 	/**
 	 * @type {{
@@ -48,6 +49,8 @@
 	let wrapEl = $state();
 	/** @type {HTMLInputElement | undefined} */
 	let mediaInput = $state();
+	/** @type {HTMLInputElement | undefined} */
+	let attachInput = $state();
 	/** @type {Editor | null} */
 	let editor = null;
 	let applyingExternal = false;
@@ -58,6 +61,39 @@
 	/** Floating + after the placeholder on the empty focused line. */
 	/** @type {{ top: number, left: number, size: number } | null} */
 	let plusPos = $state(null);
+
+	/** @type {HTMLDivElement | undefined} */
+	let slashScrollEl = $state();
+	let slashFadeTop = $state(false);
+	let slashFadeBottom = $state(false);
+
+	/** Portal slash menu to body so sheet overflow can’t clip it. */
+	/** @param {HTMLElement} node */
+	function portalToBody(node) {
+		document.body.appendChild(node);
+		return {
+			destroy() {
+				node.remove();
+			}
+		};
+	}
+
+	function updateSlashFade() {
+		const el = slashScrollEl;
+		if (!el) {
+			slashFadeTop = false;
+			slashFadeBottom = false;
+			return;
+		}
+		const overflow = el.scrollHeight > el.clientHeight + 1;
+		if (!overflow) {
+			slashFadeTop = false;
+			slashFadeBottom = false;
+			return;
+		}
+		slashFadeTop = el.scrollTop > 2;
+		slashFadeBottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+	}
 
 	/** Width of the placeholder copy in prose metrics (for parking + after it). */
 	function measurePlaceholderWidth() {
@@ -125,7 +161,12 @@
 			return;
 		}
 		const parent = fromPos.parent;
-		if (!parent.isTextblock || parent.content.size > 0) {
+		/* Match TipTap placeholder: only empty paragraphs — not empty headings/quotes. */
+		if (
+			!parent.isTextblock ||
+			parent.type.name !== 'paragraph' ||
+			parent.content.size > 0
+		) {
 			plusPos = null;
 			return;
 		}
@@ -176,16 +217,24 @@
 		const query = m[1] ?? '';
 		const start = from - query.length - 1;
 		const coords = ed.view.coordsAtPos(start);
-		const hostRect = wrapEl?.getBoundingClientRect();
 		const prevActive = slash?.active ?? 0;
+		const menuW = 280;
+		const pad = 8;
+		const vw = typeof window !== 'undefined' ? window.innerWidth : 800;
+		const vh = typeof window !== 'undefined' ? window.innerHeight : 600;
+		const left = Math.max(pad, Math.min(coords.left, vw - menuW - pad));
+		/* Prefer below caret; flip above if near the bottom of the viewport. */
+		const below = coords.bottom + 8;
+		const top = below + 320 > vh ? Math.max(pad, coords.top - 8 - 320) : below;
 		slash = {
 			open: true,
 			query,
 			from: start,
-			top: coords.bottom - (hostRect?.top ?? 0) + 8,
-			left: Math.max(0, coords.left - (hostRect?.left ?? 0)),
+			top,
+			left,
 			active: prevActive
 		};
+		queueMicrotask(() => updateSlashFade());
 	}
 
 	const slashItems = $derived.by(() => {
@@ -269,6 +318,20 @@
 				kind: 'list',
 				glyph: 'code',
 				run: (ed) => ed.chain().focus().toggleCodeBlock().run()
+			},
+			{ id: 'sep-3', label: '', kind: 'sep' },
+			{
+				id: 'media',
+				label: t('fmt.insertMedia'),
+				kind: 'media',
+				run: () => mediaInput?.click()
+			},
+			{
+				id: 'attach',
+				label: t('fmt.attach'),
+				kind: 'list',
+				glyph: 'attach',
+				run: () => attachInput?.click()
 			}
 		];
 		return items;
@@ -447,6 +510,16 @@
 		}
 	});
 
+	$effect(() => {
+		if (!slash?.open) {
+			slashFadeTop = false;
+			slashFadeBottom = false;
+			return;
+		}
+		void filteredSlash;
+		queueMicrotask(() => updateSlashFade());
+	});
+
 	onDestroy(() => {
 		onReady?.(null);
 		editor?.destroy();
@@ -482,53 +555,67 @@
 			</button>
 		{/if}
 		<div class="host" bind:this={host}></div>
-		{#if slash?.open && slashActions.length}
-			<div
-				class="slash-menu alpha-popover"
-				style:top="{slash.top}px"
-				style:left="{slash.left}px"
-				role="listbox"
-				aria-label={t('notes.typeCommands')}
-			>
-				<div class="slash-list style-menu" role="presentation">
-					{#each filteredSlash as item (item.id)}
-						{#if item.kind === 'sep'}
-							<div class="style-sep" role="separator"></div>
-						{:else}
-							{@const actionIdx = slashActions.findIndex((x) => x.id === item.id)}
-							<button
-								type="button"
-								class="slash-row"
-								class:style-opt={item.kind === 'style'}
-								class:inline-opt={item.kind === 'inline' || item.kind === 'list'}
-								class:on={actionIdx === (slash?.active ?? 0)}
-								role="option"
-								aria-selected={actionIdx === (slash?.active ?? 0)}
-								onclick={() => runSlash(item)}
-							>
-								{#if item.kind === 'style'}
-									<span class="style-preview {item.preview}">{item.label}</span>
-								{:else if item.kind === 'inline'}
-									<span class="inline-mark" class:italic={item.id === 'italic'} class:bold={item.id === 'bold'}
-										>{item.mark}</span
-									>
-									<span>{item.label}</span>
-								{:else}
-									<span class="list-ico" aria-hidden="true">
-										<EditorGlyph
-											name={/** @type {'list' | 'numbered' | 'checklist' | 'code'} */ (item.glyph || 'list')}
-											size={16}
-										/>
-									</span>
-									<span>{item.label}</span>
-								{/if}
-							</button>
-						{/if}
-					{/each}
-				</div>
-			</div>
-		{/if}
 	</div>
+	{#if slash?.open && slashActions.length}
+		<div
+			class="slash-menu alpha-popover"
+			style:top="{slash.top}px"
+			style:left="{slash.left}px"
+			role="listbox"
+			aria-label={t('notes.typeCommands')}
+			use:portalToBody
+			onmousedown={(e) => e.preventDefault()}
+		>
+			<div
+				class="slash-list style-menu"
+				class:fade-top={slashFadeTop}
+				class:fade-bottom={slashFadeBottom}
+				role="presentation"
+				bind:this={slashScrollEl}
+				onscroll={updateSlashFade}
+			>
+				{#each filteredSlash as item (item.id)}
+					{#if item.kind === 'sep'}
+						<div class="style-sep" role="separator"></div>
+					{:else}
+						{@const actionIdx = slashActions.findIndex((x) => x.id === item.id)}
+						<button
+							type="button"
+							class="slash-row"
+							class:style-opt={item.kind === 'style'}
+							class:inline-opt={item.kind === 'inline' || item.kind === 'list' || item.kind === 'media'}
+							class:on={actionIdx === (slash?.active ?? 0)}
+							role="option"
+							aria-selected={actionIdx === (slash?.active ?? 0)}
+							onclick={() => runSlash(item)}
+						>
+							{#if item.kind === 'style'}
+								<span class="style-preview {item.preview}">{item.label}</span>
+							{:else if item.kind === 'inline'}
+								<span class="inline-mark" class:italic={item.id === 'italic'} class:bold={item.id === 'bold'}
+									>{item.mark}</span
+								>
+								<span>{item.label}</span>
+							{:else if item.kind === 'media'}
+								<span class="list-ico" aria-hidden="true"><Camera size={16} /></span>
+								<span>{item.label}</span>
+							{:else}
+								<span class="list-ico" aria-hidden="true">
+									<EditorGlyph
+										name={/** @type {'list' | 'numbered' | 'checklist' | 'code' | 'attach'} */ (
+											item.glyph || 'list'
+										)}
+										size={16}
+									/>
+								</span>
+								<span>{item.label}</span>
+							{/if}
+						</button>
+					{/if}
+				{/each}
+			</div>
+		</div>
+	{/if}
 	<input
 		bind:this={mediaInput}
 		type="file"
@@ -536,6 +623,7 @@
 		hidden
 		onchange={onMediaFile}
 	/>
+	<input bind:this={attachInput} type="file" accept="*/*" hidden onchange={onMediaFile} />
 </div>
 
 <style>
@@ -590,21 +678,52 @@
 	}
 
 	.slash-menu {
-		position: absolute;
-		z-index: 30;
-		min-width: min(260px, 100%);
-		max-width: min(300px, 100%);
-		max-height: min(480px, 60vh);
-		overflow: auto;
-		overscroll-behavior: contain;
+		position: fixed;
+		z-index: 120;
+		width: min(280px, calc(100vw - 16px));
 		padding: 4px;
 		box-sizing: border-box;
+		pointer-events: auto;
 	}
 
 	.style-menu {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
+		max-height: min(420px, 55vh);
+		overflow: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch;
+		/* Default: no edge fade until scroll overflow needs it */
+		-webkit-mask-image: linear-gradient(#000, #000);
+		mask-image: linear-gradient(#000, #000);
+	}
+
+	.style-menu.fade-top {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+		mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+	}
+
+	.style-menu.fade-bottom {
+		-webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+	}
+
+	.style-menu.fade-top.fade-bottom {
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			transparent 0,
+			#000 14px,
+			#000 calc(100% - 14px),
+			transparent 100%
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			transparent 0,
+			#000 14px,
+			#000 calc(100% - 14px),
+			transparent 100%
+		);
 	}
 
 	.slash-row {
