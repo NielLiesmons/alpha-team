@@ -10,6 +10,8 @@
 	import { onMount } from 'svelte';
 	import WebsiteActivity from '$lib/components/WebsiteActivity.svelte';
 	import PublicationsFeed from '$lib/components/PublicationsFeed.svelte';
+	import ContentFeed from '$lib/components/ContentFeed.svelte';
+	import { refreshContent } from '$lib/content.svelte.js';
 	import { refreshPublications } from '$lib/publications.svelte.js';
 	import { activeWebsite } from '$lib/sections.js';
 	import { selectEntity, ui } from '$lib/workspace.svelte.js';
@@ -21,14 +23,24 @@
 			? String(ui.selection.id || 'dashboard')
 			: ui.selection?.kind === 'newsletter' || ui.selection?.kind === 'welcome'
 				? 'hub'
-				: 'dashboard'
+				: ui.selection?.kind === 'content-page'
+					? 'content'
+					: 'dashboard'
 	);
 	const isDashboard = $derived(childId === 'dashboard');
 	const isPubs = $derived(childId === 'hub');
+	const isContent = $derived(childId === 'content');
 
 	onMount(() => {
 		void refreshPublications();
-		if (!ui.selection || ui.selection.kind !== 'pubs') {
+		void refreshContent();
+		if (
+			!ui.selection ||
+			(ui.selection.kind !== 'pubs' &&
+				ui.selection.kind !== 'newsletter' &&
+				ui.selection.kind !== 'welcome' &&
+				ui.selection.kind !== 'content-page')
+		) {
 			selectEntity('pubs', 'dashboard');
 		}
 	});
@@ -46,6 +58,10 @@
 {:else if isPubs}
 	<nav class="feed" aria-label={t('nav.publications')}>
 		<PublicationsFeed />
+	</nav>
+{:else if isContent}
+	<nav class="feed" aria-label={t('nav.content')}>
+		<ContentFeed />
 	</nav>
 {:else}
 	<div class="quiet feed" aria-hidden="true"></div>

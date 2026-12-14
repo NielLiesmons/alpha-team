@@ -55,6 +55,8 @@
 	import FilesFolderDetail from './FilesFolderDetail.svelte';
 	import FormDetail from './FormDetail.svelte';
 	import AudiencesPanel from './AudiencesPanel.svelte';
+	import ContentPageEditor from './ContentPageEditor.svelte';
+	import { contentPageById, localizedLabel } from '$lib/content.svelte.js';
 	import SettingsSectionDetail from './SettingsSectionDetail.svelte';
 	import { channelById, entityHasComments, loadComments } from '$lib/chat.svelte.js';
 	import {
@@ -270,6 +272,10 @@
 	const pubsAudiences = $derived(selection?.kind === 'pubs' && selection?.id === 'audiences');
 	const pubsShop = $derived(selection?.kind === 'pubs' && selection?.id === 'shop');
 	const pubsContent = $derived(selection?.kind === 'pubs' && selection?.id === 'content');
+	const contentPageId = $derived(
+		selection?.kind === 'content-page' ? String(selection.id || '') : ''
+	);
+	const contentPage = $derived(contentPageId ? contentPageById(contentPageId) : null);
 	const mailMsg = $derived(selection?.kind === 'mail' ? findMailOrTip(selection.id) : null);
 	const settingsSectionId = $derived(
 		selection?.kind === 'settings' ? String(selection.id || '') : ''
@@ -433,6 +439,8 @@
 		if (pubsDashboard) return t('nav.dashboard');
 		if (pubsAudiences) return t('nav.audiences');
 		if (pubsShop) return t('nav.shop');
+		if (contentPageId)
+			return localizedLabel(contentPage?.label, locale.value) || t('nav.content');
 		if (pubsContent) return t('nav.content');
 		if (mailMsg) return t('mail.thread');
 		if (chatNotifsOpen) return t('chat.activityOpen');
@@ -463,6 +471,7 @@
 				pubsAudiences ||
 				pubsShop ||
 				pubsContent ||
+				contentPageId ||
 				mailMsg ||
 				chatChannel ||
 				chatNotifsOpen ||
@@ -738,6 +747,11 @@
 		if (inlineKind) {
 			clearTimeout(draftSaveTimer);
 			void persistDraft();
+		}
+		/* Content page → back to Content hub (keep page list). */
+		if (selection?.kind === 'content-page') {
+			selectEntity('pubs', 'content');
+			return;
 		}
 		clearSelection();
 		/* Chat feed lives in the list column - don't reopen it as a detail pane. */
@@ -1409,6 +1423,31 @@
 				</section>
 			</div>
 		</div>
+	{:else if contentPageId}
+		<header class="detail-top desktop-head">
+			<div class="detail-top-start">
+				<button type="button" class="icon-hit" aria-label={t('common.back')} onclick={close}>
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path
+							d="M10 3.5 5.5 8 10 12.5"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</button>
+				<span class="detail-top-label"
+					>{localizedLabel(contentPage?.label, locale.value) || t('nav.content')}</span
+				>
+				{#if detailSyncing}
+					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
+				{/if}
+			</div>
+		</header>
+		<div class="body content-body">
+			<ContentPageEditor pageId={contentPageId} />
+		</div>
 	{:else if pubsContent}
 		<header class="detail-top desktop-head">
 			<div class="detail-top-start">
@@ -1433,7 +1472,7 @@
 			<div class="web-stub-bento">
 				<section class="web-stub-panel">
 					<span class="eyebrow-label-xs">{t('nav.content')}</span>
-					<p class="muted tight">{t('web.stubContent')}</p>
+					<p class="muted tight">{t('content.pickPage')}</p>
 				</section>
 			</div>
 		</div>
