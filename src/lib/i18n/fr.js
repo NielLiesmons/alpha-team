@@ -79,6 +79,7 @@ export default {
 	'content.emptyTitle': 'Aucune page de contenu',
 	'content.emptyBody':
 		'Ce site n’a pas encore de champs éditables. Ils sont enregistrés à la construction du site.',
+	'content.noSelected': 'Aucune page sélectionnée',
 	'content.pickPage': 'Choisissez une page dans la liste pour modifier titres, textes et images.',
 	'content.noValues': 'Aucune valeur enregistrée pour cette page — les champs restent vides jusqu’à la sauvegarde.',
 	'content.pageMissing': 'Cette page n’est pas dans le schéma.',
@@ -101,6 +102,7 @@ export default {
 	'aud.emptyLists': 'Aucune liste pour l’instant.',
 	'aud.emptyTitle': 'Aucune liste pour l’instant',
 	'aud.emptyBody': 'Créez une liste abonnés, VIP ou presse — puis ajoutez des personnes ou importez un CSV.',
+	'aud.noSelected': 'Aucune liste sélectionnée',
 	'aud.pickList': 'Choisissez une liste dans la colonne du milieu pour gérer les membres.',
 	'aud.newListPlaceholder': 'VIP, Presse…',
 	'aud.createList': 'Nouvelle liste',

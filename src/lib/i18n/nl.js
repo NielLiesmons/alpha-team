@@ -79,6 +79,7 @@ export default {
 	'content.emptyTitle': 'Geen contentpagina’s',
 	'content.emptyBody':
 		'Deze site heeft nog geen bewerkbare velden. Die worden bij de bouw van de site vastgelegd.',
+	'content.noSelected': 'Geen pagina geselecteerd',
 	'content.pickPage': 'Kies een pagina in de lijst om titels, teksten en beelden te bewerken.',
 	'content.noValues': 'Nog geen opgeslagen waarden voor deze pagina — velden blijven leeg tot je opslaat.',
 	'content.pageMissing': 'Die contentpagina zit niet in het schema.',
@@ -101,6 +102,7 @@ export default {
 	'aud.emptyLists': 'Nog geen lijsten.',
 	'aud.emptyTitle': 'Nog geen lijsten',
 	'aud.emptyBody': 'Maak een lijst voor abonnees, VIP of pers — voeg daarna mensen toe of importeer een CSV.',
+	'aud.noSelected': 'Geen lijst geselecteerd',
 	'aud.pickList': 'Kies een lijst in de middelste kolom om leden te beheren.',
 	'aud.newListPlaceholder': 'VIP, Pers…',
 	'aud.createList': 'Nieuwe lijst',

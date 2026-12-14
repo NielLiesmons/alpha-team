@@ -79,6 +79,7 @@ export default {
 	'content.emptyTitle': 'Sin páginas de contenido',
 	'content.emptyBody':
 		'Este sitio aún no tiene campos editables. Se registran al construir el sitio.',
+	'content.noSelected': 'Ninguna página seleccionada',
 	'content.pickPage': 'Elige una página en la lista para editar títulos, textos e imágenes.',
 	'content.noValues': 'Aún no hay valores guardados en esta página — los campos quedan vacíos hasta que guardes.',
 	'content.pageMissing': 'Esa página no está en el esquema.',
@@ -101,6 +102,7 @@ export default {
 	'aud.emptyLists': 'Aún no hay listas.',
 	'aud.emptyTitle': 'Aún no hay listas',
 	'aud.emptyBody': 'Crea una lista para suscriptores, VIP o prensa — luego añade personas o importa un CSV.',
+	'aud.noSelected': 'Ninguna lista seleccionada',
 	'aud.pickList': 'Elige una lista en la columna del medio para gestionar miembros.',
 	'aud.newListPlaceholder': 'VIP, Prensa…',
 	'aud.createList': 'Nueva lista',

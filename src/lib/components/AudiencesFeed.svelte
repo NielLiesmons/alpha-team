@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import FeedSkeleton from '$lib/components/FeedSkeleton.svelte';
+	import PrimaryButton from '$lib/components/PrimaryButton.svelte';
 	import {
 		audiences,
 		persistCreateAudience,
@@ -68,16 +69,18 @@
 				void createList();
 			}}
 		>
-			<input
-				type="text"
-				placeholder={t('aud.newListPlaceholder')}
-				bind:value={newTitle}
-				disabled={busy}
-				aria-label={t('aud.createList')}
-			/>
-			<button type="submit" class="pill" disabled={busy || !newTitle.trim()}>
-				{t('aud.createList')}
-			</button>
+			<div class="field-shell">
+				<input
+					type="text"
+					placeholder={t('aud.newListPlaceholder')}
+					bind:value={newTitle}
+					disabled={busy}
+					aria-label={t('aud.createList')}
+				/>
+				<PrimaryButton type="submit" size="sm" disabled={busy || !newTitle.trim()}>
+					{t('aud.createList')}
+				</PrimaryButton>
+			</div>
 		</form>
 		{#if createErr}
 			<p class="banner" role="alert">{createErr}</p>
@@ -144,46 +147,52 @@
 	}
 
 	.new-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		align-items: center;
 		padding: 8px 12px 4px;
 		box-sizing: border-box;
 	}
 
-	.new-list input {
+	/* Canonical: CTA lives inside the field shell (Subscribe / invite / Bley contact) */
+	.field-shell {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 2.75rem;
+		padding: 4px;
+		box-sizing: border-box;
+		border-radius: 999px;
+		border: 1px solid var(--fg-8);
+		background: color-mix(in srgb, var(--fg) 4%, transparent);
+	}
+
+	.field-shell:focus-within {
+		border-color: var(--fg-16);
+	}
+
+	.field-shell input {
 		flex: 1;
-		min-width: 120px;
-		border: none;
-		background: var(--fg-8);
-		border-radius: 999px;
-		padding: 8px 14px;
-		font: inherit;
-		font-size: 0.8125rem;
+		min-width: 0;
+		height: 2.5rem;
+		margin: 0;
+		padding: 0 0.75rem;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
 		color: var(--fg);
-	}
-
-	.new-list input:focus {
-		outline: 2px solid var(--fg-33);
-		outline-offset: 1px;
-	}
-
-	.pill {
-		border: none;
-		background: var(--fg-8);
-		color: var(--fg);
-		border-radius: 999px;
-		padding: 8px 14px;
 		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		cursor: pointer;
+		font-size: 0.875rem;
+		font-weight: 500;
+		outline: none;
+		box-sizing: border-box;
 	}
 
-	.pill:disabled {
-		opacity: 0.45;
-		cursor: default;
+	.field-shell input::placeholder {
+		color: var(--fg-33);
+		font-weight: 500;
+	}
+
+	.field-shell :global(.alpha-btn),
+	.field-shell :global(.btn) {
+		flex-shrink: 0;
 	}
 
 	.card-stack {

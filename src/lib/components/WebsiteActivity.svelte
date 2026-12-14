@@ -11,6 +11,7 @@
 	import CurrencyMark from '$lib/components/icons/CurrencyMark.svelte';
 	import SiteCountryBars from '$lib/components/website/SiteCountryBars.svelte';
 	import SiteMetricChart, { labelForIso } from '$lib/components/website/SiteMetricChart.svelte';
+	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import WebsiteCommentCard from '$lib/components/website/WebsiteCommentCard.svelte';
 	import {
 		audiences,
@@ -377,7 +378,7 @@
 				>
 			</p>
 		{:else if moderationComments.length === 0}
-			<p class="hint empty-title">{t('web.activityEmpty')}</p>
+			<FeedEmpty title={t('web.activityEmpty')} />
 		{:else}
 			<div class="comment-feed">
 				{#each moderationComments as c (c.id)}
@@ -616,11 +617,6 @@
 
 	.hint.pad {
 		padding: 0 18px;
-	}
-
-	.empty-title {
-		font-size: 0.9375rem;
-		font-weight: 500;
 	}
 
 	.linkish {

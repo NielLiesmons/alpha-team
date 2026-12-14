@@ -60,6 +60,7 @@
 	import FormDetail from './FormDetail.svelte';
 	import AudiencesPanel from './AudiencesPanel.svelte';
 	import ContentPageEditor from './ContentPageEditor.svelte';
+	import FeedEmpty from './FeedEmpty.svelte';
 	import {
 		contentPageById,
 		contentPageSiteUrl,
@@ -1475,13 +1476,8 @@
 				{/if}
 			</div>
 		</header>
-		<div class="body">
-			<div class="web-stub-bento">
-				<section class="web-stub-panel">
-					<span class="eyebrow-label-xs">{t('nav.audiences')}</span>
-					<p class="muted tight">{t('aud.pickList')}</p>
-				</section>
-			</div>
+		<div class="body empty-detail-body">
+			<FeedEmpty title={t('aud.noSelected')} body={t('aud.pickList')} />
 		</div>
 	{:else if pubsShop}
 		<header class="detail-top desktop-head">
@@ -1503,13 +1499,8 @@
 				{/if}
 			</div>
 		</header>
-		<div class="body">
-			<div class="web-stub-bento">
-				<section class="web-stub-panel">
-					<span class="eyebrow-label-xs">{t('nav.shop')}</span>
-					<p class="muted tight">{t('web.stubShop')}</p>
-				</section>
-			</div>
+		<div class="body empty-detail-body">
+			<FeedEmpty title={t('nav.shop')} body={t('web.stubShop')} />
 		</div>
 	{:else if contentPageId}
 		<header class="detail-top desktop-head">
@@ -1561,13 +1552,8 @@
 				{/if}
 			</div>
 		</header>
-		<div class="body">
-			<div class="web-stub-bento">
-				<section class="web-stub-panel">
-					<span class="eyebrow-label-xs">{t('nav.content')}</span>
-					<p class="muted tight">{t('content.pickPage')}</p>
-				</section>
-			</div>
+		<div class="body empty-detail-body">
+			<FeedEmpty title={t('content.noSelected')} body={t('content.pickPage')} />
 		</div>
 	{:else if welcomeSelected}
 		<header class="detail-top desktop-head">
@@ -3298,18 +3284,10 @@
 		}
 	}
 
-	.web-stub-bento {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 12px;
-		box-sizing: border-box;
-	}
-
-	.web-stub-panel {
-		min-width: 0;
-		padding: 14px 14px 12px;
-		border-radius: 16px;
-		background: var(--fg-4);
-		box-sizing: border-box;
+	/* Detail “pick something” empties — same FeedEmpty language as vacant column */
+	.body.empty-detail-body {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
 	}
 </style>

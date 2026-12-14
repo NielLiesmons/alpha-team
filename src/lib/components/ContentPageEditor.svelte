@@ -361,30 +361,31 @@
 							placeholder={localizedLabel(group.title.label, locale.value)}
 						/>
 						<div class="compose-rule" aria-hidden="true"></div>
-						<textarea
-							class="compose-body"
-							rows="4"
-							disabled={busyMap[group.id]}
-							value={readScalar(rawField(group.body.key), !!group.body.localized)}
-							oninput={(e) =>
-								writeScalar(group.body.key, e.currentTarget.value, !!group.body.localized)}
-							placeholder={localizedLabel(group.body.label, locale.value)}
-						></textarea>
-						<div class="compose-foot">
-							{#if savedMap[group.id]}
-								<span class="saved">{t('content.saved')}</span>
-							{:else if errMap[group.id]}
-								<span class="err">{errMap[group.id]}</span>
-							{:else}
-								<span></span>
-							{/if}
-							<PrimaryButton
-								size="sm"
-								disabled={busyMap[group.id] || !canSave}
-								onclick={() => void saveKeys(group.id, [group.title.key, group.body.key])}
-							>
-								{busyMap[group.id] ? t('web.saving') : t('common.save')}
-							</PrimaryButton>
+						<!-- Bley contact pattern: CTA sits inside the body field, no foot divider -->
+						<div class="compose-body-wrap">
+							<textarea
+								class="compose-body"
+								rows="4"
+								disabled={busyMap[group.id]}
+								value={readScalar(rawField(group.body.key), !!group.body.localized)}
+								oninput={(e) =>
+									writeScalar(group.body.key, e.currentTarget.value, !!group.body.localized)}
+								placeholder={localizedLabel(group.body.label, locale.value)}
+							></textarea>
+							<div class="compose-send">
+								{#if savedMap[group.id]}
+									<span class="saved">{t('content.saved')}</span>
+								{:else if errMap[group.id]}
+									<span class="err">{errMap[group.id]}</span>
+								{/if}
+								<PrimaryButton
+									size="sm"
+									disabled={busyMap[group.id] || !canSave}
+									onclick={() => void saveKeys(group.id, [group.title.key, group.body.key])}
+								>
+									{busyMap[group.id] ? t('web.saving') : t('common.save')}
+								</PrimaryButton>
+							</div>
 						</div>
 					</div>
 				</section>
@@ -538,13 +539,11 @@
 								{/each}
 							</ul>
 						{/if}
-						<div class="compose-foot">
+						<div class="compose-send in-shell">
 							{#if savedMap[group.id]}
 								<span class="saved">{t('content.saved')}</span>
 							{:else if errMap[group.id]}
 								<span class="err">{errMap[group.id]}</span>
-							{:else}
-								<span></span>
 							{/if}
 							<PrimaryButton
 								size="sm"
@@ -600,13 +599,11 @@
 									onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
 								/>
 							</div>
-							<div class="compose-foot">
+							<div class="compose-send in-shell">
 								{#if savedMap[group.id]}
 									<span class="saved">{t('content.saved')}</span>
 								{:else if errMap[group.id]}
 									<span class="err">{errMap[group.id]}</span>
-								{:else}
-									<span></span>
 								{/if}
 								<PrimaryButton
 									size="sm"
@@ -619,29 +616,29 @@
 						</div>
 					{:else if field.type === 'textarea'}
 						<div class="compose">
-							<textarea
-								class="compose-body solo"
-								rows="4"
-								disabled={busyMap[group.id]}
-								value={readScalar(rawField(field.key), !!field.localized)}
-								oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
-								placeholder={localizedLabel(field.label, locale.value)}
-							></textarea>
-							<div class="compose-foot">
-								{#if savedMap[group.id]}
-									<span class="saved">{t('content.saved')}</span>
-								{:else if errMap[group.id]}
-									<span class="err">{errMap[group.id]}</span>
-								{:else}
-									<span></span>
-								{/if}
-								<PrimaryButton
-									size="sm"
-									disabled={busyMap[group.id] || !canSave}
-									onclick={() => void saveKeys(group.id, [field.key])}
-								>
-									{busyMap[group.id] ? t('web.saving') : t('common.save')}
-								</PrimaryButton>
+							<div class="compose-body-wrap">
+								<textarea
+									class="compose-body solo"
+									rows="4"
+									disabled={busyMap[group.id]}
+									value={readScalar(rawField(field.key), !!field.localized)}
+									oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
+									placeholder={localizedLabel(field.label, locale.value)}
+								></textarea>
+								<div class="compose-send">
+									{#if savedMap[group.id]}
+										<span class="saved">{t('content.saved')}</span>
+									{:else if errMap[group.id]}
+										<span class="err">{errMap[group.id]}</span>
+									{/if}
+									<PrimaryButton
+										size="sm"
+										disabled={busyMap[group.id] || !canSave}
+										onclick={() => void saveKeys(group.id, [field.key])}
+									>
+										{busyMap[group.id] ? t('web.saving') : t('common.save')}
+									</PrimaryButton>
+								</div>
 							</div>
 						</div>
 					{:else}
@@ -761,7 +758,7 @@
 
 	.compose-body {
 		min-height: 6.5rem;
-		padding: 0.85rem 1rem;
+		padding: 0.85rem 1rem 3.1rem;
 		resize: none;
 		font-weight: 400;
 		line-height: 1.45;
@@ -781,17 +778,33 @@
 		background: var(--fg-8);
 	}
 
-	.compose-foot,
-	.block-foot {
+	/* Bley contact: CTA floats inside the body field — never a foot row + divider */
+	.compose-body-wrap {
+		position: relative;
+	}
+
+	.compose-send {
+		position: absolute;
+		right: 0.55rem;
+		bottom: 0.55rem;
+		z-index: 1;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
+		gap: 8px;
+	}
+
+	.compose-send.in-shell {
+		position: static;
+		justify-content: flex-end;
 		padding: 0.55rem 0.75rem 0.65rem;
 	}
 
-	.block-foot {
-		padding: 0.15rem 0 0;
+	.compose-send :global(.alpha-btn),
+	.compose-send :global(.btn) {
+		height: 32px;
+		min-height: 32px;
+		padding: 0 0.9rem;
+		font-size: 13px;
 	}
 
 	.row {
@@ -867,10 +880,6 @@
 	.field-shell :global(.alpha-btn),
 	.field-shell :global(.btn) {
 		flex-shrink: 0;
-	}
-
-	.compose .compose-foot {
-		border-top: 1px solid var(--fg-8);
 	}
 
 	.list-shell .rows.inset {
