@@ -14,6 +14,7 @@
 	import { t } from '$lib/i18n.svelte.js';
 	import { memberFor } from '$lib/members.svelte.js';
 	import PasswordRevealField from './PasswordRevealField.svelte';
+	import FieldShell from '@alpha/ui/FieldShell.svelte';
 	import Copy from './icons/Copy.svelte';
 
 	/** @type {{ open: boolean, email: string, mode?: 'device' | 'invite', onclose?: () => void }} */
@@ -226,7 +227,7 @@
 				<p class="hint">
 					{isInvite ? t('settings.inviteModalHint') : t('settings.deviceModalHint')}
 				</p>
-				<div class="field-shell">
+				<FieldShell>
 					<PasswordRevealField
 						variant="bare"
 						bind:value={pass}
@@ -242,7 +243,7 @@
 					>
 						{busy ? '…' : t('common.continue')}
 					</button>
-				</div>
+				</FieldShell>
 				{#if msg}
 					<p class="status">{msg}</p>
 				{/if}
@@ -275,23 +276,6 @@
 		font-size: 0.8125rem;
 		line-height: 1.4;
 		color: var(--fg-66, var(--white66));
-	}
-
-	.field-shell {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		min-height: 48px;
-		padding: 4px;
-		border-radius: 999px;
-		border: 1px solid var(--fg-8, var(--hairline));
-		background: color-mix(in srgb, var(--fg) 4%, transparent);
-		box-sizing: border-box;
-	}
-
-	.field-shell:focus-within {
-		outline: none;
-		border-color: var(--fg-16, color-mix(in srgb, var(--fg) 16%, transparent));
 	}
 
 	.cta {

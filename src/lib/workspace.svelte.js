@@ -290,7 +290,7 @@ export function forceClearSelection() {
 }
 
 /**
- * @param {'task' | 'project' | 'note' | 'newsletter' | 'welcome' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'mail' | 'table' | 'metric' | 'form' | 'view'} kind
+ * @param {'task' | 'project' | 'note' | 'newsletter' | 'audience' | 'welcome' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'mail' | 'table' | 'metric' | 'form' | 'view'} kind
  * @param {string} [id]
  * @param {string} [status]
  * @param {Record<string, unknown>} [seed] extra fields (e.g. project_ids, primary_enterprise_id, to)

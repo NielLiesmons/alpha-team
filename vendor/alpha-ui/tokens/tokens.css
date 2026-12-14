@@ -18,6 +18,7 @@
 @import './scrollbars.css';
 @import './reaction-pills.css';
 @import './content-edge-fade.css';
+@import './field.css';
 /* Eyebrow type: also pulled via popover.css → eyebrow.css (marketing sites). */
 
 :root {

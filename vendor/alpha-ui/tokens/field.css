@@ -1,0 +1,168 @@
+/*
+ * Shared field chrome — single-line shells + multi-line compose.
+ * Tokens fall back to Team --fg* / site --ink* / --field-*.
+ * Components: FieldShell.svelte, ComposeField.svelte.
+ */
+
+:root {
+	--alpha-field-h: var(--field-h, 2.75rem);
+	--alpha-field-radius: var(--field-radius, 14px);
+	--alpha-field-radius-pill: var(--radius-pill, 999px);
+	--alpha-field-border: var(
+		--field-border,
+		var(--fg-8, color-mix(in srgb, var(--fg, #000) 8%, transparent))
+	);
+	--alpha-field-bg: var(
+		--field-bg,
+		color-mix(in srgb, var(--fg, #000) 4%, transparent)
+	);
+	--alpha-field-fg: var(--fg, var(--ink, #0a0a0a));
+	--alpha-field-muted: var(
+		--fg-33,
+		var(--ink33, color-mix(in srgb, var(--fg, #000) 33%, transparent))
+	);
+	--alpha-field-font: var(--font-sans, var(--font, Inter, system-ui, sans-serif));
+}
+
+.alpha-field-shell {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: var(--alpha-field-h);
+	height: var(--alpha-field-h);
+	padding: 4px;
+	box-sizing: border-box;
+	border-radius: var(--alpha-field-radius-pill);
+	border: 1px solid var(--alpha-field-border);
+	background: var(--alpha-field-bg);
+}
+
+.alpha-field-shell:focus-within {
+	outline: none;
+	border-color: var(
+		--field-border-focus,
+		var(--fg-16, color-mix(in srgb, var(--fg, #000) 16%, transparent))
+	);
+}
+
+.alpha-field-shell > input,
+.alpha-field-shell > .alpha-field-input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0 0.75rem 0 0.9rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--alpha-field-fg);
+	font-family: var(--alpha-field-font);
+	font-size: 0.875rem;
+	font-weight: 500;
+	outline: none;
+	box-sizing: border-box;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.alpha-field-shell > input::placeholder,
+.alpha-field-shell > .alpha-field-input::placeholder {
+	color: var(--alpha-field-muted);
+	font-weight: 500;
+}
+
+/* Bare password / wrapped inputs: grow beside the CTA */
+.alpha-field-shell > :not(button):not(.alpha-btn):not(.btn) {
+	flex: 1;
+	min-width: 0;
+}
+
+.alpha-field-shell > :global(.alpha-btn),
+.alpha-field-shell > :global(.btn),
+.alpha-field-shell > button:not(.alpha-field-input) {
+	flex-shrink: 0;
+}
+
+/* Multi-line compose — Bley contact / Content editors */
+.alpha-compose {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	box-sizing: border-box;
+	border-radius: var(--alpha-field-radius);
+	border: 1px solid var(--alpha-field-border);
+	background: var(--alpha-field-bg);
+	overflow: hidden;
+}
+
+.alpha-compose-title,
+.alpha-compose-body {
+	display: block;
+	width: 100%;
+	margin: 0;
+	border: none;
+	background: transparent;
+	color: var(--alpha-field-fg);
+	font-family: var(--alpha-field-font);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.35;
+	outline: none;
+	box-sizing: border-box;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.alpha-compose-title {
+	height: var(--alpha-field-h);
+	padding: 0 1rem;
+}
+
+.alpha-compose-body {
+	min-height: 6.5rem;
+	padding: 0.85rem 1rem 3.1rem;
+	resize: none;
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+.alpha-compose-title::placeholder,
+.alpha-compose-body::placeholder {
+	color: var(--alpha-field-muted);
+	font-weight: 500;
+}
+
+.alpha-compose-rule {
+	height: 1px;
+	width: 100%;
+	background: var(--alpha-field-border);
+	flex-shrink: 0;
+}
+
+.alpha-compose-body-wrap {
+	position: relative;
+}
+
+.alpha-compose-send {
+	position: absolute;
+	right: 0.55rem;
+	bottom: 0.55rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.alpha-compose-send.in-shell {
+	position: static;
+	justify-content: flex-end;
+	padding: 0.55rem 0.75rem 0.65rem;
+}
+
+.alpha-compose-send :global(.alpha-btn),
+.alpha-compose-send :global(.btn) {
+	height: 32px;
+	min-height: 32px;
+	padding: 0 0.9rem;
+	font-size: 13px;
+}

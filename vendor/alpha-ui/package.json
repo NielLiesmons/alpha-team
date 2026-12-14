@@ -1,7 +1,7 @@
 {
 	"name": "@alpha/ui",
 	"private": true,
-	"version": "0.2.10",
+	"version": "0.2.11",
 	"description": "Shared Alpha design system: tokens, icons, shell chrome, sheets",
 	"type": "module",
 	"exports": {
@@ -15,8 +15,13 @@
 		"./scrollbars.css": "./tokens/scrollbars.css",
 		"./content-edge-fade.css": "./tokens/content-edge-fade.css",
 		"./tokens/content-edge-fade.css": "./tokens/content-edge-fade.css",
+		"./field.css": "./tokens/field.css",
+		"./tokens/field.css": "./tokens/field.css",
 		"./reaction-pills.css": "./tokens/reaction-pills.css",
 		"./ContentBottomFade.svelte": "./src/lib/ContentBottomFade.svelte",
+		"./FeedEmpty.svelte": "./src/lib/FeedEmpty.svelte",
+		"./FieldShell.svelte": "./src/lib/FieldShell.svelte",
+		"./ComposeField.svelte": "./src/lib/ComposeField.svelte",
 		"./icons/*": "./icons/*",
 		"./chrome-scroll-fade.js": "./src/lib/chrome-scroll-fade.js",
 		"./drag-dismiss.js": "./src/lib/drag-dismiss.js",

@@ -5,6 +5,8 @@
 	 */
 	import { onMount } from 'svelte';
 	import SegmentedControl from '@alpha/ui/SegmentedControl.svelte';
+	import ComposeField from '@alpha/ui/ComposeField.svelte';
+	import FieldShell from '@alpha/ui/FieldShell.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
 	import {
 		cloneContentJson,
@@ -350,21 +352,21 @@
 			{#if group.kind === 'pair'}
 				<section class="block">
 					<h3 class="block-title">{groupTitle(group)}</h3>
-					<div class="compose">
-						<input
-							class="compose-title"
-							type="text"
-							disabled={busyMap[group.id]}
-							value={readScalar(rawField(group.title.key), !!group.title.localized)}
-							oninput={(e) =>
-								writeScalar(group.title.key, e.currentTarget.value, !!group.title.localized)}
-							placeholder={localizedLabel(group.title.label, locale.value)}
-						/>
-						<div class="compose-rule" aria-hidden="true"></div>
-						<!-- Bley contact pattern: CTA sits inside the body field, no foot divider -->
-						<div class="compose-body-wrap">
+					<ComposeField>
+						{#snippet title()}
+							<input
+								class="alpha-compose-title"
+								type="text"
+								disabled={busyMap[group.id]}
+								value={readScalar(rawField(group.title.key), !!group.title.localized)}
+								oninput={(e) =>
+									writeScalar(group.title.key, e.currentTarget.value, !!group.title.localized)}
+								placeholder={localizedLabel(group.title.label, locale.value)}
+							/>
+						{/snippet}
+						{#snippet body()}
 							<textarea
-								class="compose-body"
+								class="alpha-compose-body"
 								rows="4"
 								disabled={busyMap[group.id]}
 								value={readScalar(rawField(group.body.key), !!group.body.localized)}
@@ -372,22 +374,22 @@
 									writeScalar(group.body.key, e.currentTarget.value, !!group.body.localized)}
 								placeholder={localizedLabel(group.body.label, locale.value)}
 							></textarea>
-							<div class="compose-send">
-								{#if savedMap[group.id]}
-									<span class="saved">{t('content.saved')}</span>
-								{:else if errMap[group.id]}
-									<span class="err">{errMap[group.id]}</span>
-								{/if}
-								<PrimaryButton
-									size="sm"
-									disabled={busyMap[group.id] || !canSave}
-									onclick={() => void saveKeys(group.id, [group.title.key, group.body.key])}
-								>
-									{busyMap[group.id] ? t('web.saving') : t('common.save')}
-								</PrimaryButton>
-							</div>
-						</div>
-					</div>
+						{/snippet}
+						{#snippet action()}
+							{#if savedMap[group.id]}
+								<span class="saved">{t('content.saved')}</span>
+							{:else if errMap[group.id]}
+								<span class="err">{errMap[group.id]}</span>
+							{/if}
+							<PrimaryButton
+								size="sm"
+								disabled={busyMap[group.id] || !canSave}
+								onclick={() => void saveKeys(group.id, [group.title.key, group.body.key])}
+							>
+								{busyMap[group.id] ? t('web.saving') : t('common.save')}
+							</PrimaryButton>
+						{/snippet}
+					</ComposeField>
 				</section>
 			{:else if group.kind === 'list'}
 				{@const field = group.field}
@@ -403,143 +405,145 @@
 							{t('content.addRow')}
 						</button>
 					</div>
-					<div class="compose list-shell">
-						{#if listRows(field.key).length === 0}
-							<p class="muted tight pad">{t('content.emptyList')}</p>
-						{:else}
-							<ul class="rows inset">
-								{#each listRows(field.key) as row, index (`${field.key}-${index}`)}
-									<li class="row-card">
-										<div class="row-tools">
-											<span class="row-index">{index + 1}</span>
-											<button
-												type="button"
-												class="pill quiet"
-												disabled={busyMap[group.id] || index === 0}
-												onclick={() => moveRow(field.key, index, -1)}
-												aria-label={t('content.moveUp')}>↑</button
-											>
-											<button
-												type="button"
-												class="pill quiet"
-												disabled={busyMap[group.id] || index >= listRows(field.key).length - 1}
-												onclick={() => moveRow(field.key, index, 1)}
-												aria-label={t('content.moveDown')}>↓</button
-											>
-											<button
-												type="button"
-												class="pill quiet danger"
-												disabled={busyMap[group.id]}
-												onclick={() => removeRow(field.key, index)}>{t('common.delete')}</button
-											>
-										</div>
-										{#each field.item_fields || [] as item (item.key)}
-											{#if item.type === 'image'}
-												<div class="row image-row">
-													<span>{localizedLabel(item.label, locale.value) || item.key}</span>
-													<div class="image-field">
-														{#if row[item.key]}
-															<img class="preview" src={String(row[item.key])} alt="" />
-														{:else}
-															<div class="preview empty" aria-hidden="true"></div>
-														{/if}
-														<div class="image-actions">
-															<PrimaryButton
-																size="sm"
-																disabled={busyMap[group.id]}
-																onclick={() =>
-																	document
-																		.getElementById(`img-${group.id}-${index}-${item.key}`)
-																		?.click()}
-															>
-																{row[item.key] ? t('content.replaceImage') : t('content.pickImage')}
-															</PrimaryButton>
+					<ComposeField class="list-shell" actionInShell>
+						{#snippet body()}
+							{#if listRows(field.key).length === 0}
+								<p class="muted tight pad">{t('content.emptyList')}</p>
+							{:else}
+								<ul class="rows inset">
+									{#each listRows(field.key) as row, index (`${field.key}-${index}`)}
+										<li class="row-card">
+											<div class="row-tools">
+												<span class="row-index">{index + 1}</span>
+												<button
+													type="button"
+													class="pill quiet"
+													disabled={busyMap[group.id] || index === 0}
+													onclick={() => moveRow(field.key, index, -1)}
+													aria-label={t('content.moveUp')}>↑</button
+												>
+												<button
+													type="button"
+													class="pill quiet"
+													disabled={busyMap[group.id] || index >= listRows(field.key).length - 1}
+													onclick={() => moveRow(field.key, index, 1)}
+													aria-label={t('content.moveDown')}>↓</button
+												>
+												<button
+													type="button"
+													class="pill quiet danger"
+													disabled={busyMap[group.id]}
+													onclick={() => removeRow(field.key, index)}>{t('common.delete')}</button
+												>
+											</div>
+											{#each field.item_fields || [] as item (item.key)}
+												{#if item.type === 'image'}
+													<div class="row image-row">
+														<span>{localizedLabel(item.label, locale.value) || item.key}</span>
+														<div class="image-field">
 															{#if row[item.key]}
-																<button
-																	type="button"
-																	class="pill quiet"
+																<img class="preview" src={String(row[item.key])} alt="" />
+															{:else}
+																<div class="preview empty" aria-hidden="true"></div>
+															{/if}
+															<div class="image-actions">
+																<PrimaryButton
+																	size="sm"
 																	disabled={busyMap[group.id]}
 																	onclick={() =>
-																		writeListCell(field.key, index, item.key, '', false, 'text')}
+																		document
+																			.getElementById(`img-${group.id}-${index}-${item.key}`)
+																			?.click()}
 																>
-																	{t('content.clearImage')}
-																</button>
-															{/if}
+																	{row[item.key] ? t('content.replaceImage') : t('content.pickImage')}
+																</PrimaryButton>
+																{#if row[item.key]}
+																	<button
+																		type="button"
+																		class="pill quiet"
+																		disabled={busyMap[group.id]}
+																		onclick={() =>
+																			writeListCell(field.key, index, item.key, '', false, 'text')}
+																	>
+																		{t('content.clearImage')}
+																	</button>
+																{/if}
+															</div>
+															<input
+																id={`img-${group.id}-${index}-${item.key}`}
+																type="file"
+																accept="image/jpeg,image/png,image/webp,image/*"
+																hidden
+																disabled={busyMap[group.id]}
+																onchange={(e) =>
+																	void onListImagePick(
+																		field.key,
+																		index,
+																		item.key,
+																		e.currentTarget.files
+																	)}
+															/>
 														</div>
-														<input
-															id={`img-${group.id}-${index}-${item.key}`}
-															type="file"
-															accept="image/jpeg,image/png,image/webp,image/*"
-															hidden
-															disabled={busyMap[group.id]}
-															onchange={(e) =>
-																void onListImagePick(
-																	field.key,
-																	index,
-																	item.key,
-																	e.currentTarget.files
-																)}
-														/>
 													</div>
-												</div>
-											{:else}
-												<label class="row">
-													<span>{localizedLabel(item.label, locale.value) || item.key}</span>
-													{#if item.type === 'textarea'}
-														<textarea
-															rows="3"
-															disabled={busyMap[group.id]}
-															value={readScalar(row[item.key], !!item.localized)}
-															oninput={(e) =>
-																writeListCell(
-																	field.key,
-																	index,
-																	item.key,
-																	e.currentTarget.value,
-																	!!item.localized,
-																	'text'
-																)}
-														></textarea>
-													{:else if item.type === 'number'}
-														<input
-															type="number"
-															step="any"
-															disabled={busyMap[group.id]}
-															value={row[item.key] ?? ''}
-															oninput={(e) =>
-																writeListCell(
-																	field.key,
-																	index,
-																	item.key,
-																	e.currentTarget.value,
-																	false,
-																	'number'
-																)}
-														/>
-													{:else}
-														<input
-															type="text"
-															disabled={busyMap[group.id]}
-															value={readScalar(row[item.key], !!item.localized)}
-															oninput={(e) =>
-																writeListCell(
-																	field.key,
-																	index,
-																	item.key,
-																	e.currentTarget.value,
-																	!!item.localized,
-																	'text'
-																)}
-														/>
-													{/if}
-												</label>
-											{/if}
-										{/each}
-									</li>
-								{/each}
-							</ul>
-						{/if}
-						<div class="compose-send in-shell">
+												{:else}
+													<label class="row">
+														<span>{localizedLabel(item.label, locale.value) || item.key}</span>
+														{#if item.type === 'textarea'}
+															<textarea
+																rows="3"
+																disabled={busyMap[group.id]}
+																value={readScalar(row[item.key], !!item.localized)}
+																oninput={(e) =>
+																	writeListCell(
+																		field.key,
+																		index,
+																		item.key,
+																		e.currentTarget.value,
+																		!!item.localized,
+																		'text'
+																	)}
+															></textarea>
+														{:else if item.type === 'number'}
+															<input
+																type="number"
+																step="any"
+																disabled={busyMap[group.id]}
+																value={row[item.key] ?? ''}
+																oninput={(e) =>
+																	writeListCell(
+																		field.key,
+																		index,
+																		item.key,
+																		e.currentTarget.value,
+																		false,
+																		'number'
+																	)}
+															/>
+														{:else}
+															<input
+																type="text"
+																disabled={busyMap[group.id]}
+																value={readScalar(row[item.key], !!item.localized)}
+																oninput={(e) =>
+																	writeListCell(
+																		field.key,
+																		index,
+																		item.key,
+																		e.currentTarget.value,
+																		!!item.localized,
+																		'text'
+																	)}
+															/>
+														{/if}
+													</label>
+												{/if}
+											{/each}
+										</li>
+									{/each}
+								</ul>
+							{/if}
+						{/snippet}
+						{#snippet action()}
 							{#if savedMap[group.id]}
 								<span class="saved">{t('content.saved')}</span>
 							{:else if errMap[group.id]}
@@ -552,54 +556,56 @@
 							>
 								{busyMap[group.id] ? t('web.saving') : t('common.save')}
 							</PrimaryButton>
-						</div>
-					</div>
+						{/snippet}
+					</ComposeField>
 				</section>
 			{:else}
 				{@const field = group.field}
 				<section class="block">
 					<h3 class="block-title">{groupTitle(group)}</h3>
 					{#if field.type === 'image'}
-						<div class="compose image-shell">
-							<div class="image-field">
-								{#if rawField(field.key)}
-									<img class="preview lg" src={String(rawField(field.key))} alt="" />
-								{:else}
-									<div class="preview lg empty" aria-hidden="true"></div>
-								{/if}
-								<div class="image-actions">
-									<PrimaryButton
-										size="sm"
-										disabled={busyMap[group.id]}
-										onclick={() => document.getElementById(`img-${group.id}`)?.click()}
-									>
-										{busyMap[group.id]
-											? t('common.uploading')
-											: rawField(field.key)
-												? t('content.replaceImage')
-												: t('content.pickImage')}
-									</PrimaryButton>
+						<ComposeField class="image-shell" actionInShell>
+							{#snippet body()}
+								<div class="image-field">
 									{#if rawField(field.key)}
-										<button
-											type="button"
-											class="pill quiet"
-											disabled={busyMap[group.id]}
-											onclick={() => (dirty = { ...dirty, [field.key]: '' })}
-										>
-											{t('content.clearImage')}
-										</button>
+										<img class="preview lg" src={String(rawField(field.key))} alt="" />
+									{:else}
+										<div class="preview lg empty" aria-hidden="true"></div>
 									{/if}
+									<div class="image-actions">
+										<PrimaryButton
+											size="sm"
+											disabled={busyMap[group.id]}
+											onclick={() => document.getElementById(`img-${group.id}`)?.click()}
+										>
+											{busyMap[group.id]
+												? t('common.uploading')
+												: rawField(field.key)
+													? t('content.replaceImage')
+													: t('content.pickImage')}
+										</PrimaryButton>
+										{#if rawField(field.key)}
+											<button
+												type="button"
+												class="pill quiet"
+												disabled={busyMap[group.id]}
+												onclick={() => (dirty = { ...dirty, [field.key]: '' })}
+											>
+												{t('content.clearImage')}
+											</button>
+										{/if}
+									</div>
+									<input
+										id={`img-${group.id}`}
+										type="file"
+										accept="image/jpeg,image/png,image/webp,image/*"
+										hidden
+										disabled={busyMap[group.id]}
+										onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
+									/>
 								</div>
-								<input
-									id={`img-${group.id}`}
-									type="file"
-									accept="image/jpeg,image/png,image/webp,image/*"
-									hidden
-									disabled={busyMap[group.id]}
-									onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
-								/>
-							</div>
-							<div class="compose-send in-shell">
+							{/snippet}
+							{#snippet action()}
 								{#if savedMap[group.id]}
 									<span class="saved">{t('content.saved')}</span>
 								{:else if errMap[group.id]}
@@ -612,37 +618,37 @@
 								>
 									{busyMap[group.id] ? t('web.saving') : t('common.save')}
 								</PrimaryButton>
-							</div>
-						</div>
+							{/snippet}
+						</ComposeField>
 					{:else if field.type === 'textarea'}
-						<div class="compose">
-							<div class="compose-body-wrap">
+						<ComposeField>
+							{#snippet body()}
 								<textarea
-									class="compose-body solo"
+									class="alpha-compose-body"
 									rows="4"
 									disabled={busyMap[group.id]}
 									value={readScalar(rawField(field.key), !!field.localized)}
 									oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
 									placeholder={localizedLabel(field.label, locale.value)}
 								></textarea>
-								<div class="compose-send">
-									{#if savedMap[group.id]}
-										<span class="saved">{t('content.saved')}</span>
-									{:else if errMap[group.id]}
-										<span class="err">{errMap[group.id]}</span>
-									{/if}
-									<PrimaryButton
-										size="sm"
-										disabled={busyMap[group.id] || !canSave}
-										onclick={() => void saveKeys(group.id, [field.key])}
-									>
-										{busyMap[group.id] ? t('web.saving') : t('common.save')}
-									</PrimaryButton>
-								</div>
-							</div>
-						</div>
+							{/snippet}
+							{#snippet action()}
+								{#if savedMap[group.id]}
+									<span class="saved">{t('content.saved')}</span>
+								{:else if errMap[group.id]}
+									<span class="err">{errMap[group.id]}</span>
+								{/if}
+								<PrimaryButton
+									size="sm"
+									disabled={busyMap[group.id] || !canSave}
+									onclick={() => void saveKeys(group.id, [field.key])}
+								>
+									{busyMap[group.id] ? t('web.saving') : t('common.save')}
+								</PrimaryButton>
+							{/snippet}
+						</ComposeField>
 					{:else}
-						<div class="field-shell">
+						<FieldShell>
 							<input
 								type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
 								step={field.type === 'number' ? 'any' : undefined}
@@ -668,7 +674,7 @@
 							>
 								{busyMap[group.id] ? t('web.saving') : t('common.save')}
 							</PrimaryButton>
-						</div>
+						</FieldShell>
 					{/if}
 				</section>
 			{/if}
@@ -724,89 +730,6 @@
 		line-height: 1.3;
 	}
 
-	.compose {
-		display: flex;
-		flex-direction: column;
-		width: 100%;
-		box-sizing: border-box;
-		border-radius: 16px;
-		border: 1px solid var(--fg-8);
-		background: color-mix(in srgb, var(--fg) 4%, transparent);
-		overflow: hidden;
-	}
-
-	.compose-title,
-	.compose-body {
-		display: block;
-		width: 100%;
-		margin: 0;
-		border: none;
-		background: transparent;
-		color: var(--fg);
-		font: inherit;
-		font-size: 0.9375rem;
-		font-weight: 500;
-		line-height: 1.35;
-		outline: none;
-		box-sizing: border-box;
-	}
-
-	.compose-title {
-		height: 2.75rem;
-		padding: 0 1rem;
-	}
-
-	.compose-body {
-		min-height: 6.5rem;
-		padding: 0.85rem 1rem 3.1rem;
-		resize: none;
-		font-weight: 400;
-		line-height: 1.45;
-	}
-
-	.compose-body.solo {
-		min-height: 7rem;
-	}
-
-	.compose-title::placeholder,
-	.compose-body::placeholder {
-		color: var(--fg-33);
-	}
-
-	.compose-rule {
-		height: 1px;
-		background: var(--fg-8);
-	}
-
-	/* Bley contact: CTA floats inside the body field — never a foot row + divider */
-	.compose-body-wrap {
-		position: relative;
-	}
-
-	.compose-send {
-		position: absolute;
-		right: 0.55rem;
-		bottom: 0.55rem;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	.compose-send.in-shell {
-		position: static;
-		justify-content: flex-end;
-		padding: 0.55rem 0.75rem 0.65rem;
-	}
-
-	.compose-send :global(.alpha-btn),
-	.compose-send :global(.btn) {
-		height: 32px;
-		min-height: 32px;
-		padding: 0 0.9rem;
-		font-size: 13px;
-	}
-
 	.row {
 		display: flex;
 		flex-direction: column;
@@ -848,46 +771,12 @@
 		line-height: 1.45;
 	}
 
-	/* Subscribe-style: save pill lives inside the field shell */
-	.field-shell {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		min-height: 2.75rem;
-		padding: 4px;
-		box-sizing: border-box;
-		border-radius: 999px;
-		border: 1px solid var(--fg-8);
-		background: color-mix(in srgb, var(--fg) 4%, transparent);
-	}
-
-	.field-shell input {
-		flex: 1;
-		min-width: 0;
-		height: 2.5rem;
-		margin: 0;
-		padding: 0 0.75rem;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		color: var(--fg);
-		font: inherit;
-		font-weight: 400;
-		outline: none;
-		box-sizing: border-box;
-	}
-
-	.field-shell :global(.alpha-btn),
-	.field-shell :global(.btn) {
-		flex-shrink: 0;
-	}
-
-	.list-shell .rows.inset {
+	:global(.list-shell) .rows.inset {
 		padding: 10px;
 	}
 
-	.list-shell .muted.pad,
-	.image-shell .image-field {
+	:global(.list-shell) .muted.pad,
+	:global(.image-shell) .image-field {
 		padding: 12px;
 	}
 

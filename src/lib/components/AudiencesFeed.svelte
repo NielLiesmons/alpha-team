@@ -1,24 +1,15 @@
 <script>
 	/**
 	 * Website Audiences list — one-row cards (title + member count). Detail in column 3.
+	 * Create via list chrome (+) → AudienceCreate sheet (never an inline field CTA).
 	 */
 	import { onMount } from 'svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import FeedSkeleton from '$lib/components/FeedSkeleton.svelte';
-	import PrimaryButton from '$lib/components/PrimaryButton.svelte';
-	import {
-		audiences,
-		persistCreateAudience,
-		pubsUi,
-		refreshAudiences
-	} from '$lib/publications.svelte.js';
+	import { audiences, pubsUi, refreshAudiences } from '$lib/publications.svelte.js';
 	import { getAdminToken } from '$lib/mail-api.js';
 	import { selectEntity, ui } from '$lib/workspace.svelte.js';
 	import { t } from '$lib/i18n.svelte.js';
-
-	let newTitle = $state('');
-	let busy = $state(false);
-	let createErr = $state('');
 
 	onMount(() => {
 		if (!audiences.length) void refreshAudiences().catch(() => {});
@@ -33,22 +24,6 @@
 	function openAudience(id) {
 		selectEntity('audience', id);
 	}
-
-	async function createList() {
-		const title = newTitle.trim();
-		if (!title || busy) return;
-		busy = true;
-		createErr = '';
-		try {
-			const a = await persistCreateAudience({ title });
-			newTitle = '';
-			selectEntity('audience', a.id);
-		} catch (e) {
-			createErr = e instanceof Error ? e.message : String(e);
-		} finally {
-			busy = false;
-		}
-	}
 </script>
 
 <div class="aud-feed">
@@ -61,61 +36,35 @@
 		</p>
 	{:else if pubsUi.loading && audiences.length === 0}
 		<FeedSkeleton rows={6} />
+	{:else if audiences.length === 0}
+		<FeedEmpty title={t('aud.emptyTitle')} body={t('aud.emptyBody')} />
 	{:else}
-		<form
-			class="new-list"
-			onsubmit={(e) => {
-				e.preventDefault();
-				void createList();
-			}}
-		>
-			<div class="field-shell">
-				<input
-					type="text"
-					placeholder={t('aud.newListPlaceholder')}
-					bind:value={newTitle}
-					disabled={busy}
-					aria-label={t('aud.createList')}
-				/>
-				<PrimaryButton type="submit" size="sm" disabled={busy || !newTitle.trim()}>
-					{t('aud.createList')}
-				</PrimaryButton>
-			</div>
-		</form>
-		{#if createErr}
-			<p class="banner" role="alert">{createErr}</p>
-		{/if}
-
-		{#if audiences.length === 0}
-			<FeedEmpty title={t('aud.emptyTitle')} body={t('aud.emptyBody')} />
-		{:else}
-			<div class="card-stack">
-				{#each audiences as a (a.id)}
-					<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role a11y_click_events_have_key_events -->
-					<article
-						class="pub-card"
-						class:selected={isOn(a.id)}
-						role="button"
-						tabindex="0"
-						aria-current={isOn(a.id) ? 'true' : undefined}
-						onclick={() => openAudience(a.id)}
-						onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), openAudience(a.id))}
-					>
-						<div class="row-main">
-							<span class="pub-title">
-								{a.title || t('common.untitled')}
-								{#if a.is_default}
-									<span class="badge">{t('aud.default')}</span>
-								{/if}
-							</span>
-							<span class="pub-meta">
-								{t('aud.memberCount', { n: String(a.member_count ?? 0) })}
-							</span>
-						</div>
-					</article>
-				{/each}
-			</div>
-		{/if}
+		<div class="card-stack">
+			{#each audiences as a (a.id)}
+				<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role a11y_click_events_have_key_events -->
+				<article
+					class="pub-card"
+					class:selected={isOn(a.id)}
+					role="button"
+					tabindex="0"
+					aria-current={isOn(a.id) ? 'true' : undefined}
+					onclick={() => openAudience(a.id)}
+					onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), openAudience(a.id))}
+				>
+					<div class="row-main">
+						<span class="pub-title">
+							{a.title || t('common.untitled')}
+							{#if a.is_default}
+								<span class="badge">{t('aud.default')}</span>
+							{/if}
+						</span>
+						<span class="pub-meta">
+							{t('aud.memberCount', { n: String(a.member_count ?? 0) })}
+						</span>
+					</div>
+				</article>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -144,55 +93,6 @@
 		text-decoration: underline;
 		cursor: pointer;
 		font: inherit;
-	}
-
-	.new-list {
-		padding: 8px 12px 4px;
-		box-sizing: border-box;
-	}
-
-	/* Canonical: CTA lives inside the field shell (Subscribe / invite / Bley contact) */
-	.field-shell {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		min-height: 2.75rem;
-		padding: 4px;
-		box-sizing: border-box;
-		border-radius: 999px;
-		border: 1px solid var(--fg-8);
-		background: color-mix(in srgb, var(--fg) 4%, transparent);
-	}
-
-	.field-shell:focus-within {
-		border-color: var(--fg-16);
-	}
-
-	.field-shell input {
-		flex: 1;
-		min-width: 0;
-		height: 2.5rem;
-		margin: 0;
-		padding: 0 0.75rem;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		color: var(--fg);
-		font: inherit;
-		font-size: 0.875rem;
-		font-weight: 500;
-		outline: none;
-		box-sizing: border-box;
-	}
-
-	.field-shell input::placeholder {
-		color: var(--fg-33);
-		font-weight: 500;
-	}
-
-	.field-shell :global(.alpha-btn),
-	.field-shell :global(.btn) {
-		flex-shrink: 0;
 	}
 
 	.card-stack {

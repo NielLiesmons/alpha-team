@@ -192,6 +192,7 @@ export default {
 	'create.project': 'Nouveau projet',
 	'create.note': 'Nouvelle note',
 	'create.newsletter': 'Nouvelle newsletter',
+	'create.audience': 'Nouvelle liste',
 	'create.ledger': 'Nouvelle écriture',
 	'create.cost': 'Nouveau coût',
 	'create.sales': 'Nouvelle ligne de vente',

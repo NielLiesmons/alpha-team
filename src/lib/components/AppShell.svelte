@@ -79,6 +79,7 @@
 	import MailCreate from './MailCreate.svelte';
 	import MailFolderTitle from './MailFolderTitle.svelte';
 	import NewsletterCreate from './NewsletterCreate.svelte';
+	import AudienceCreate from './AudienceCreate.svelte';
 	import NoteCreate from './NoteCreate.svelte';
 	import ProfilePic from './ProfilePic.svelte';
 	import ProjectCreate from './ProjectCreate.svelte';
@@ -312,19 +313,23 @@
 		const p = path;
 		locale.value;
 		websites.length;
+		ui.selection;
 		const site = activeWebsite();
 		if (websiteOpen && site) {
 			const brand =
 				String(spaceBrand.iconUrl || space.iconUrl || '').trim() ||
 				String(site.faviconUrl || '').trim() ||
 				'/icons/icon-192.png';
+			const surface = websiteChildActiveId();
+			const child = websiteChildren.find((c) => c.selectionId === surface);
 			return {
 				href: '/website',
 				label: site.name || space.name || site.host,
 				icon: 'website',
 				faviconUrl: brand,
 				spaceBrand: true,
-				createKind: 'newsletter'
+				/* + creates whatever the active website subitem lists (pubs / audiences). */
+				createKind: child?.createKind
 			};
 		}
 		for (const entry of roleNav) {
@@ -458,8 +463,11 @@
 		if (p.startsWith('/mail')) return mailFolderLabel(mailView.folder) || t('mail.mailbox');
 		if (p.startsWith('/photos')) return t('nav.photos');
 		if (p.startsWith('/website') || p.startsWith('/publications')) {
-			const site = activeWebsite();
-			return site?.name || space.name || t('nav.website');
+			/* List top bar = active Website subitem (Audiences / Publications / …), like Mail folders. */
+			const surface = websiteSurfaceFromPath(p) || websiteChildActiveId();
+			const child = websiteChildren.find((c) => c.selectionId === surface);
+			if (child) return t(child.labelKey);
+			return t('nav.website');
 		}
 		const bases = [
 			'/chat',
@@ -505,6 +513,7 @@
 			{ kind: 'project', label: t('create.project'), icon: 'projects' },
 			{ kind: 'note', label: t('create.note'), icon: 'notes' },
 			{ kind: 'newsletter', label: t('create.newsletter'), icon: 'publications' },
+			{ kind: 'audience', label: t('create.audience'), icon: 'mail' },
 			{ kind: 'photo', label: t('create.photo'), icon: 'photos' },
 			{ kind: 'file', label: t('create.file'), icon: 'folder' },
 			{ kind: 'ledger', label: t('create.ledger'), icon: 'accounting' },
@@ -565,6 +574,8 @@
 		else if (kind === 'note') go('/notes');
 		else if (kind === 'newsletter') {
 			go('/website/publications');
+		} else if (kind === 'audience') {
+			go('/website/audiences');
 		} else if (kind === 'mail') go('/mail');
 		else if (
 			kind === 'ledger' ||
@@ -775,6 +786,7 @@
 		<FormCreate />
 		<ViewCreate />
 		<NewsletterCreate />
+		<AudienceCreate />
 		<MailCreate />
 		<WelcomeEdit />
 		<MediaLightbox />

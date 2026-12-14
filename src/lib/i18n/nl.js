@@ -192,6 +192,7 @@ export default {
 	'create.project': 'Nieuw project',
 	'create.note': 'Nieuwe notitie',
 	'create.newsletter': 'Nieuwe nieuwsbrief',
+	'create.audience': 'Nieuwe lijst',
 	'create.ledger': 'Nieuwe boeking',
 	'create.cost': 'Nieuwe kosten',
 	'create.sales': 'Nieuwe verkoopregel',

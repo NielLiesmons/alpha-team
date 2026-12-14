@@ -20,8 +20,8 @@ Canonical product write-up: `../alpha-docs/ADR-shared-design-system.md` (esp. §
 - **Title** 14px / 600 / `--fg`; **timestamp** 12px / 500 / `--fg-33` with ≥2px trailing pad (prefer preview-row trail).
 - **Preview:** Chat message line `--fg-66`; Notes body snippet quieter `--fg-33`. People on the right via `ProfilePic` / `ProfilePicStack`.
 - Chat stacking: publication panels are barriers (`chat-stack.js`). See ADR §3c.
-- **Empty (hard rule):** always `FeedEmpty` (or identical vacant copy). Title ~1.65rem / 650 / `--fg-33`; body 14px / `--fg-16`; centered. Detail “nothing selected” (incl. Website Audiences / Content / Shop) uses the same. **Never** invent stubs, small left-aligned hints, “Coming soon” cards, or a different empty per subsection. Empties carry **no** create CTA.
-- **Fields + CTA (hard rule):** primary action lives **inside** the control. Single-line → `.field-shell` (pill shell + `PrimaryButton` trailing). Multi-line → Bley contact compose (title \| one rule \| body + absolute Save/Send in the body). **Never** a foot row with `border-top` under a compose/textarea; **never** a separate CTA under/beside the field. Copy Bley contact / invite `.field-shell` — do not invent editor chrome.
+- **Empty (hard rule):** always `@alpha/ui` `FeedEmpty` (or identical vacant copy). Title ~1.65rem / 650 / `--fg-33`; body 14px / `--fg-16`; centered. Detail “nothing selected” (incl. Website Audiences / Content / Shop) uses the same. **Never** invent stubs, small left-aligned hints, “Coming soon” cards, or a different empty per subsection. Empties carry **no** create CTA — create is list chrome **`+`** / CreateSheet only.
+- **Fields + CTA (hard rule):** use `@alpha/ui` `FieldShell` (single-line + trailing `PrimaryButton`) and `ComposeField` (title \| rule \| body + absolute Save/Send). **Never** a foot row with `border-top` under a compose/textarea; **never** a separate CTA under/beside the field; **never** an inline “new list/item” form inside a feed. List top bar = subitem title + `+` like Tasks/Notes/Mail.
 
 ## Typography
 

@@ -12,7 +12,7 @@ import { parentDomain } from './space-host.js';
  *   faviconUrl?: string,
  *   spaceBrand?: boolean,
  *   countKey?: 'chat' | 'tasks' | 'projects' | 'notes' | 'enterprises' | 'ledger',
- *   createKind?: 'task' | 'project' | 'note' | 'newsletter' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'mail' | 'file' | 'photo',
+ *   createKind?: 'task' | 'project' | 'note' | 'newsletter' | 'audience' | 'ledger' | 'cost' | 'sales' | 'enterprise' | 'mail' | 'file' | 'photo',
  *   children?: NavItem[],
  *   active?: boolean
  * }} NavItem
@@ -43,7 +43,13 @@ export const websiteChildren = [
 		icon: 'publications',
 		createKind: 'newsletter'
 	},
-	{ href: '/website/audiences', selectionId: 'audiences', labelKey: 'nav.audiences', icon: 'mail' },
+	{
+		href: '/website/audiences',
+		selectionId: 'audiences',
+		labelKey: 'nav.audiences',
+		icon: 'mail',
+		createKind: 'audience'
+	},
 	{ href: '/website/content', selectionId: 'content', labelKey: 'nav.content', icon: 'website' },
 	{ href: '/website/shop', selectionId: 'shop', labelKey: 'nav.shop', icon: 'shop' }
 ];
@@ -165,8 +171,8 @@ export function navForRole() {
 				label: site?.name || space.name || 'Website',
 				icon: 'website',
 				faviconUrl: brandIcon,
-				spaceBrand: true,
-				createKind: 'newsletter'
+				spaceBrand: true
+				/* List chrome (+) comes from the active website child (publications / audiences). */
 			}
 		]
 	});
