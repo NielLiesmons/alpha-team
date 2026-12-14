@@ -5,7 +5,6 @@
 	import { tick } from 'svelte';
 	import MailHeroEditor from './MailHeroEditor.svelte';
 	import NoteEditor from './NoteEditor.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import FloatPanel from './FloatPanel.svelte';
 	import ProfilePic from './ProfilePic.svelte';
 	import PublicationFooterEdit from './PublicationFooterEdit.svelte';
@@ -49,7 +48,6 @@
 	let scheduleBtn = $state(null);
 	let publisherOpen = $state(false);
 	/** @type {import('@tiptap/core').Editor | null} */
-	let tipTap = $state(null);
 	/** @type {string | null} */
 	let seededFor = $state(null);
 	/** @type {ReturnType<typeof setTimeout> | null} */
@@ -414,11 +412,7 @@
 					body = html;
 					queueAutosave();
 				}}
-				onReady={(ed) => (tipTap = ed)}
 			/>
-		</div>
-		<div class="editor-tools">
-			<EditorToolbar editor={tipTap} />
 		</div>
 		{#if err}
 			<p class="err" role="alert">{err}</p>
@@ -579,10 +573,6 @@
 	.body-pad {
 		padding: 8px 14px 4px;
 		min-height: 160px;
-	}
-
-	.editor-tools {
-		padding: 0 14px 10px;
 	}
 
 	.form-divider {

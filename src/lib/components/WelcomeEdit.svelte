@@ -4,7 +4,6 @@
 	import PrimaryButton from './PrimaryButton.svelte';
 	import MailHeroEditor from './MailHeroEditor.svelte';
 	import NoteEditor from './NoteEditor.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import { mailSettings, persistMailSettings } from '$lib/publications.svelte.js';
 	import { closeComposer, ui } from '$lib/workspace.svelte.js';
 	import { t } from '$lib/i18n.svelte.js';
@@ -23,7 +22,6 @@
 	/** @type {string | null} */
 	let seededFor = $state(null);
 	/** @type {import('@tiptap/core').Editor | null} */
-	let tipTap = $state(null);
 	/** @type {'fr' | 'en'} */
 	let lang = $state('fr');
 
@@ -127,7 +125,6 @@
 					value={activeBody}
 					placeholder={t('notes.typeCommands')}
 					onChange={setBody}
-					onReady={(ed) => (tipTap = ed)}
 				/>
 			{/key}
 		{/if}
@@ -136,7 +133,6 @@
 		<p class="err" role="alert">{err}</p>
 	{/if}
 	<div class="sheet-bottom row">
-		<EditorToolbar editor={tipTap} />
 		<PrimaryButton size="sheet" disabled={busy} onclick={save}>
 			{busy ? t('common.saving') : t('pub.saveWelcome')}
 		</PrimaryButton>

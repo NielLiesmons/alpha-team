@@ -2,7 +2,6 @@
 	import CreateSheet from './CreateSheet.svelte';
 	import FloatPanel from './FloatPanel.svelte';
 	import NoteEditor from './NoteEditor.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import Spinner from './Spinner.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
 	import ProjectBox from './ProjectBox.svelte';
@@ -30,7 +29,6 @@
 	/** @type {HTMLButtonElement | undefined} */
 	let projectsBtn = $state();
 	/** @type {import('@tiptap/core').Editor | null} */
-	let tipTap = $state(null);
 
 	const editing = $derived(
 		ui.composer?.kind === 'note' && ui.composer.id
@@ -131,13 +129,9 @@
 					value={body}
 					placeholder={t('notes.typeCommands')}
 					onChange={(html) => (body = html)}
-					onReady={(ed) => (tipTap = ed)}
 				/>
 			{/if}
 		{/key}
-	</div>
-	<div class="editor-tools">
-		<EditorToolbar editor={tipTap} />
 	</div>
 	<div class="form-divider"></div>
 	<div class="task-bottom-row">

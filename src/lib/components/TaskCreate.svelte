@@ -12,7 +12,6 @@
 	import LabelsPicker from './LabelsPicker.svelte';
 	import NavIcon from './NavIcon.svelte';
 	import NoteEditor from './NoteEditor.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import { goto } from '$app/navigation';
 	import { t } from '$lib/i18n.svelte.js';
 	import { countTaskMoments } from '$lib/moment-expand.js';
@@ -51,7 +50,6 @@
 	let titleInput = $state();
 	let body = $state('');
 	/** @type {import('@tiptap/core').Editor | null} */
-	let tipTap = $state(null);
 	let status = $state('open');
 	let priority = $state('none');
 	let statusOpen = $state(false);
@@ -304,13 +302,8 @@
 				value={body}
 				placeholder={t('tasks.typeCommands')}
 				onChange={(html) => (body = html)}
-				onReady={(ed) => (tipTap = ed)}
 			/>
 		{/if}
-	</div>
-
-	<div class="post-action-row">
-		<EditorToolbar editor={tipTap} />
 	</div>
 
 	<div class="post-form-divider"></div>

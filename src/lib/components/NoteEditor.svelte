@@ -1,9 +1,10 @@
 <script>
 	/**
-	 * Shared rich text editor (notes, tasks, newsletters).
-	 * Empty lines show “Type / for commands”; `/` opens a Linear-style slash menu.
+	 * Shared rich text editor (notes, tasks, mail, publications).
+	 * Empty lines: “Type / for commands” + subtle round + (attach media).
+	 * `/` opens a grouped WYSIWYG slash popover (headers, lists, code, …).
 	 */
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { Editor } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
 	import Link from '@tiptap/extension-link';
@@ -19,8 +20,9 @@
 	} from '$lib/note-text.js';
 	import { persistEditorMedia } from '$lib/pub-media.js';
 	import { Video } from '$lib/tiptap-video.js';
+	import { t } from '$lib/i18n.svelte.js';
 
-	/** @typedef {{ id: string, label: string, group?: string, run: (ed: Editor) => void }} SlashItem */
+	/** @typedef {{ id: string, label: string, group: string, hint?: string, run: (ed: Editor) => void }} SlashItem */
 
 	/**
 	 * @type {{
@@ -41,18 +43,23 @@
 
 	/** @type {HTMLDivElement | undefined} */
 	let host = $state();
+	/** @type {HTMLDivElement | undefined} */
+	let wrapEl = $state();
 	/** @type {HTMLInputElement | undefined} */
 	let mediaInput = $state();
 	/** @type {Editor | null} */
 	let editor = null;
 	let applyingExternal = false;
 
-	/** @type {{ open: boolean, top: number, left: number, query: string, from: number } | null} */
+	/** @type {{ open: boolean, top: number, left: number, query: string, from: number, active: number } | null} */
 	let slash = $state(null);
+
+	/** Floating + on the empty focused line. */
+	/** @type {{ top: number, left: number } | null} */
+	let plusPos = $state(null);
 
 	/**
 	 * Prefer Markdown when plain text looks like MD.
-	 * Skip only for real rich HTML (Word/Docs) - not Chromium/WebKit wrappers.
 	 * @param {DataTransfer | null} data
 	 */
 	function markdownFromClipboard(data) {
@@ -65,7 +72,6 @@
 	}
 
 	/**
-	 * Insert parsed MD HTML as block nodes (shared by page editor + create modal).
 	 * @param {Editor} ed
 	 * @param {string} html
 	 */
@@ -83,118 +89,176 @@
 	}
 
 	/** @param {Editor} ed */
+	function syncPlus(ed) {
+		if (!editable || !ed.isFocused) {
+			plusPos = null;
+			return;
+		}
+		const { $from, empty } = ed.state.selection;
+		if (!empty) {
+			plusPos = null;
+			return;
+		}
+		const parent = $from.parent;
+		if (!parent.isTextblock || parent.content.size > 0) {
+			plusPos = null;
+			return;
+		}
+		/* Don’t stack + over an open slash menu. */
+		const textBefore = ed.state.doc.textBetween(Math.max(0, $from.pos - 64), $from.pos, '\n', '\0');
+		if (/(?:^|\n)\/([^\n]*)$/.test(textBefore)) {
+			plusPos = null;
+			return;
+		}
+		try {
+			const coords = ed.view.coordsAtPos($from.pos);
+			const hostRect = wrapEl?.getBoundingClientRect();
+			if (!hostRect) {
+				plusPos = null;
+				return;
+			}
+			plusPos = {
+				top: coords.top - hostRect.top + (coords.bottom - coords.top) / 2,
+				left: 0
+			};
+		} catch {
+			plusPos = null;
+		}
+	}
+
+	/** @param {Editor} ed */
 	function syncSlash(ed) {
 		const { from, empty } = ed.state.selection;
 		if (!empty) {
 			closeSlash();
+			syncPlus(ed);
 			return;
 		}
 		const textBefore = ed.state.doc.textBetween(Math.max(0, from - 64), from, '\n', '\0');
 		const m = textBefore.match(/(?:^|\n)\/([^\n]*)$/);
 		if (!m) {
 			closeSlash();
+			syncPlus(ed);
 			return;
 		}
+		plusPos = null;
 		const query = m[1] ?? '';
 		const start = from - query.length - 1;
 		const coords = ed.view.coordsAtPos(start);
-		const hostRect = host?.getBoundingClientRect();
+		const hostRect = wrapEl?.getBoundingClientRect();
+		const prevActive = slash?.active ?? 0;
 		slash = {
 			open: true,
 			query,
 			from: start,
-			top: coords.bottom - (hostRect?.top ?? 0) + 6,
-			left: Math.max(0, coords.left - (hostRect?.left ?? 0))
+			top: coords.bottom - (hostRect?.top ?? 0) + 8,
+			left: Math.max(0, coords.left - (hostRect?.left ?? 0)),
+			active: prevActive
 		};
 	}
 
-	/** @type {SlashItem[]} */
-	const slashItems = [
-		{
-			id: 'h1',
-			label: 'Heading 1',
-			group: 'Turn into',
-			run: (ed) => ed.chain().focus().toggleHeading({ level: 1 }).run()
-		},
-		{
-			id: 'h2',
-			label: 'Heading 2',
-			group: 'Turn into',
-			run: (ed) => ed.chain().focus().toggleHeading({ level: 2 }).run()
-		},
-		{
-			id: 'h3',
-			label: 'Heading 3',
-			group: 'Turn into',
-			run: (ed) => ed.chain().focus().toggleHeading({ level: 3 }).run()
-		},
-		{
-			id: 'bullet',
-			label: 'Bullet list',
-			group: 'Lists',
-			run: (ed) => ed.chain().focus().toggleBulletList().run()
-		},
-		{
-			id: 'ordered',
-			label: 'Numbered list',
-			group: 'Lists',
-			run: (ed) => ed.chain().focus().toggleOrderedList().run()
-		},
-		{
-			id: 'task',
-			label: 'Task list',
-			group: 'Lists',
-			run: (ed) => ed.chain().focus().toggleTaskList().run()
-		},
-		{
-			id: 'quote',
-			label: 'Block quote',
-			group: 'Turn into',
-			run: (ed) => ed.chain().focus().toggleBlockquote().run()
-		},
-		{
-			id: 'code',
-			label: 'Code block',
-			group: 'Insert',
-			run: (ed) => ed.chain().focus().toggleCodeBlock().run()
-		},
-		{
-			id: 'media',
-			label: 'Insert media',
-			group: 'Insert',
-			run: () => mediaInput?.click()
-		},
-		{
-			id: 'attach',
-			label: 'Attach files',
-			group: 'Insert',
-			run: () => mediaInput?.click()
-		},
-		{
-			id: 'emoji',
-			label: 'Emoji',
-			group: 'Insert',
-			run: (ed) => ed.chain().focus().insertContent('🙂').run()
-		},
-		{
-			id: 'diagram',
-			label: 'Diagram',
-			group: 'Insert',
-			run: (ed) =>
-				ed.chain().focus().insertContent('<p><em>Diagram - coming soon</em></p>').run()
-		},
-		{
-			id: 'latex',
-			label: 'LaTeX math',
-			group: 'Insert',
-			run: (ed) => ed.chain().focus().insertContent('<p>$$ … $$</p>').run()
-		}
-	];
+	const slashItems = $derived.by(() => {
+		/** @type {SlashItem[]} */
+		const items = [
+			{
+				id: 'h1',
+				label: t('notes.heading1'),
+				group: t('notes.slashTurnInto'),
+				hint: 'H1',
+				run: (ed) => ed.chain().focus().toggleHeading({ level: 1 }).run()
+			},
+			{
+				id: 'h2',
+				label: t('notes.heading2'),
+				group: t('notes.slashTurnInto'),
+				hint: 'H2',
+				run: (ed) => ed.chain().focus().toggleHeading({ level: 2 }).run()
+			},
+			{
+				id: 'h3',
+				label: t('notes.heading3'),
+				group: t('notes.slashTurnInto'),
+				hint: 'H3',
+				run: (ed) => ed.chain().focus().toggleHeading({ level: 3 }).run()
+			},
+			{
+				id: 'quote',
+				label: t('notes.blockQuote'),
+				group: t('notes.slashTurnInto'),
+				hint: '“',
+				run: (ed) => ed.chain().focus().toggleBlockquote().run()
+			},
+			{
+				id: 'code',
+				label: t('notes.codeBlock'),
+				group: t('notes.slashTurnInto'),
+				hint: '</>',
+				run: (ed) => ed.chain().focus().toggleCodeBlock().run()
+			},
+			{
+				id: 'bullet',
+				label: t('notes.bulletList'),
+				group: t('notes.slashLists'),
+				hint: '•',
+				run: (ed) => ed.chain().focus().toggleBulletList().run()
+			},
+			{
+				id: 'ordered',
+				label: t('notes.numberedList'),
+				group: t('notes.slashLists'),
+				hint: '1.',
+				run: (ed) => ed.chain().focus().toggleOrderedList().run()
+			},
+			{
+				id: 'task',
+				label: t('fmt.taskList'),
+				group: t('notes.slashLists'),
+				hint: '☑',
+				run: (ed) => ed.chain().focus().toggleTaskList().run()
+			},
+			{
+				id: 'media',
+				label: t('notes.insertMedia'),
+				group: t('notes.slashInsert'),
+				hint: '+',
+				run: () => mediaInput?.click()
+			},
+			{
+				id: 'emoji',
+				label: t('notes.emoji'),
+				group: t('notes.slashInsert'),
+				hint: '🙂',
+				run: (ed) => ed.chain().focus().insertContent('🙂').run()
+			}
+		];
+		return items;
+	});
 
 	const filteredSlash = $derived.by(() => {
 		const q = (slash?.query || '').trim().toLowerCase();
 		if (!q) return slashItems;
-		return slashItems.filter((i) => i.label.toLowerCase().includes(q) || i.id.includes(q));
+		return slashItems.filter(
+			(i) =>
+				i.label.toLowerCase().includes(q) ||
+				i.id.includes(q) ||
+				i.group.toLowerCase().includes(q)
+		);
+	});
+
+	const slashGroups = $derived.by(() => {
+		/** @type {{ name: string, items: SlashItem[] }[]} */
+		const groups = [];
+		/** @type {Map<string, SlashItem[]>} */
+		const map = new Map();
+		for (const item of filteredSlash) {
+			const list = map.get(item.group) || [];
+			list.push(item);
+			map.set(item.group, list);
+		}
+		for (const [name, items] of map) {
+			groups.push({ name, items });
+		}
+		return groups;
 	});
 
 	/** @param {SlashItem} item */
@@ -205,6 +269,11 @@
 		editor.chain().focus().deleteRange({ from, to }).run();
 		closeSlash();
 		item.run(editor);
+		void tick().then(() => editor && syncPlus(editor));
+	}
+
+	function openMediaPicker() {
+		mediaInput?.click();
 	}
 
 	/** @param {Event} e */
@@ -279,18 +348,32 @@
 				},
 				handleKeyDown(_view, event) {
 					if (!slash?.open) return false;
+					const items = filteredSlash;
 					if (event.key === 'Escape') {
 						event.preventDefault();
 						closeSlash();
 						return true;
 					}
-					if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter') {
-						/* Enter handled by menu button focus; Esc closes */
-						if (event.key === 'Enter' && filteredSlash[0]) {
-							event.preventDefault();
-							runSlash(filteredSlash[0]);
-							return true;
-						}
+					if (event.key === 'ArrowDown') {
+						event.preventDefault();
+						if (!slash) return true;
+						slash = {
+							...slash,
+							active: Math.min((slash.active ?? 0) + 1, Math.max(0, items.length - 1))
+						};
+						return true;
+					}
+					if (event.key === 'ArrowUp') {
+						event.preventDefault();
+						if (!slash) return true;
+						slash = { ...slash, active: Math.max((slash.active ?? 0) - 1, 0) };
+						return true;
+					}
+					if (event.key === 'Enter' && items.length) {
+						event.preventDefault();
+						const idx = Math.min(slash?.active ?? 0, items.length - 1);
+						runSlash(items[idx]);
+						return true;
 					}
 					return false;
 				}
@@ -302,6 +385,15 @@
 			},
 			onSelectionUpdate: ({ editor: ed }) => {
 				syncSlash(ed);
+			},
+			onFocus: ({ editor: ed }) => {
+				syncPlus(ed);
+			},
+			onBlur: () => {
+				/* Delay so + / slash clicks register first. */
+				queueMicrotask(() => {
+					plusPos = null;
+				});
 			}
 		});
 		onReady?.(editor);
@@ -322,6 +414,14 @@
 		applyingExternal = false;
 	});
 
+	/* Keep slash active index in range when filter shrinks. */
+	$effect(() => {
+		const n = filteredSlash.length;
+		if (slash?.open && (slash.active ?? 0) >= n) {
+			slash = { ...slash, active: Math.max(0, n - 1) };
+		}
+	});
+
 	onDestroy(() => {
 		onReady?.(null);
 		editor?.destroy();
@@ -330,25 +430,52 @@
 </script>
 
 <div class="note-editor" class:readonly={!editable}>
-	<div class="host-wrap">
-		<div class="host" bind:this={host}></div>
+	<div class="host-wrap" bind:this={wrapEl}>
+		{#if plusPos && editable}
+			<button
+				type="button"
+				class="line-plus"
+				style:top="{plusPos.top}px"
+				style:left="{plusPos.left}px"
+				aria-label={t('notes.insertMedia')}
+				tabindex="-1"
+				onmousedown={(e) => {
+					e.preventDefault();
+					openMediaPicker();
+				}}
+			>
+				<span aria-hidden="true">+</span>
+			</button>
+		{/if}
+		<div class="host" class:with-plus={Boolean(plusPos)} bind:this={host}></div>
 		{#if slash?.open && filteredSlash.length}
 			<div
-				class="slash-menu alpha-popover"
+				class="slash-menu alpha-popover alpha-popover-multi"
 				style:top="{slash.top}px"
 				style:left="{slash.left}px"
 				role="listbox"
-				aria-label="Commands"
+				aria-label={t('notes.typeCommands')}
 			>
-				{#each filteredSlash as item (item.id)}
-					<button
-						type="button"
-						class="slash-item"
-						role="option"
-						onclick={() => runSlash(item)}
-					>
-						<span class="slash-label">{item.label}</span>
-					</button>
+				{#each slashGroups as group (group.name)}
+					<p class="alpha-eyebrow alpha-popover-eyebrow">{group.name}</p>
+					<div class="alpha-popover-group-box">
+						<div class="alpha-popover-list">
+							{#each group.items as item (item.id)}
+								{@const flatIdx = filteredSlash.findIndex((x) => x.id === item.id)}
+								<button
+									type="button"
+									class="alpha-popover-item"
+									class:on={flatIdx === (slash?.active ?? 0)}
+									role="option"
+									aria-selected={flatIdx === (slash?.active ?? 0)}
+									onclick={() => runSlash(item)}
+								>
+									<span class="alpha-popover-ico slash-hint" aria-hidden="true">{item.hint || ''}</span>
+									<span class="slash-label">{item.label}</span>
+								</button>
+							{/each}
+						</div>
+					</div>
 				{/each}
 			</div>
 		{/if}
@@ -383,32 +510,63 @@
 		min-height: inherit;
 	}
 
+	.host.with-plus :global(.ProseMirror) {
+		/* Room for the round + beside the placeholder. */
+		padding-left: 2rem;
+	}
+
+	.line-plus {
+		position: absolute;
+		z-index: 5;
+		width: 1.375rem;
+		height: 1.375rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 9999px;
+		display: grid;
+		place-items: center;
+		transform: translateY(-50%);
+		background: var(--fg-8);
+		color: var(--fg-66);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 0;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.line-plus:hover {
+		transform: translateY(-50%) scale(1.06);
+	}
+
 	.slash-menu {
 		position: absolute;
-		z-index: 20;
-		min-width: 220px;
-		max-height: 280px;
+		z-index: 30;
+		min-width: min(280px, 100%);
+		max-width: min(320px, 100%);
+		max-height: min(420px, 55vh);
 		overflow: auto;
-		padding: 6px;
+		overscroll-behavior: contain;
+		padding: 0.55rem;
+		box-sizing: border-box;
 	}
 
-	.slash-item {
-		display: flex;
-		width: 100%;
-		padding: 8px 10px;
-		border: 0;
-		border-radius: 8px;
-		background: transparent;
-		color: var(--fg);
-		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 550;
-		text-align: left;
-		cursor: pointer;
+	.slash-hint {
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		font-size: 0.6875rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		color: var(--fg-66);
+		flex-shrink: 0;
 	}
 
-	.slash-item:hover {
-		background: var(--fg-4);
+	.slash-label {
+		min-width: 0;
 	}
 
 	.note-editor :global(.tiptap),
@@ -424,6 +582,7 @@
 		overflow-wrap: anywhere;
 		word-break: break-word;
 		white-space: pre-wrap;
+		transition: padding-left 120ms ease;
 	}
 
 	.note-editor.readonly :global(.tiptap),

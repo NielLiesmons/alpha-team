@@ -12,7 +12,6 @@
 	import ProfilePic from './ProfilePic.svelte';
 	import Spinner from './Spinner.svelte';
 	import NoteEditor from './NoteEditor.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
 	import {
 		audiences,
@@ -32,7 +31,13 @@
 	import { members } from '$lib/members.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
 	import { htmlToMarkdown } from '$lib/note-text.js';
-	import { absolutizeSiteMedia, persistEditorMedia } from '$lib/pub-media.js';
+	import {
+		absolutizeSiteMedia,
+		absolutizeSiteUrl,
+		extractAndStripLeadingHero,
+		persistEditorMedia,
+		stripLeadingHero
+	} from '$lib/pub-media.js';
 	import { closeComposer, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 	import Camera from './icons/Camera.svelte';
@@ -62,8 +67,6 @@
 	let captionInput = $state();
 	/** @type {HTMLInputElement | undefined} */
 	let coverInput = $state();
-	/** @type {import('@tiptap/core').Editor | null} */
-	let tipTap = $state(null);
 	let audienceId = $state('subscribers');
 	let busy = $state(false);
 	let err = $state('');
@@ -192,7 +195,6 @@
 			step = 'kind';
 			publisherOpen = false;
 			scheduleOpen = false;
-			tipTap = null;
 			return;
 		}
 		if (isEditing && step !== 'compose') step = 'compose';
@@ -238,19 +240,20 @@
 					description = meta?.summary_en || meta?.summary || description || '';
 					/* Raw MD/HTML — NoteEditor.toEditorDoc parses ## / lists / paste MD. */
 					/* Absolutize /media/… so images render on team.* (not the SPA 200.html). */
-					body = absolutizeSiteMedia(
+					const rawBody = absolutizeSiteMedia(
 						detail?.body_markdown_en ||
 							detail?.body_markdown ||
 							detail?.body_html ||
 							detail?.body ||
 							''
 					);
-					/* Cover is meta.image_url (or a leading body image) — never mid-article media. */
-					const leading = String(body).match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)/);
-					imageUrl =
-						String(meta?.image_url || meta?.imageUrl || editingPostMeta?.image_url || '').trim() ||
-						leading?.[2] ||
-						null;
+					/* Cover field owns the hero — never leave a leading image in the editor body. */
+					const split = extractAndStripLeadingHero(rawBody);
+					const metaCover = absolutizeSiteUrl(
+						meta?.image_url || meta?.imageUrl || editingPostMeta?.image_url || ''
+					);
+					imageUrl = metaCover || absolutizeSiteUrl(split.cover) || null;
+					body = absolutizeSiteMedia(split.body);
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
@@ -279,8 +282,14 @@
 		/* New compose — keep pubKind from the kind step (or campaign edit). */
 		subject = editingCampaign?.subject ?? '';
 		description = editingCampaign?.description ?? '';
-		body = absolutizeSiteMedia(editingCampaign?.body ?? '');
-		imageUrl = editingCampaign?.image_url || null;
+		{
+			const split = extractAndStripLeadingHero(absolutizeSiteMedia(editingCampaign?.body ?? ''));
+			body = split.body;
+			imageUrl =
+				absolutizeSiteUrl(editingCampaign?.image_url || '') ||
+				absolutizeSiteUrl(split.cover) ||
+				null;
+		}
 		publisherEmail = editingCampaign?.publisher_email || me.email || '';
 		publisherName =
 			editingCampaign?.publisher_name ||
@@ -332,9 +341,12 @@
 			return false;
 		}
 		const publishedAt = fromLocalInput(publishDateLocal);
-		const md = isMomentPost ? caption : htmlToMarkdown(nextBody);
-		const leading = md.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)/);
-		const cover = String(imageUrl || leading?.[2] || '').trim() || undefined;
+		const rawMd = isMomentPost ? caption : htmlToMarkdown(nextBody);
+		const split = extractAndStripLeadingHero(rawMd);
+		const cover =
+			String(imageUrl || split.cover || '').trim() || undefined;
+		/* Body never stores the hero — cover field owns it. */
+		const md = isMomentPost ? caption : stripLeadingHero(rawMd);
 		await persistUpdatePost(slug, {
 			title: nextSubject,
 			summary: caption || undefined,
@@ -400,12 +412,14 @@
 			err = '';
 			try {
 				const publishedAt = fromLocalInput(publishDateLocal);
+				const rawMd = isMomentPost ? caption : htmlToMarkdown(nextBody);
+				const split = extractAndStripLeadingHero(rawMd);
 				await persistCreatePost({
 					title: nextSubject,
 					kind: activeKind,
 					summary: caption || undefined,
-					body_markdown: isMomentPost ? caption : htmlToMarkdown(nextBody),
-					image_url: imageUrl || undefined,
+					body_markdown: isMomentPost ? caption : stripLeadingHero(rawMd),
+					image_url: imageUrl || split.cover || undefined,
 					...(publishedAt ? { published_at: publishedAt } : {})
 				});
 				saveState = 'published';
@@ -607,12 +621,13 @@
 					class="cover-frame"
 					class:has-media={Boolean(imageUrl)}
 					class:moment={isMomentPost}
-					style:--cover-photo={imageUrl && !coverIsVideo ? `url(${imageUrl})` : 'none'}
 					onclick={pickCover}
 					aria-label={imageUrl ? t('pub.changeCover') : t('pub.addCover')}
 				>
 					{#if imageUrl && coverIsVideo}
-						<video class="cover-video" src={imageUrl} muted playsinline preload="metadata"></video>
+						<video class="cover-media" src={imageUrl} muted playsinline preload="metadata"></video>
+					{:else if imageUrl}
+						<img class="cover-media" src={imageUrl} alt="" draggable="false" />
 					{/if}
 					<span class="cover-affordance">
 						<Camera size={imageUrl ? 28 : 24} />
@@ -658,7 +673,6 @@
 									value={body}
 									placeholder={t('notes.typeCommands')}
 									onChange={(html) => (body = html)}
-									onReady={(ed) => (tipTap = ed)}
 								/>
 							{/if}
 						{/key}
@@ -667,10 +681,6 @@
 					{#if err}
 						<p class="err" role="alert">{err}</p>
 					{/if}
-
-					<div class="editor-tools">
-						<EditorToolbar editor={tipTap} />
-					</div>
 				{:else}
 					<!-- Post: media + caption only -->
 					<div class="field-pad caption-pad">
@@ -915,7 +925,8 @@
 
 	.cover-frame {
 		position: relative;
-		display: block;
+		display: grid;
+		place-items: center;
 		width: calc(100% - 32px);
 		margin: 12px 16px 4px;
 		aspect-ratio: 16 / 9;
@@ -925,17 +936,19 @@
 		cursor: pointer;
 		flex-shrink: 0;
 		box-sizing: border-box;
-		background:
-			var(--cover-photo) center / cover no-repeat,
-			var(--fg-8);
+		background: var(--fg-8);
 		color: var(--fg-33);
 		-webkit-tap-highlight-color: transparent;
 	}
 
+	/* Posts: portrait frame; blog/event stay landscape. Always contain — never crop. */
 	.cover-frame.moment {
-		aspect-ratio: 1 / 1;
-		max-height: min(52vh, 420px);
+		aspect-ratio: 3 / 4;
+		max-height: min(56vh, 520px);
 		margin-top: 12px;
+		margin-left: auto;
+		margin-right: auto;
+		width: min(calc(100% - 32px), 360px);
 		border-radius: 20px;
 	}
 
@@ -947,12 +960,13 @@
 		transform: scale(1.01);
 	}
 
-	.cover-video {
+	.cover-media {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain;
+		object-position: center;
 		display: block;
 	}
 
@@ -1035,10 +1049,6 @@
 	.body-pad {
 		padding: 10px 16px;
 		box-sizing: border-box;
-	}
-
-	.editor-tools {
-		padding: 0 16px 10px;
 	}
 
 	.err {

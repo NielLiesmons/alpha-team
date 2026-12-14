@@ -48,6 +48,20 @@ export async function persistEditorMedia(file) {
 }
 
 /**
+ * Make a single media URL absolute against the public site (team.* can’t load `/media/…`).
+ * @param {string | null | undefined} url
+ */
+export function absolutizeSiteUrl(url) {
+	const raw = String(url || '').trim();
+	if (!raw) return '';
+	if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+	const origin = String(activeWebsite()?.siteUrl || '').replace(/\/$/, '');
+	if (!origin) return raw;
+	if (raw.startsWith('/')) return `${origin}${raw}`;
+	return raw;
+}
+
+/**
  * Make `/media/...` paths absolute against the public site so TipTap can load them on team.*.
  * @param {string} mdOrHtml
  */
@@ -56,11 +70,40 @@ export function absolutizeSiteMedia(mdOrHtml) {
 	if (!raw) return raw;
 	const origin = String(activeWebsite()?.siteUrl || '').replace(/\/$/, '');
 	if (!origin) return raw;
-	return raw.replace(
-		/(!\[[^\]]*]\()(\/media\/[^)\s]+)(\))/g,
-		(_, a, path, c) => `${a}${origin}${path}${c}`
-	).replace(
-		/(src=["'])(\/media\/[^"']+)(["'])/gi,
-		(_, a, path, c) => `${a}${origin}${path}${c}`
-	);
+	return raw
+		.replace(/(!\[[^\]]*]\()(\/media\/[^)\s]+)(\))/g, (_, a, path, c) => `${a}${origin}${path}${c}`)
+		.replace(/(src=["'])(\/media\/[^"']+)(["'])/gi, (_, a, path, c) => `${a}${origin}${path}${c}`);
+}
+
+/**
+ * Leading markdown/HTML image used as cover — strip so body isn’t double-shown beside the hero field.
+ * @param {string} mdOrHtml
+ * @returns {{ cover: string, body: string }}
+ */
+export function extractAndStripLeadingHero(mdOrHtml) {
+	const raw = String(mdOrHtml || '');
+	if (!raw) return { cover: '', body: '' };
+	const md = raw.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*/);
+	if (md) {
+		return {
+			cover: String(md[2] || '').trim(),
+			body: raw.slice(md[0].length).replace(/^\s+/, '')
+		};
+	}
+	const html = raw.match(/^\s*(?:<p>\s*)?<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>\s*(?:<\/p>\s*)?/i);
+	if (html) {
+		return {
+			cover: String(html[1] || '').trim(),
+			body: raw.slice(html[0].length).replace(/^\s+/, '')
+		};
+	}
+	return { cover: '', body: raw };
+}
+
+/**
+ * Drop a leading hero image from markdown/HTML (any URL — cover field owns it).
+ * @param {string} mdOrHtml
+ */
+export function stripLeadingHero(mdOrHtml) {
+	return extractAndStripLeadingHero(mdOrHtml).body;
 }

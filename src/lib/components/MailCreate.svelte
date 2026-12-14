@@ -1,7 +1,6 @@
 <script>
 	import { tick } from 'svelte';
 	import CreateSheet from './CreateSheet.svelte';
-	import EditorToolbar from './EditorToolbar.svelte';
 	import FloatPanel from './FloatPanel.svelte';
 	import NoteEditor from './NoteEditor.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
@@ -659,7 +658,6 @@
 	{/if}
 
 	<div class="post-action-row">
-		<EditorToolbar editor={tipTap} />
 		<div
 			class="send-split"
 			class:is-disabled={sendDisabled}
