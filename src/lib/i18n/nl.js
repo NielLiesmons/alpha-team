@@ -80,6 +80,7 @@ export default {
 	'content.emptyBody':
 		'Deze site heeft nog geen bewerkbare velden. Die worden bij de bouw van de site vastgelegd.',
 	'content.pickPage': 'Kies een pagina in de lijst om titels, teksten en beelden te bewerken.',
+	'content.noValues': 'Nog geen opgeslagen waarden voor deze pagina — velden blijven leeg tot je opslaat.',
 	'content.pageMissing': 'Die contentpagina zit niet in het schema.',
 	'content.fieldCount': '{n} velden',
 	'content.needToken': 'Zet het Publications-API-token in Instellingen om content op te slaan.',

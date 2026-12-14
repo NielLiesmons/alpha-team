@@ -80,6 +80,7 @@ export default {
 	'content.emptyTitle': 'No content pages',
 	'content.emptyBody': 'This site has no editable content fields yet. They are registered when the site is built.',
 	'content.pickPage': 'Pick a page in the list to edit its titles, text, and images.',
+	'content.noValues': 'No saved values for this page yet — fields start empty until you save.',
 	'content.pageMissing': 'That content page is not in the schema.',
 	'content.fieldCount': '{n} fields',
 	'content.needToken': 'Set the Publications API token in Settings to save content.',

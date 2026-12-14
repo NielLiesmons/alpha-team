@@ -80,6 +80,7 @@ export default {
 	'content.emptyBody':
 		'Ce site n’a pas encore de champs éditables. Ils sont enregistrés à la construction du site.',
 	'content.pickPage': 'Choisissez une page dans la liste pour modifier titres, textes et images.',
+	'content.noValues': 'Aucune valeur enregistrée pour cette page — les champs restent vides jusqu’à la sauvegarde.',
 	'content.pageMissing': 'Cette page n’est pas dans le schéma.',
 	'content.fieldCount': '{n} champs',
 	'content.needToken': 'Définissez le jeton API Publications dans Réglages pour enregistrer.',

@@ -80,6 +80,7 @@ export default {
 	'content.emptyBody':
 		'Este sitio aún no tiene campos editables. Se registran al construir el sitio.',
 	'content.pickPage': 'Elige una página en la lista para editar títulos, textos e imágenes.',
+	'content.noValues': 'Aún no hay valores guardados en esta página — los campos quedan vacíos hasta que guardes.',
 	'content.pageMissing': 'Esa página no está en el esquema.',
 	'content.fieldCount': '{n} campos',
 	'content.needToken': 'Configura el token de la API de Publications en Ajustes para guardar.',

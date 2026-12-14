@@ -129,7 +129,10 @@ export function fetchPosts() {
 
 /** Site content schema + values (public GET; admin for writes). */
 export function fetchContent() {
-	return api(`/v1/projects/${project()}/content`);
+	return api(`/v1/projects/${project()}/content`, {
+		/* Avoid SW / browser serving a stale empty document. */
+		cache: 'no-store'
+	});
 }
 
 /**

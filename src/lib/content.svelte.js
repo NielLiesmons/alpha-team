@@ -28,7 +28,8 @@ import { activeWebsite } from '$lib/sections.js';
  *   defaultLocale: string,
  *   pages: ContentPageDef[],
  *   values: Record<string, Record<string, unknown>>,
- *   updatedAt: string | null
+ *   updatedAt: string | null,
+ *   loaded: boolean
  * }} */
 export const contentUi = $state({
 	loading: false,
@@ -37,10 +38,24 @@ export const contentUi = $state({
 	defaultLocale: 'en',
 	pages: [],
 	values: {},
-	updatedAt: null
+	updatedAt: null,
+	loaded: false
 });
 
 let refreshSeq = 0;
+
+/**
+ * Deep-clone plain JSON (detaches Svelte proxies; keeps dotted keys).
+ * @param {unknown} value
+ */
+export function cloneContentJson(value) {
+	if (value == null) return value;
+	try {
+		return JSON.parse(JSON.stringify(value));
+	} catch {
+		return value;
+	}
+}
 
 /**
  * @param {Record<string, string> | null | undefined} map
@@ -65,12 +80,14 @@ export function contentPageById(pageId) {
 }
 
 /**
+ * Plain (non-proxied) copy of one page’s field map.
  * @param {string} pageId
  * @returns {Record<string, unknown>}
  */
 export function contentPageValues(pageId) {
-	const raw = contentUi.values[pageId];
-	return raw && typeof raw === 'object' ? { ...raw } : {};
+	const raw = contentUi.values?.[pageId];
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+	return /** @type {Record<string, unknown>} */ (cloneContentJson(raw));
 }
 
 /**
@@ -138,6 +155,24 @@ export function groupContentFields(fields) {
 	return out;
 }
 
+/**
+ * Apply a content API document into contentUi.
+ * @param {any} doc
+ */
+function applyContentDocument(doc) {
+	contentUi.locales = Array.isArray(doc?.locales) ? doc.locales.map(String) : ['en'];
+	contentUi.defaultLocale = String(doc?.default_locale || contentUi.locales[0] || 'en');
+	contentUi.pages = Array.isArray(doc?.pages) ? doc.pages : [];
+	const rawValues =
+		doc?.values && typeof doc.values === 'object' && !Array.isArray(doc.values) ? doc.values : {};
+	/* Always plain JSON — never keep the fetch object / proxies as source of truth. */
+	contentUi.values = /** @type {Record<string, Record<string, unknown>>} */ (
+		cloneContentJson(rawValues) || {}
+	);
+	contentUi.updatedAt = doc?.updated_at ? String(doc.updated_at) : null;
+	contentUi.loaded = true;
+}
+
 export async function refreshContent() {
 	const seq = ++refreshSeq;
 	contentUi.loading = true;
@@ -146,19 +181,13 @@ export async function refreshContent() {
 		void getAdminToken();
 		const doc = await fetchContent();
 		if (seq !== refreshSeq) return;
-		contentUi.locales = Array.isArray(doc?.locales) ? doc.locales.map(String) : ['en'];
-		contentUi.defaultLocale = String(doc?.default_locale || contentUi.locales[0] || 'en');
-		contentUi.pages = Array.isArray(doc?.pages) ? doc.pages : [];
-		contentUi.values =
-			doc?.values && typeof doc.values === 'object' && !Array.isArray(doc.values)
-				? /** @type {Record<string, Record<string, unknown>>} */ (structuredClone(doc.values))
-				: {};
-		contentUi.updatedAt = doc?.updated_at ? String(doc.updated_at) : null;
+		applyContentDocument(doc);
 	} catch (e) {
 		if (seq !== refreshSeq) return;
 		contentUi.error = e instanceof Error ? e.message : String(e);
 		contentUi.pages = [];
 		contentUi.values = {};
+		contentUi.loaded = false;
 	} finally {
 		if (seq === refreshSeq) contentUi.loading = false;
 	}
@@ -171,13 +200,6 @@ export async function refreshContent() {
  */
 export async function persistContentFields(pageId, fields) {
 	const doc = await patchContent({ pages: { [pageId]: fields } });
-	contentUi.locales = Array.isArray(doc?.locales) ? doc.locales.map(String) : contentUi.locales;
-	contentUi.defaultLocale = String(doc?.default_locale || contentUi.defaultLocale);
-	contentUi.pages = Array.isArray(doc?.pages) ? doc.pages : contentUi.pages;
-	contentUi.values =
-		doc?.values && typeof doc.values === 'object' && !Array.isArray(doc.values)
-			? /** @type {Record<string, Record<string, unknown>>} */ (structuredClone(doc.values))
-			: contentUi.values;
-	contentUi.updatedAt = doc?.updated_at ? String(doc.updated_at) : contentUi.updatedAt;
+	applyContentDocument(doc);
 	return doc;
 }

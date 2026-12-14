@@ -1,17 +1,20 @@
 <script>
 	/**
 	 * Content page fields — design-system inputs, title+desc compose pairs, save per group.
-	 * No page title here (lives in detail topbar). Lang = SegmentedControl only.
+	 * Server values are the source of truth; local `dirty` holds unsaved edits only.
 	 */
+	import { onMount } from 'svelte';
 	import SegmentedControl from '@alpha/ui/SegmentedControl.svelte';
 	import PrimaryButton from './PrimaryButton.svelte';
 	import {
+		cloneContentJson,
 		contentPageById,
 		contentPageValues,
 		contentUi,
 		groupContentFields,
 		localizedLabel,
-		persistContentFields
+		persistContentFields,
+		refreshContent
 	} from '$lib/content.svelte.js';
 	import { persistEditorMedia } from '$lib/pub-media.js';
 	import { getAdminToken } from '$lib/mail-api.js';
@@ -20,14 +23,12 @@
 	/** @type {{ pageId: string }} */
 	let { pageId } = $props();
 
-	/** @type {Record<string, unknown>} */
-	let draft = $state({});
+	/** Unsaved edits keyed by field key (plain object, dotted keys OK). */
+	let dirty = $state(/** @type {Record<string, unknown>} */ ({}));
 	/** @type {string} */
-	let lang = $state('en');
+	let lang = $state('fr');
 	/** @type {string} */
-	let seededPage = $state('');
-	/** @type {string} */
-	let seededStamp = $state('');
+	let langPage = $state('');
 	/** @type {Record<string, boolean>} */
 	let busyMap = $state({});
 	/** @type {Record<string, string>} */
@@ -51,32 +52,35 @@
 	);
 	const canSave = $derived(Boolean(getAdminToken()));
 
-	/* Seed draft from live API values whenever the page or loaded values change. */
+	/** Live server map for this page (recomputes when contentUi.values changes). */
+	const serverVals = $derived(contentPageValues(pageId));
+
+	/** Merged view: server + dirty overrides. */
+	const view = $derived(/** @type {Record<string, unknown>} */ ({ ...serverVals, ...dirty }));
+
+	onMount(() => {
+		if (!contentUi.loaded && !contentUi.loading) void refreshContent();
+	});
+
+	/* Reset dirty + language when navigating to another content page. */
 	$effect(() => {
 		const id = pageId;
-		const stamp = contentUi.updatedAt || (contentUi.loading ? 'loading' : 'ready');
-		const vals = contentPageValues(id);
-		const hasVals = Object.keys(vals).length > 0;
-		if (seededPage !== id) {
-			seededPage = id;
-			seededStamp = stamp;
-			draft = structuredClone(vals);
-			lang = locales.includes(contentUi.defaultLocale)
-				? contentUi.defaultLocale
-				: locales[0] || 'en';
-			busyMap = {};
-			savedMap = {};
-			errMap = {};
-			return;
-		}
-		/* Values arrived after empty seed (common race on first open). */
-		if (stamp !== seededStamp && (hasVals || !contentUi.loading)) {
-			seededStamp = stamp;
-			if (hasVals || Object.keys(draft).length === 0) {
-				draft = structuredClone(vals);
-			}
-		}
+		if (langPage === id) return;
+		langPage = id;
+		dirty = {};
+		busyMap = {};
+		savedMap = {};
+		errMap = {};
+		const def = contentUi.defaultLocale || locales[0] || 'en';
+		lang = locales.includes(def) ? def : locales[0] || 'en';
 	});
+
+	/**
+	 * @param {string} key
+	 */
+	function rawField(key) {
+		return view[key];
+	}
 
 	/**
 	 * @param {unknown} value
@@ -84,17 +88,15 @@
 	 */
 	function readScalar(value, localized) {
 		if (localized) {
-			const map = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-			const hit = /** @type {Record<string, unknown>} */ (map)[lang];
-			if (hit != null) return String(hit);
-			/* Fall back so editors never look empty when another locale has copy. */
-			const en = /** @type {Record<string, unknown>} */ (map).en;
-			const fr = /** @type {Record<string, unknown>} */ (map).fr;
-			if (en != null) return String(en);
-			if (fr != null) return String(fr);
-			return '';
+			if (value && typeof value === 'object' && !Array.isArray(value)) {
+				const map = /** @type {Record<string, unknown>} */ (value);
+				const hit = map[lang] ?? map.fr ?? map.en;
+				return hit == null ? '' : String(hit);
+			}
+			return value == null ? '' : String(value);
 		}
 		if (value == null) return '';
+		if (typeof value === 'object') return '';
 		return String(value);
 	}
 
@@ -105,15 +107,16 @@
 	 */
 	function writeScalar(key, next, localized) {
 		if (localized) {
+			const cur = rawField(key);
 			const prev =
-				draft[key] && typeof draft[key] === 'object' && !Array.isArray(draft[key])
-					? { .../** @type {Record<string, string>} */ (draft[key]) }
+				cur && typeof cur === 'object' && !Array.isArray(cur)
+					? { .../** @type {Record<string, string>} */ (cloneContentJson(cur)) }
 					: {};
 			prev[lang] = next;
-			draft = { ...draft, [key]: prev };
+			dirty = { ...dirty, [key]: prev };
 			return;
 		}
-		draft = { ...draft, [key]: next };
+		dirty = { ...dirty, [key]: next };
 	}
 
 	/**
@@ -124,10 +127,10 @@
 	function writePlain(key, next, as) {
 		if (as === 'number') {
 			const n = Number(next);
-			draft = { ...draft, [key]: Number.isFinite(n) ? n : next };
+			dirty = { ...dirty, [key]: Number.isFinite(n) ? n : next };
 			return;
 		}
-		draft = { ...draft, [key]: next };
+		dirty = { ...dirty, [key]: next };
 	}
 
 	/**
@@ -135,8 +138,8 @@
 	 * @returns {Record<string, unknown>[]}
 	 */
 	function listRows(key) {
-		const raw = draft[key];
-		return Array.isArray(raw) ? /** @type {Record<string, unknown>[]} */ (raw) : [];
+		const raw = rawField(key);
+		return Array.isArray(raw) ? /** @type {Record<string, unknown>[]} */ (cloneContentJson(raw)) : [];
 	}
 
 	/**
@@ -168,7 +171,7 @@
 		const max = field.max_items ?? 99;
 		const rows = listRows(key);
 		if (rows.length >= max) return;
-		draft = { ...draft, [key]: [...rows, emptyRow(field)] };
+		dirty = { ...dirty, [key]: [...rows, emptyRow(field)] };
 	}
 
 	/**
@@ -176,7 +179,7 @@
 	 * @param {number} index
 	 */
 	function removeRow(key, index) {
-		draft = { ...draft, [key]: listRows(key).filter((_, i) => i !== index) };
+		dirty = { ...dirty, [key]: listRows(key).filter((_, i) => i !== index) };
 	}
 
 	/**
@@ -185,13 +188,13 @@
 	 * @param {number} dir
 	 */
 	function moveRow(key, index, dir) {
-		const rows = [...listRows(key)];
+		const rows = listRows(key);
 		const j = index + dir;
 		if (j < 0 || j >= rows.length) return;
 		const tmp = rows[index];
 		rows[index] = rows[j];
 		rows[j] = tmp;
-		draft = { ...draft, [key]: rows };
+		dirty = { ...dirty, [key]: rows };
 	}
 
 	/**
@@ -203,7 +206,7 @@
 	 * @param {'number' | 'text'} as
 	 */
 	function writeListCell(listKey, index, itemKey, next, localized, as) {
-		const rows = listRows(listKey).map((r) => ({ ...r }));
+		const rows = listRows(listKey);
 		const row = { ...(rows[index] || {}) };
 		if (localized) {
 			const prev =
@@ -219,7 +222,7 @@
 			row[itemKey] = next;
 		}
 		rows[index] = row;
-		draft = { ...draft, [listKey]: rows };
+		dirty = { ...dirty, [listKey]: rows };
 	}
 
 	/**
@@ -233,7 +236,7 @@
 		errMap = { ...errMap, [key]: '' };
 		try {
 			const { src } = await persistEditorMedia(file);
-			draft = { ...draft, [key]: src };
+			dirty = { ...dirty, [key]: src };
 		} catch (e) {
 			errMap = { ...errMap, [key]: e instanceof Error ? e.message : String(e) };
 		} finally {
@@ -254,12 +257,13 @@
 			/** @type {Record<string, unknown>} */
 			const patch = {};
 			for (const key of keys) {
-				if (key in draft) patch[key] = draft[key];
+				patch[key] = key in dirty ? dirty[key] : serverVals[key];
 			}
 			await persistContentFields(pageId, patch);
-			/* Keep draft in sync with server merge (other locales intact). */
-			draft = { ...draft, ...contentPageValues(pageId) };
-			seededStamp = contentUi.updatedAt || seededStamp;
+			/* Drop saved keys from dirty so serverVals show through. */
+			const next = { ...dirty };
+			for (const key of keys) delete next[key];
+			dirty = next;
 			savedMap = { ...savedMap, [groupId]: '1' };
 			setTimeout(() => {
 				savedMap = { ...savedMap, [groupId]: '' };
@@ -272,7 +276,6 @@
 	}
 
 	/**
-	 * Group heading: prefer title field label for pairs.
 	 * @param {ReturnType<typeof groupContentFields>[number]} group
 	 */
 	function groupTitle(group) {
@@ -290,6 +293,8 @@
 
 {#if !page}
 	<p class="muted">{t('content.pageMissing')}</p>
+{:else if contentUi.loading && Object.keys(serverVals).length === 0}
+	<p class="muted">{t('common.loading')}</p>
 {:else}
 	<div class="editor">
 		{#if hasLocalized && locales.length > 1}
@@ -307,6 +312,10 @@
 			<p class="banner">{t('content.needToken')}</p>
 		{/if}
 
+		{#if contentUi.loaded && Object.keys(serverVals).length === 0}
+			<p class="banner">{t('content.noValues')}</p>
+		{/if}
+
 		{#each groups as group (group.id)}
 			{#if group.kind === 'pair'}
 				<section class="block">
@@ -316,7 +325,7 @@
 							class="compose-title"
 							type="text"
 							disabled={busyMap[group.id]}
-							value={readScalar(draft[group.title.key], !!group.title.localized)}
+							value={readScalar(rawField(group.title.key), !!group.title.localized)}
 							oninput={(e) =>
 								writeScalar(group.title.key, e.currentTarget.value, !!group.title.localized)}
 							placeholder={localizedLabel(group.title.label, locale.value)}
@@ -326,7 +335,7 @@
 							class="compose-body"
 							rows="4"
 							disabled={busyMap[group.id]}
-							value={readScalar(draft[group.body.key], !!group.body.localized)}
+							value={readScalar(rawField(group.body.key), !!group.body.localized)}
 							oninput={(e) =>
 								writeScalar(group.body.key, e.currentTarget.value, !!group.body.localized)}
 							placeholder={localizedLabel(group.body.label, locale.value)}
@@ -367,7 +376,7 @@
 						<p class="muted tight">{t('content.emptyList')}</p>
 					{:else}
 						<ul class="rows">
-							{#each listRows(field.key) as row, index (index)}
+							{#each listRows(field.key) as row, index (`${field.key}-${index}`)}
 								<li class="row-card">
 									<div class="row-tools">
 										<span class="row-index">{index + 1}</span>
@@ -471,11 +480,11 @@
 					<h3 class="block-title">{groupTitle(group)}</h3>
 					{#if field.type === 'image'}
 						<div class="image-field">
-							{#if draft[field.key]}
-								<img class="preview" src={String(draft[field.key])} alt="" />
+							{#if rawField(field.key)}
+								<img class="preview" src={String(rawField(field.key))} alt="" />
 							{/if}
 							<label class="pill file">
-								{draft[field.key] ? t('content.replaceImage') : t('content.pickImage')}
+								{rawField(field.key) ? t('content.replaceImage') : t('content.pickImage')}
 								<input
 									type="file"
 									accept="image/*"
@@ -483,16 +492,32 @@
 									onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
 								/>
 							</label>
-							{#if draft[field.key]}
+							{#if rawField(field.key)}
 								<button
 									type="button"
 									class="pill quiet"
 									disabled={busyMap[group.id]}
-									onclick={() => (draft = { ...draft, [field.key]: '' })}
+									onclick={() => (dirty = { ...dirty, [field.key]: '' })}
 								>
 									{t('content.clearImage')}
 								</button>
 							{/if}
+						</div>
+						<div class="block-foot">
+							{#if savedMap[group.id]}
+								<span class="saved">{t('content.saved')}</span>
+							{:else if errMap[group.id]}
+								<span class="err">{errMap[group.id]}</span>
+							{:else}
+								<span></span>
+							{/if}
+							<PrimaryButton
+								size="sm"
+								disabled={busyMap[group.id] || !canSave}
+								onclick={() => void saveKeys(group.id, [field.key])}
+							>
+								{busyMap[group.id] ? t('web.saving') : t('common.save')}
+							</PrimaryButton>
 						</div>
 					{:else if field.type === 'textarea'}
 						<div class="compose">
@@ -500,7 +525,7 @@
 								class="compose-body solo"
 								rows="4"
 								disabled={busyMap[group.id]}
-								value={readScalar(draft[field.key], !!field.localized)}
+								value={readScalar(rawField(field.key), !!field.localized)}
 								oninput={(e) => writeScalar(field.key, e.currentTarget.value, !!field.localized)}
 								placeholder={localizedLabel(field.label, locale.value)}
 							></textarea>
@@ -529,8 +554,8 @@
 								step={field.type === 'number' ? 'any' : undefined}
 								disabled={busyMap[group.id]}
 								value={field.type === 'number'
-									? (draft[field.key] ?? '')
-									: readScalar(draft[field.key], !!field.localized)}
+									? (rawField(field.key) ?? '')
+									: readScalar(rawField(field.key), !!field.localized)}
 								oninput={(e) =>
 									field.type === 'number'
 										? writePlain(field.key, e.currentTarget.value, 'number')
