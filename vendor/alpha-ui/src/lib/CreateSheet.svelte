@@ -14,7 +14,7 @@
 		open = false,
 		label = 'Create',
 		fullscreen = false,
-		/** ~80% viewport height (publication compose / site-modal scale). */
+		/** ~94svh / 90% — match Bley/Niel PubModal desktop height. */
 		tall = false,
 		/** Enable drag-down dismiss on mobile (gesture only - no handle UI) */
 		dragDismiss = true,
@@ -75,7 +75,10 @@
 			use:dragDismissAction={{
 				onclose: close,
 				enabled: dragDismiss,
-				scrollSelector: '.sheet-inner'
+				/* Tall compose pins footer — real scrollport is .pub-scroll (or data attr). */
+				scrollSelector: tall
+					? '[data-drag-dismiss-scroll], .pub-scroll, .sheet-inner'
+					: '.sheet-inner'
 			}}
 		>
 			<div class="sheet-inner">
@@ -153,11 +156,12 @@
 		-webkit-backdrop-filter: none;
 	}
 
-	/* Publication compose — ~80% of the visual viewport (site pub-modal scale). */
+	/* Publication compose — same height band as site PubModal (94svh / 880px). */
 	.sheet.tall:not(.fullscreen) {
-		height: min(80%, calc(var(--app-height, 100dvh) * 0.8));
-		max-height: min(80%, calc(var(--app-height, 100dvh) * 0.8), 880px);
-		min-height: min(80%, calc(var(--app-height, 100dvh) * 0.8));
+		height: min(90%, calc(var(--app-height, 100dvh) * 0.9));
+		max-height: min(90%, calc(var(--app-height, 100dvh) * 0.9), 880px);
+		min-height: min(90%, calc(var(--app-height, 100dvh) * 0.9));
+		overflow: hidden;
 	}
 
 	.sheet.fullscreen .sheet-inner {
@@ -176,6 +180,11 @@
 		border-radius: inherit;
 		/* Stop browsers from scrolling focused fields under the keyboard chrome */
 		scroll-padding-bottom: 0;
+	}
+
+	/* Tall sheets pin a footer in the child — sheet-inner must not nest-scroll. */
+	.sheet.tall:not(.fullscreen) .sheet-inner {
+		overflow: hidden;
 	}
 
 	.sheet-inner > :global(*) {
@@ -202,14 +211,18 @@
 		.sheet.tall:not(.fullscreen) {
 			width: min(720px, calc(100vw - 7.5rem));
 			max-width: min(720px, calc(100vw - 7.5rem));
-			height: min(80svh, 880px);
-			max-height: min(80svh, 880px);
-			min-height: min(80svh, 880px);
+			height: min(880px, 94svh);
+			max-height: min(880px, 94svh);
+			min-height: min(880px, 94svh);
 		}
 
 		.sheet-inner {
 			overflow: auto;
 			border-radius: inherit;
+		}
+
+		.sheet.tall:not(.fullscreen) .sheet-inner {
+			overflow: hidden;
 		}
 	}
 </style>

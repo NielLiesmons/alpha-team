@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * Publication create/edit sheet — NoteCreate chrome + TipTap body.
-	 * Top: Post / Blog / Event. Bottom: author + Mail-style Publish split (schedule).
-	 * Editing an existing site post always persists via persistUpdatePost.
+	 * New pubs: kind pick (Post / Blog / Event) before compose. Edit skips kind.
+	 * Compose: one scroll pane + fixed author/Publish bar.
 	 */
 	import { tick } from 'svelte';
 	import CreateSheet from './CreateSheet.svelte';
@@ -13,7 +13,6 @@
 	import Spinner from './Spinner.svelte';
 	import NoteEditor from './NoteEditor.svelte';
 	import EditorToolbar from './EditorToolbar.svelte';
-	import SegmentedControl from '@alpha/ui/SegmentedControl.svelte';
 	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
 	import {
 		audiences,
@@ -74,6 +73,9 @@
 	let seededFor = $state(null);
 	/** @type {PubKind} */
 	let pubKind = $state('blog');
+	/** New pubs pick type first; edit opens compose directly. */
+	/** @type {'kind' | 'compose'} */
+	let step = $state('kind');
 
 	const editingCampaign = $derived(
 		ui.composer?.kind === 'newsletter' &&
@@ -97,13 +99,16 @@
 	);
 
 	const open = $derived(ui.composer?.kind === 'newsletter');
+	const isEditing = $derived(Boolean(editingPostSlug || editingCampaign?.id));
+	const showKindStep = $derived(open && !isEditing && step === 'kind');
+	const showCompose = $derived(open && (isEditing || step === 'compose'));
 	const siteSlug = $derived(
 		editingPostSlug || (editingCampaign?.post_slug ? String(editingCampaign.post_slug) : '')
 	);
 	const isExistingSite = $derived(Boolean(siteSlug));
 	const activeKind = $derived(pubKind);
 	const editorKey = $derived(
-		`${open ? '1' : '0'}-${editingPostSlug || editingCampaign?.id || 'new'}-${activeKind}`
+		`${showCompose ? '1' : '0'}-${editingPostSlug || editingCampaign?.id || 'new'}-${activeKind}`
 	);
 
 	const kindOptions = $derived.by(() => {
@@ -184,17 +189,22 @@
 	$effect(() => {
 		if (!open) {
 			seededFor = null;
+			step = 'kind';
 			publisherOpen = false;
 			scheduleOpen = false;
 			tipTap = null;
 			return;
 		}
+		if (isEditing && step !== 'compose') step = 'compose';
+		/* Wait for kind pick before seeding a new compose. */
+		if (!isEditing && step === 'kind') return;
+
 		if (!audiences.length) void refreshAudiences().catch(() => {});
 		const key = editingPostSlug
 			? `post:${editingPostSlug}`
 			: editingCampaign?.id
 				? `c:${editingCampaign.id}`
-				: '__new__';
+				: `__new__:${pubKind}`;
 		if (seededFor === key) return;
 		seededFor = key;
 		err = '';
@@ -266,7 +276,7 @@
 			return;
 		}
 
-		pubKind = 'blog';
+		/* New compose — keep pubKind from the kind step (or campaign edit). */
 		subject = editingCampaign?.subject ?? '';
 		description = editingCampaign?.description ?? '';
 		body = absolutizeSiteMedia(editingCampaign?.body ?? '');
@@ -281,19 +291,17 @@
 		if (editingCampaign?.status === 'sent') saveState = 'published';
 		else if (editingCampaign?.status === 'scheduled') saveState = 'scheduled';
 		else if (editingCampaign) saveState = 'saved';
-		queueMicrotask(() => titleInput?.focus());
+		queueMicrotask(() => {
+			if (pubKind === 'post') captionInput?.focus();
+			else titleInput?.focus();
+		});
 	});
 
-	/** @param {string} next */
-	function onKindChange(next) {
-		if (next === 'post' || next === 'blog' || next === 'event') {
-			pubKind = next;
-			err = '';
-			queueMicrotask(() => {
-				if (next === 'post') captionInput?.focus();
-				else titleInput?.focus();
-			});
-		}
+	/** @param {PubKind} next */
+	function pickKind(next) {
+		pubKind = next;
+		err = '';
+		step = 'compose';
 	}
 
 	/** @param {{ email: string, name: string }} p */
@@ -561,193 +569,201 @@
 	}
 </script>
 
-<CreateSheet
-	{open}
-	tall
-	label={sheetLabel}
-	onclose={() => {
-		if (publisherOpen) {
-			publisherOpen = false;
-			return;
-		}
-		if (scheduleOpen) {
-			scheduleOpen = false;
-			return;
-		}
-		closeComposer();
-	}}
->
-	<div class="kind-row">
-		<SegmentedControl
-			options={kindOptions}
-			value={activeKind}
-			label={t('web.chooseType')}
-			onchange={onKindChange}
-		/>
-	</div>
+{#if showKindStep}
+	<CreateSheet open label={t('web.chooseType')} onclose={closeComposer}>
+		<div class="kind-pick">
+			<p class="kind-pick-title">{t('web.chooseType')}</p>
+			{#each kindOptions as opt (opt.value)}
+				<button type="button" class="kind-pick-btn" onclick={() => pickKind(/** @type {PubKind} */ (opt.value))}>
+					{opt.label}
+				</button>
+			{/each}
+		</div>
+	</CreateSheet>
+{/if}
 
-	<!-- Cover / media first — blog & event hero, Instagram-style for posts -->
-	<button
-		type="button"
-		class="cover-frame"
-		class:has-media={Boolean(imageUrl)}
-		class:moment={isMomentPost}
-		style:--cover-photo={imageUrl && !coverIsVideo ? `url(${imageUrl})` : 'none'}
-		onclick={pickCover}
-		aria-label={imageUrl ? t('pub.changeCover') : t('pub.addCover')}
+{#if showCompose}
+	<CreateSheet
+		open={showCompose}
+		tall
+		label={sheetLabel}
+		onclose={() => {
+			if (publisherOpen) {
+				publisherOpen = false;
+				return;
+			}
+			if (scheduleOpen) {
+				scheduleOpen = false;
+				return;
+			}
+			closeComposer();
+		}}
 	>
-		{#if imageUrl && coverIsVideo}
-			<video class="cover-video" src={imageUrl} muted playsinline preload="metadata"></video>
-		{/if}
-		<span class="cover-affordance">
-			<Camera size={imageUrl ? 28 : 24} />
-		</span>
-	</button>
-	<input
-		bind:this={coverInput}
-		type="file"
-		accept={isMomentPost ? 'image/*,video/mp4,video/webm,video/quicktime' : 'image/*'}
-		hidden
-		onchange={onCoverFile}
-	/>
+		<div class="pub-sheet">
+			<div class="pub-scroll" data-drag-dismiss-scroll>
+				<!-- Cover / media first — blog & event hero, Instagram-style for posts -->
+				<button
+					type="button"
+					class="cover-frame"
+					class:has-media={Boolean(imageUrl)}
+					class:moment={isMomentPost}
+					style:--cover-photo={imageUrl && !coverIsVideo ? `url(${imageUrl})` : 'none'}
+					onclick={pickCover}
+					aria-label={imageUrl ? t('pub.changeCover') : t('pub.addCover')}
+				>
+					{#if imageUrl && coverIsVideo}
+						<video class="cover-video" src={imageUrl} muted playsinline preload="metadata"></video>
+					{/if}
+					<span class="cover-affordance">
+						<Camera size={imageUrl ? 28 : 24} />
+					</span>
+				</button>
+				<input
+					bind:this={coverInput}
+					type="file"
+					accept={isMomentPost ? 'image/*,video/mp4,video/webm,video/quicktime' : 'image/*'}
+					hidden
+					onchange={onCoverFile}
+				/>
 
-	{#if showArticleFields}
-		<div class="sheet-title-row">
-			<input
-				bind:this={titleInput}
-				class="sheet-input pub-title"
-				placeholder={titlePlaceholder}
-				bind:value={subject}
-				aria-label={titlePlaceholder}
-			/>
-		</div>
-
-		<div class="form-divider"></div>
-
-		<div class="field-pad">
-			<textarea
-				class="desc-input"
-				rows="2"
-				placeholder={t('tasks.addDescription')}
-				bind:value={description}
-				aria-label={t('tasks.addDescription')}
-			></textarea>
-		</div>
-
-		<div class="form-divider"></div>
-
-		<div class="body-scroll">
-			{#key editorKey}
-				{#if open}
-					<NoteEditor
-						value={body}
-						placeholder={t('notes.typeCommands')}
-						onChange={(html) => (body = html)}
-						onReady={(ed) => (tipTap = ed)}
-					/>
-				{/if}
-			{/key}
-		</div>
-
-		{#if err}
-			<p class="err" role="alert">{err}</p>
-		{/if}
-
-		<div class="editor-tools">
-			<EditorToolbar editor={tipTap} />
-		</div>
-	{:else}
-		<!-- Post: media + caption only -->
-		<div class="field-pad caption-pad">
-			<textarea
-				bind:this={captionInput}
-				class="desc-input caption-input"
-				rows="4"
-				placeholder={t('pub.captionPlaceholder')}
-				bind:value={description}
-				aria-label={t('pub.captionPlaceholder')}
-			></textarea>
-		</div>
-		{#if err}
-			<p class="err" role="alert">{err}</p>
-		{/if}
-	{/if}
-
-	<div class="form-divider"></div>
-
-	<div class="task-bottom-row">
-		<div class="bottom-pills">
-			<button
-				bind:this={authorBtn}
-				type="button"
-				class="meta-pill author-pill"
-				class:empty={!publisherEmail}
-				aria-label={t('web.publisher')}
-				aria-expanded={publisherOpen}
-				aria-haspopup="listbox"
-				onclick={() => {
-					scheduleOpen = false;
-					publisherOpen = !publisherOpen;
-				}}
-			>
-				{#if publisherEmail}
-					<ProfilePic
-						name={authorLabel}
-						email={publisherEmail}
-						pictureUrl={pictureUrlFor(publisherEmail)}
-						size={18}
-					/>
-				{/if}
-				<span class="author-name">{authorLabel}</span>
-				<span class="chev" aria-hidden="true"><ChevronDown size={12} /></span>
-			</button>
-		</div>
-
-		<div
-			class="send-split"
-			class:is-disabled={!canSubmit}
-			role="group"
-			aria-label={t('web.publish')}
-		>
-			<PrimaryButton
-				size="sheet"
-				class="send-main"
-				disabled={!canSubmit}
-				onclick={publishNow}
-			>
-				{#if busy}
-					<Spinner size={14} label={t('common.saving')} />
-				{/if}
-				{primaryLabel}
-			</PrimaryButton>
-			<span class="send-divider" aria-hidden="true"></span>
-			<button
-				type="button"
-				class="send-schedule"
-				bind:this={scheduleBtn}
-				aria-label={isPublishDatePanel ? t('web.publishDate') : t('web.schedule')}
-				aria-expanded={scheduleOpen}
-				disabled={scheduleDisabled}
-				onclick={() => {
-					publisherOpen = false;
-					scheduleOpen = !scheduleOpen;
-				}}
-			>
-				<span class="send-chevron" aria-hidden="true">
-					<svg width="16" height="16" viewBox="0 0 12 12" fill="none">
-						<path
-							d="M3 4.5 6 7.5 9 4.5"
-							stroke="currentColor"
-							stroke-width="1.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
+				{#if showArticleFields}
+					<div class="sheet-title-row">
+						<input
+							bind:this={titleInput}
+							class="sheet-input pub-title"
+							placeholder={titlePlaceholder}
+							bind:value={subject}
+							aria-label={titlePlaceholder}
 						/>
-					</svg>
-				</span>
-			</button>
+					</div>
+
+					<div class="form-divider"></div>
+
+					<div class="field-pad">
+						<textarea
+							class="desc-input"
+							rows="2"
+							placeholder={t('tasks.addDescription')}
+							bind:value={description}
+							aria-label={t('tasks.addDescription')}
+						></textarea>
+					</div>
+
+					<div class="form-divider"></div>
+
+					<div class="body-pad">
+						{#key editorKey}
+							{#if showCompose}
+								<NoteEditor
+									value={body}
+									placeholder={t('notes.typeCommands')}
+									onChange={(html) => (body = html)}
+									onReady={(ed) => (tipTap = ed)}
+								/>
+							{/if}
+						{/key}
+					</div>
+
+					{#if err}
+						<p class="err" role="alert">{err}</p>
+					{/if}
+
+					<div class="editor-tools">
+						<EditorToolbar editor={tipTap} />
+					</div>
+				{:else}
+					<!-- Post: media + caption only -->
+					<div class="field-pad caption-pad">
+						<textarea
+							bind:this={captionInput}
+							class="desc-input caption-input"
+							rows="4"
+							placeholder={t('pub.captionPlaceholder')}
+							bind:value={description}
+							aria-label={t('pub.captionPlaceholder')}
+						></textarea>
+					</div>
+					{#if err}
+						<p class="err" role="alert">{err}</p>
+					{/if}
+				{/if}
+			</div>
+
+			<div class="task-bottom-row">
+				<div class="bottom-pills">
+					<button
+						bind:this={authorBtn}
+						type="button"
+						class="meta-pill author-pill"
+						class:empty={!publisherEmail}
+						aria-label={t('web.publisher')}
+						aria-expanded={publisherOpen}
+						aria-haspopup="listbox"
+						onclick={() => {
+							scheduleOpen = false;
+							publisherOpen = !publisherOpen;
+						}}
+					>
+						{#if publisherEmail}
+							<ProfilePic
+								name={authorLabel}
+								email={publisherEmail}
+								pictureUrl={pictureUrlFor(publisherEmail)}
+								size={18}
+							/>
+						{/if}
+						<span class="author-name">{authorLabel}</span>
+						<span class="chev" aria-hidden="true"><ChevronDown size={12} /></span>
+					</button>
+				</div>
+
+				<div
+					class="send-split"
+					class:is-disabled={!canSubmit}
+					role="group"
+					aria-label={t('web.publish')}
+				>
+					<PrimaryButton
+						size="sheet"
+						class="send-main"
+						disabled={!canSubmit}
+						onclick={publishNow}
+					>
+						{#if busy}
+							<Spinner size={14} label={t('common.saving')} />
+						{/if}
+						{primaryLabel}
+					</PrimaryButton>
+					<span class="send-divider" aria-hidden="true"></span>
+					<button
+						type="button"
+						class="send-schedule"
+						bind:this={scheduleBtn}
+						aria-label={isPublishDatePanel ? t('web.publishDate') : t('web.schedule')}
+						aria-expanded={scheduleOpen}
+						disabled={scheduleDisabled}
+						onclick={() => {
+							publisherOpen = false;
+							scheduleOpen = !scheduleOpen;
+						}}
+					>
+						<span class="send-chevron" aria-hidden="true">
+							<svg width="16" height="16" viewBox="0 0 12 12" fill="none">
+								<path
+									d="M3 4.5 6 7.5 9 4.5"
+									stroke="currentColor"
+									stroke-width="1.2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						</span>
+					</button>
+				</div>
+			</div>
 		</div>
-	</div>
-</CreateSheet>
+	</CreateSheet>
+{/if}
 
 <DropdownMenu
 	open={publisherOpen}
@@ -838,9 +854,62 @@
 </FloatPanel>
 
 <style>
-	.kind-row {
-		flex-shrink: 0;
-		padding: 12px 16px 4px;
+	.kind-pick {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 20px 16px 8px;
+		box-sizing: border-box;
+	}
+
+	.kind-pick-title {
+		margin: 0 0 8px;
+		font-size: 1.25rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: var(--fg);
+		text-align: center;
+	}
+
+	.kind-pick-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 48px;
+		padding: 12px 16px;
+		border: 0;
+		border-radius: 9999px;
+		background: var(--fg-8);
+		color: var(--fg);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+		box-sizing: border-box;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.kind-pick-btn:hover {
+		transform: scale(1.02);
+	}
+
+	.pub-sheet {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+		height: 100%;
+		box-sizing: border-box;
+	}
+
+	.pub-scroll {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch;
 		box-sizing: border-box;
 	}
 
@@ -848,7 +917,7 @@
 		position: relative;
 		display: block;
 		width: calc(100% - 32px);
-		margin: 8px 16px 4px;
+		margin: 12px 16px 4px;
 		aspect-ratio: 16 / 9;
 		border: 0;
 		border-radius: 16px;
@@ -866,7 +935,7 @@
 	.cover-frame.moment {
 		aspect-ratio: 1 / 1;
 		max-height: min(52vh, 420px);
-		margin-top: 10px;
+		margin-top: 12px;
 		border-radius: 20px;
 	}
 
@@ -930,9 +999,6 @@
 	}
 
 	.caption-pad {
-		flex: 1 1 auto;
-		min-height: 0;
-		display: flex;
 		padding-top: 14px;
 	}
 
@@ -955,7 +1021,6 @@
 	}
 
 	.caption-input {
-		flex: 1 1 auto;
 		min-height: 6.5rem;
 		font-size: 1.0625rem;
 		color: var(--fg);
@@ -967,20 +1032,13 @@
 		font-weight: 500;
 	}
 
-	.body-scroll {
-		flex: 1 1 auto;
-		min-height: 0;
-		overflow-x: hidden;
-		overflow-y: auto;
-		overscroll-behavior: contain;
+	.body-pad {
 		padding: 10px 16px;
 		box-sizing: border-box;
-		-webkit-overflow-scrolling: touch;
 	}
 
 	.editor-tools {
 		padding: 0 16px 10px;
-		flex-shrink: 0;
 	}
 
 	.err {
@@ -1000,6 +1058,7 @@
 		flex-shrink: 0;
 		position: relative;
 		z-index: 3;
+		background: var(--glass-panel, var(--bg));
 	}
 
 	.bottom-pills {
