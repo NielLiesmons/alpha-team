@@ -1,13 +1,14 @@
 <script>
 	/**
-	 * Publications list for the Website detail column (pubs hub).
-	 * Selecting a row opens newsletter/post via selectEntity - list stays in col 2.
+	 * Website Publications list — Tasks-style eyebrow groups + one-row cards.
+	 * Groups: PLANNED / DRAFTS / PUBLISHED. Top-bar filter = content type only.
 	 */
 	import { onMount } from 'svelte';
 	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
 	import FeedSkeleton from '$lib/components/FeedSkeleton.svelte';
 	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
 	import MoreDots from '$lib/components/icons/MoreDots.svelte';
+	import PubKind from '$lib/components/icons/PubKind.svelte';
 	import {
 		buildPubsFeed,
 		campaigns,
@@ -31,48 +32,57 @@
 		void refreshPublications();
 	});
 
+	/** Content-type filter from list top bar (all | blog | post | event). */
 	const kindFilter = $derived(ui.listFilter || 'all');
 	const feed = $derived(buildPubsFeed());
 
-	const filtered = $derived.by(() => {
-		if (kindFilter === 'blog') return feed.filter((x) => x.bucket === 'blog');
-		if (kindFilter === 'post') return feed.filter((x) => x.bucket === 'post');
-		if (kindFilter === 'event') return feed.filter((x) => x.bucket === 'event');
-		if (kindFilter === 'draft') {
-			return feed.filter(
-				(x) => x.status === 'draft' || x.status === 'failed' || x.status === 'scheduled'
-			);
+	/**
+	 * @param {ReturnType<typeof buildPubsFeed>[number]} item
+	 * @returns {'planned' | 'drafts' | 'published'}
+	 */
+	function statusGroup(item) {
+		const st = String(item.status || '').toLowerCase();
+		if (st === 'scheduled') return 'planned';
+		/* Site posts with a future publish date sit under PLANNED. */
+		if (st === 'published' && item.when) {
+			const t = Date.parse(String(item.when));
+			if (Number.isFinite(t) && t > Date.now()) return 'planned';
 		}
-		if (kindFilter === 'sent') return feed.filter((x) => x.status === 'sent');
-		return feed;
-	});
+		if (st === 'sent' || st === 'published') return 'published';
+		/* draft | failed | sending | anything else unpublished */
+		return 'drafts';
+	}
 
-	const filters = $derived.by(() => {
+	const GROUP_ORDER = /** @type {const} */ (['planned', 'drafts', 'published']);
+	/** @type {Record<string, string>} */
+	const GROUP_LABEL_KEYS = {
+		planned: 'pub.groupPlanned',
+		drafts: 'pub.groupDrafts',
+		published: 'pub.groupPublished'
+	};
+
+	const groups = $derived.by(() => {
 		locale.value;
-		return [
-			{ id: 'all', label: t('filter.all') },
-			{ id: 'blog', label: t('filter.blog') },
-			{ id: 'post', label: t('filter.posts') },
-			{ id: 'event', label: t('filter.events') },
-			{ id: 'draft', label: t('filter.drafts') }
-		];
+		const f = kindFilter;
+		const sorted = feed.filter((x) => {
+			if (f === 'blog') return x.bucket === 'blog' || x.bucket === 'letter';
+			if (f === 'post') return x.bucket === 'post';
+			if (f === 'event') return x.bucket === 'event';
+			return true;
+		});
+		/** @type {Map<string, typeof sorted>} */
+		const map = new Map();
+		for (const item of sorted) {
+			const key = statusGroup(item);
+			if (!map.has(key)) map.set(key, []);
+			map.get(key)?.push(item);
+		}
+		return GROUP_ORDER.filter((key) => (map.get(key)?.length ?? 0) > 0).map((key) => ({
+			key,
+			label: t(GROUP_LABEL_KEYS[key]),
+			items: map.get(key) || []
+		}));
 	});
-
-	/** @param {number | string | undefined} ts */
-	function formatWhen(ts) {
-		if (!ts) return '';
-		const d = new Date(ts);
-		if (Number.isNaN(d.getTime())) return '';
-		return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-	}
-
-	/** @param {string} bucket */
-	function bucketLabel(bucket) {
-		if (bucket === 'blog' || bucket === 'letter') return t('pub.blog');
-		if (bucket === 'event') return t('pub.event');
-		if (bucket === 'post') return t('pub.post');
-		return bucket;
-	}
 
 	/** @param {ReturnType<typeof buildPubsFeed>[number]} item */
 	function selectionId(item) {
@@ -166,67 +176,74 @@
 </script>
 
 <div class="pubs-feed">
-	<div class="filter-row" role="tablist" aria-label={t('nav.publications')}>
-		{#each filters as f (f.id)}
-			<button
-				type="button"
-				class="filter"
-				class:on={kindFilter === f.id}
-				role="tab"
-				aria-selected={kindFilter === f.id}
-				onclick={() => (ui.listFilter = f.id)}
-			>
-				{f.label}
-			</button>
-		{/each}
-	</div>
-
 	{#if !getAdminToken()}
 		<p class="banner">{t('pub.addToken')}</p>
 	{:else if pubsUi.error}
 		<p class="banner" role="alert">
 			{pubsUi.error}
-			<button type="button" class="linkish" onclick={() => refreshPublications()}>{t('common.retry')}</button>
+			<button type="button" class="linkish" onclick={() => refreshPublications()}
+				>{t('common.retry')}</button
+			>
 		</p>
 	{:else if pubsUi.loading && campaigns.length === 0 && feed.length === 0}
-		<FeedSkeleton rows={5} />
-	{/if}
-
-	<div class="bento-stack">
-		{#each filtered as item (item.key)}
-			{@const cover = item.imageUrl || ''}
-			<div class="card" class:on={isOn(item)}>
-				<button type="button" class="card-main" onclick={() => openItem(item)}>
-					<span
-						class="cover"
-						class:empty={!cover}
-						style:--cover={cover ? `url(${cover})` : 'none'}
-						aria-hidden="true"
-					></span>
-					<span class="copy">
-						<span class="title">{item.title}</span>
-						<span class="snippet"
-							>{#if item.preview}{item.preview}{:else}{bucketLabel(item.bucket)}{#if item.when}
-									· {formatWhen(item.when)}{/if}{/if}</span
-						>
-					</span>
-				</button>
+		<FeedSkeleton rows={8} />
+	{:else if feed.length === 0}
+		<FeedEmpty title={t('pub.emptyTitle')} body={t('pub.emptyBody')} />
+	{:else if groups.length === 0}
+		<FeedEmpty title={t('pub.emptyFilter')} body={t('pub.emptyFilterBody')} />
+	{:else}
+		{#each groups as group (group.key)}
+			<div class="task-group-header">
+				<span class="eyebrow-label-xs">{group.label}</span>
+				<span class="task-group-count">{group.items.length}</span>
 				<button
 					type="button"
-					class="more"
-					aria-label={t('common.more')}
-					aria-expanded={menuOpen && menuItem?.key === item.key}
-					onclick={(e) => openRowMenu(e, item)}
+					class="task-group-add-btn"
+					aria-label="{t('create.newsletter')}: {group.label}"
+					onclick={() => openComposer('newsletter')}
 				>
-					<MoreDots size={14} />
+					<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+						<path
+							d="M6 1v10M1 6h10"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+						/>
+					</svg>
 				</button>
 			</div>
+			<div class="card-stack">
+				{#each group.items as item (item.key)}
+					<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role a11y_click_events_have_key_events -->
+					<article
+						class="pub-card"
+						class:selected={isOn(item)}
+						role="button"
+						tabindex="0"
+						aria-current={isOn(item) ? 'true' : undefined}
+						onclick={() => openItem(item)}
+						onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), openItem(item))}
+					>
+						<div class="row-main">
+							<span class="kind-col" aria-hidden="true">
+								<PubKind kind={item.bucket} size={18} />
+							</span>
+							<span class="pub-title">{item.title || t('common.untitled')}</span>
+							<button
+								type="button"
+								class="more"
+								aria-label={t('common.more')}
+								aria-expanded={menuOpen && menuItem?.key === item.key}
+								onclick={(e) => openRowMenu(e, item)}
+							>
+								<MoreDots size={14} />
+							</button>
+						</div>
+					</article>
+				{/each}
+			</div>
 		{/each}
-
-		{#if !pubsUi.loading && filtered.length === 0 && getAdminToken() && !pubsUi.error}
-			<FeedEmpty title={t('pub.emptyTitle')} body={t('pub.emptyBody')} />
-		{/if}
-	</div>
+	{/if}
 </div>
 
 <DropdownMenu
@@ -243,41 +260,14 @@
 	.pubs-feed {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		flex: 1;
 		min-height: 0;
 		box-sizing: border-box;
 	}
 
-	.filter-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	.filter {
-		height: 28px;
-		padding: 0 12px;
-		border: 0;
-		border-radius: 999px;
-		background: var(--fg-8);
-		color: var(--fg-66);
-		font: inherit;
-		font-size: 0.75rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.filter.on,
-	.filter:hover {
-		color: var(--fg);
-		background: var(--fg-4);
-	}
-
 	.banner {
 		margin: 0;
-		padding: 10px 12px;
-		border-radius: 14px;
-		background: var(--fg-4);
+		padding: 10px 16px;
 		font-size: 0.8125rem;
 		color: var(--fg-66);
 		line-height: 1.4;
@@ -294,108 +284,136 @@
 		text-decoration: underline;
 	}
 
-	.bento-stack {
+	.task-group-header {
 		display: flex;
-		flex-direction: column;
+		align-items: center;
 		gap: 10px;
+		margin: 0 10px;
+		padding: 6px 10px;
+		border: 0;
+		border-radius: 10px;
+		background: var(--fg-4);
+		width: auto;
 		box-sizing: border-box;
 	}
 
-	.card {
-		position: relative;
+	@media (max-width: 767px) {
+		.task-group-header {
+			margin: 0 14px;
+		}
+	}
+
+	.eyebrow-label-xs {
+		font-size: var(--eyebrow-size, 0.6875rem);
+		font-weight: var(--eyebrow-weight, 600);
+		letter-spacing: var(--eyebrow-tracking, 0.24em);
+		text-transform: uppercase;
+		color: var(--eyebrow-color, var(--fg-33));
+	}
+
+	.task-group-count {
+		font-family: 'Inter', var(--font), system-ui, sans-serif;
+		font-size: 0.6875rem;
+		font-weight: 500;
+		font-variant-numeric: lining-nums;
+		font-feature-settings: 'lnum' 1, 'tnum' 0, 'onum' 0;
+		color: var(--fg-33);
+	}
+
+	.task-group-add-btn {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 6px;
+		background: transparent;
+		border: none;
+		color: var(--fg-33);
+		cursor: pointer;
+		flex-shrink: 0;
+		padding: 0;
+	}
+
+	.task-group-add-btn:hover,
+	.task-group-add-btn:active {
+		background: transparent;
+		color: var(--fg-66);
+	}
+
+	.card-stack {
 		display: flex;
 		flex-direction: column;
-		border-radius: 16px;
-		overflow: hidden;
+		gap: 0;
+		padding: 4px 6px 10px;
+		box-sizing: border-box;
+	}
+
+	.pub-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		padding: 10px;
+		border: 0;
+		background: transparent;
+		border-radius: 12px;
+		cursor: pointer;
+		outline: none;
+		position: relative;
+		z-index: 1;
+	}
+
+	.pub-card:hover,
+	.pub-card:focus-visible,
+	.pub-card.selected {
 		background: var(--fg-4);
 	}
 
-	.card:hover,
-	.card.on {
-		background: var(--fg-8);
-	}
-
-	.card-main {
+	.row-main {
 		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		gap: 0;
-		width: 100%;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
+		align-items: center;
+		gap: 12px;
+		min-height: 24px;
 	}
 
-	.cover {
-		display: block;
-		aspect-ratio: 1.91 / 1;
-		min-height: 120px;
-		width: 100%;
-		background:
-			var(--cover) center / cover no-repeat,
-			radial-gradient(120% 80% at 30% 20%, var(--fg-8), transparent 55%),
-			linear-gradient(160deg, var(--fg-4), var(--fg-8));
-	}
-
-	.cover.empty {
-		background:
-			radial-gradient(120% 80% at 30% 20%, var(--fg-8), transparent 55%),
-			linear-gradient(160deg, var(--fg-4), var(--fg-8));
-	}
-
-	.copy {
+	.kind-col {
+		width: 24px;
+		flex-shrink: 0;
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 10px 12px 12px;
-		box-sizing: border-box;
-	}
-
-	.title {
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.3;
-		color: var(--fg);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		padding-right: 36px;
-	}
-
-	.snippet {
-		font-size: 0.8125rem;
-		font-weight: 500;
-		line-height: 1.35;
+		align-items: center;
+		justify-content: center;
 		color: var(--fg-66);
+	}
+
+	.pub-title {
+		flex: 1;
+		min-width: 0;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		color: var(--white, var(--fg));
+		line-height: 1.35;
+		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		white-space: nowrap;
-		padding-right: 36px;
 	}
 
 	.more {
-		position: absolute;
-		top: 8px;
-		right: 8px;
+		flex-shrink: 0;
 		width: 28px;
 		height: 28px;
 		display: grid;
 		place-items: center;
 		border: 0;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--bg) 72%, transparent);
+		background: transparent;
 		color: var(--fg-66);
 		cursor: pointer;
 		padding: 0;
-		z-index: 1;
 	}
 
 	.more:hover {
 		color: var(--fg);
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		background: var(--fg-8);
 	}
 </style>

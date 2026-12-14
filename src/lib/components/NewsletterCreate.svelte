@@ -466,6 +466,17 @@
 	const authorLabel = $derived(
 		publisherName || displayNameFromEmail(publisherEmail) || t('web.publisher')
 	);
+
+	/** Type-aware title chrome — never reuse notes “Note title”. */
+	const titlePlaceholder = $derived.by(() => {
+		locale.value;
+		if (activeKind === 'post') return t('pub.titlePlaceholderPost');
+		if (activeKind === 'event') return t('pub.titlePlaceholderEvent');
+		return t('pub.titlePlaceholderBlog');
+	});
+
+	/** Posts stay lean (title + body). Blogs / events keep a summary line. */
+	const showSummary = $derived(activeKind === 'blog' || activeKind === 'event');
 </script>
 
 <CreateSheet
@@ -493,29 +504,27 @@
 		/>
 	</div>
 
-	<div class="form-divider"></div>
-
 	<div class="sheet-title-row">
 		<input
 			bind:this={titleInput}
 			class="sheet-input"
-			placeholder={t('notes.titlePlaceholder')}
+			placeholder={titlePlaceholder}
 			bind:value={subject}
-			aria-label={t('notes.titlePlaceholder')}
+			aria-label={titlePlaceholder}
 		/>
 	</div>
 
-	<div class="form-divider"></div>
-
-	<div class="field-pad">
-		<textarea
-			class="desc-input"
-			rows="2"
-			placeholder={t('tasks.addDescription')}
-			bind:value={description}
-			aria-label={t('tasks.addDescription')}
-		></textarea>
-	</div>
+	{#if showSummary}
+		<div class="field-pad">
+			<textarea
+				class="desc-input"
+				rows="2"
+				placeholder={t('tasks.addDescription')}
+				bind:value={description}
+				aria-label={t('tasks.addDescription')}
+			></textarea>
+		</div>
+	{/if}
 
 	<div class="form-divider"></div>
 
@@ -535,8 +544,6 @@
 	{#if err}
 		<p class="err" role="alert">{err}</p>
 	{/if}
-
-	<div class="form-divider"></div>
 
 	<div class="editor-tools">
 		<EditorToolbar editor={tipTap} />
@@ -709,13 +716,13 @@
 <style>
 	.kind-row {
 		flex-shrink: 0;
-		padding: 12px 16px 10px;
+		padding: 12px 16px 4px;
 		box-sizing: border-box;
 	}
 
 	.sheet-title-row {
 		flex-shrink: 0;
-		padding: 12px 16px 10px;
+		padding: 8px 16px 6px;
 		box-sizing: border-box;
 	}
 

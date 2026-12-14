@@ -170,7 +170,20 @@
 				{ id: 'hd', label: t('photos.filterHd') }
 			];
 		}
-		/* Publications filters live inside PublicationsFeed (detail column). */
+		if (path.startsWith('/website') || path.startsWith('/publications')) {
+			/* Content-type filter for Publications hub (not Dashboard). */
+			const onPubsHub =
+				(ui.selection?.kind === 'pubs' && String(ui.selection.id || '') === 'hub') ||
+				ui.selection?.kind === 'newsletter' ||
+				ui.selection?.kind === 'welcome';
+			if (!onPubsHub) return null;
+			return [
+				{ id: 'all', label: t('filter.all') },
+				{ id: 'blog', label: t('filter.blog') },
+				{ id: 'post', label: t('filter.posts') },
+				{ id: 'event', label: t('filter.events') }
+			];
+		}
 		return null;
 	});
 
