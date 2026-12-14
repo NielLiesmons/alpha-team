@@ -21,6 +21,7 @@ import {
 	fetchPost,
 	fetchPosts,
 	importAudienceCsv,
+	removeAudienceMember,
 	patchAudience,
 	patchCampaign,
 	rejectComment,
@@ -308,6 +309,16 @@ export async function persistImportAudienceCsv(id, csv) {
 	const result = await importAudienceCsv(id, csv);
 	await refreshAudiences();
 	return result;
+}
+
+/**
+ * @param {string} id
+ * @param {string} email
+ */
+export async function persistRemoveAudienceMember(id, email) {
+	const sub = await removeAudienceMember(id, email);
+	await refreshAudiences();
+	return sub;
 }
 
 /** @param {string} id */

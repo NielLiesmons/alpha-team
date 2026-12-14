@@ -1,25 +1,37 @@
 <script>
 	/**
-	 * Audience detail (3rd column): members, add/CSV/delete, email-to-publish allow-list.
-	 * List of audiences lives in AudiencesFeed (2nd column).
+	 * Audience detail (3rd column) — Files-folder language:
+	 * hero meta, FieldShell email+Add, flush member rows with PFP + subtle @domain,
+	 * click / right-click → design-system popover (copy / remove).
+	 * Import CSV + delete list live in DetailColumn top-bar ⋮.
 	 */
 	import { onMount } from 'svelte';
+	import ChevronDown from '@alpha/ui/icons/ChevronDown.svelte';
+	import FieldShell from '@alpha/ui/FieldShell.svelte';
+	import FeedEmpty from '$lib/components/FeedEmpty.svelte';
+	import PrimaryButton from '$lib/components/PrimaryButton.svelte';
+	import ProfilePic from '$lib/components/ProfilePic.svelte';
+	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
+	import Copy from '$lib/components/icons/Copy.svelte';
+	import Trash from '$lib/components/icons/Trash.svelte';
 	import {
 		audiences,
+		campaigns,
 		loadAudienceMembers,
 		mailSettings,
 		persistAddAudienceMember,
-		persistDeleteAudience,
-		persistImportAudienceCsv,
-		persistMailSettings,
+		persistRemoveAudienceMember,
+		publicPosts,
 		refreshAudiences
 	} from '$lib/publications.svelte.js';
+	import { pictureUrlFor } from '$lib/avatar.svelte.js';
+	import { displayNameFromEmail } from '$lib/actor.svelte.js';
 	import { getAdminToken } from '$lib/mail-api.js';
-	import { selectEntity } from '$lib/workspace.svelte.js';
+	import { mailDomain } from '$lib/space-host.js';
 	import { t } from '$lib/i18n.svelte.js';
 
-	/** @type {{ audienceId: string }} */
-	let { audienceId } = $props();
+	/** @type {{ audienceId: string, refreshToken?: number }} */
+	let { audienceId, refreshToken = 0 } = $props();
 
 	/** @type {any[]} */
 	let members = $state([]);
@@ -27,21 +39,61 @@
 	let err = $state('');
 	let info = $state('');
 	let addEmail = $state('');
-	let addName = $state('');
 	let busy = $state(false);
-	let publisherDraft = $state('');
+
+	/** Member row popover */
+	let memberMenuOpen = $state(false);
+	/** @type {any | null} */
+	let memberMenuTarget = $state(null);
+	/** @type {{ x: number, y: number } | null} */
+	let memberMenuPoint = $state(null);
+
+	/** Publishers explain popover */
+	let pubInfoOpen = $state(false);
+	/** @type {HTMLElement | null} */
+	let pubInfoAnchor = $state(null);
 
 	const active = $derived(audiences.find((a) => a.id === audienceId) || null);
 
+	const linkedLabel = $derived.by(() => {
+		const id = audienceId;
+		const camps = campaigns.filter((c) => String(c.audience_id || '') === id);
+		const posts = publicPosts.filter((p) => String(p.audience_id || '') === id);
+		const n = camps.length + posts.length;
+		if (!n) return t('aud.linkedNone');
+		if (n === 1) {
+			const title =
+				camps[0]?.subject ||
+				camps[0]?.title ||
+				posts[0]?.title ||
+				t('aud.linkedOne');
+			return t('aud.linkedOneNamed', { title: String(title).trim() || t('aud.linkedOne') });
+		}
+		return t('aud.linkedMany', { n: String(n) });
+	});
+
+	const publishersLabel = $derived.by(() => {
+		const pubs = mailSettings.publishers || [];
+		if (!pubs.length) return t('aud.publishersNone');
+		if (pubs.length === 1) {
+			const p = pubs[0];
+			return t('aud.publishersOne', {
+				name: String(p.name || '').trim() || displayNameFromEmail(p.email) || p.email
+			});
+		}
+		return t('aud.publishersMany', { n: String(pubs.length) });
+	});
+
+	const publishAddr = $derived(`publish@${mailDomain()}`);
+
 	onMount(() => {
 		if (!audiences.length) void refreshAudiences().catch(() => {});
-		if (!getAdminToken()) {
-			err = t('aud.needToken');
-		}
+		if (!getAdminToken()) err = t('aud.needToken');
 	});
 
 	$effect(() => {
 		const id = audienceId;
+		void refreshToken;
 		info = '';
 		err = getAdminToken() ? '' : t('aud.needToken');
 		if (!id) {
@@ -65,19 +117,12 @@
 		};
 	});
 
-	async function removeList() {
-		if (!active || active.is_default || busy) return;
-		if (!confirm(t('aud.deleteConfirm', { title: active.title }))) return;
-		busy = true;
-		err = '';
-		try {
-			await persistDeleteAudience(active.id);
-			selectEntity('pubs', 'audiences');
-		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
-		} finally {
-			busy = false;
-		}
+	/** @param {string} email */
+	function splitEmail(email) {
+		const raw = String(email || '').trim();
+		const at = raw.indexOf('@');
+		if (at < 0) return { local: raw, domain: '' };
+		return { local: raw.slice(0, at), domain: raw.slice(at) };
 	}
 
 	async function addMember() {
@@ -86,12 +131,8 @@
 		err = '';
 		info = '';
 		try {
-			await persistAddAudienceMember(audienceId, {
-				email: addEmail.trim(),
-				name: addName.trim() || undefined
-			});
+			await persistAddAudienceMember(audienceId, { email: addEmail.trim() });
 			addEmail = '';
-			addName = '';
 			members = await loadAudienceMembers(audienceId, { all: true });
 			info = t('aud.memberAdded');
 		} catch (e) {
@@ -101,24 +142,47 @@
 		}
 	}
 
-	/** @param {Event} ev */
-	async function onCsv(ev) {
-		const input = /** @type {HTMLInputElement} */ (ev.currentTarget);
-		const file = input.files?.[0];
-		input.value = '';
-		if (!file || !audienceId || busy) return;
+	/**
+	 * @param {any} member
+	 * @param {MouseEvent} e
+	 */
+	function openMemberMenu(member, e) {
+		e.preventDefault();
+		e.stopPropagation();
+		memberMenuTarget = member;
+		memberMenuPoint = { x: e.clientX, y: e.clientY };
+		memberMenuOpen = true;
+	}
+
+	function closeMemberMenu() {
+		memberMenuOpen = false;
+		memberMenuTarget = null;
+		memberMenuPoint = null;
+	}
+
+	async function copyMemberEmail() {
+		const email = String(memberMenuTarget?.email || '').trim();
+		closeMemberMenu();
+		if (!email) return;
+		try {
+			await navigator.clipboard.writeText(email);
+			info = t('aud.emailCopied');
+		} catch {
+			window.prompt(t('aud.copyEmail'), email);
+		}
+	}
+
+	async function removeMember() {
+		const email = String(memberMenuTarget?.email || '').trim();
+		closeMemberMenu();
+		if (!email || !audienceId || busy) return;
+		if (!confirm(t('aud.removeMemberConfirm', { email }))) return;
 		busy = true;
 		err = '';
-		info = '';
 		try {
-			const text = await file.text();
-			const result = await persistImportAudienceCsv(audienceId, text);
+			await persistRemoveAudienceMember(audienceId, email);
 			members = await loadAudienceMembers(audienceId, { all: true });
-			info = t('aud.importDone', {
-				n: String(result.imported ?? 0),
-				skip: String(result.skipped ?? 0),
-				bad: String(result.invalid ?? 0)
-			});
+			info = t('aud.memberRemoved');
 		} catch (e) {
 			err = e instanceof Error ? e.message : String(e);
 		} finally {
@@ -126,38 +190,15 @@
 		}
 	}
 
-	async function addPublisher() {
-		const email = publisherDraft.trim().toLowerCase();
-		if (!email || !email.includes('@') || busy) return;
-		busy = true;
-		err = '';
-		try {
-			const next = [...mailSettings.publishers];
-			if (!next.some((p) => p.email === email)) {
-				next.push({ email, name: '' });
-			}
-			await persistMailSettings({ publishers: next });
-			publisherDraft = '';
-			info = t('aud.publisherAdded');
-		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
-		} finally {
-			busy = false;
+	/** @param {MouseEvent} e */
+	function togglePubInfo(e) {
+		const btn = /** @type {HTMLElement} */ (e.currentTarget);
+		if (pubInfoOpen && pubInfoAnchor === btn) {
+			pubInfoOpen = false;
+			return;
 		}
-	}
-
-	/** @param {string} email */
-	async function removePublisher(email) {
-		busy = true;
-		err = '';
-		try {
-			const next = mailSettings.publishers.filter((p) => p.email !== email);
-			await persistMailSettings({ publishers: next });
-		} catch (e) {
-			err = e instanceof Error ? e.message : String(e);
-		} finally {
-			busy = false;
-		}
+		pubInfoAnchor = btn;
+		pubInfoOpen = true;
 	}
 </script>
 
@@ -170,261 +211,333 @@
 	{/if}
 
 	{#if !active}
-		<p class="muted">{t('aud.pickList')}</p>
+		<FeedEmpty title={t('aud.noSelected')} body={t('aud.pickList')} />
 	{:else}
-		<section class="detail">
+		<section class="hero">
+			<h2 class="hero-title">{active.title || t('common.untitled')}</h2>
+			<p class="hero-meta">
+				<span class="meta-bit">
+					{t('aud.memberCount', {
+						n: String(active.member_count ?? members.filter((m) => m.status === 'subscribed').length)
+					})}
+				</span>
+				<span class="meta-sep" aria-hidden="true">·</span>
+				<span class="meta-bit">{linkedLabel}</span>
+				<span class="meta-sep" aria-hidden="true">·</span>
+				<button
+					type="button"
+					class="meta-pub"
+					aria-expanded={pubInfoOpen}
+					aria-haspopup="menu"
+					onclick={togglePubInfo}
+				>
+					<span>{publishersLabel}</span>
+					<span class="meta-chev" aria-hidden="true"><ChevronDown size={12} /></span>
+				</button>
+			</p>
 			{#if active.description}
-				<p class="muted tight">{active.description}</p>
+				<p class="hero-desc">{active.description}</p>
 			{/if}
-			<div class="actions">
-				<label class="pill file">
-					{t('aud.importCsv')}
-					<input type="file" accept=".csv,text/csv,text/plain" onchange={onCsv} disabled={busy} />
-				</label>
-				{#if !active.is_default}
-					<button type="button" class="pill quiet" onclick={() => void removeList()} disabled={busy}>
-						{t('common.delete')}
-					</button>
-				{/if}
-			</div>
+		</section>
 
-			<form
-				class="add-row"
-				onsubmit={(e) => {
-					e.preventDefault();
-					void addMember();
-				}}
-			>
+		<form
+			class="add"
+			onsubmit={(e) => {
+				e.preventDefault();
+				void addMember();
+			}}
+		>
+			<FieldShell>
 				<input
 					type="email"
 					placeholder={t('aud.emailPlaceholder')}
 					bind:value={addEmail}
 					disabled={busy}
 					required
+					aria-label={t('aud.emailPlaceholder')}
 				/>
-				<input
-					type="text"
-					placeholder={t('aud.namePlaceholder')}
-					bind:value={addName}
-					disabled={busy}
-				/>
-				<button type="submit" class="pill" disabled={busy || !addEmail.trim()}>
+				<PrimaryButton type="submit" size="sm" disabled={busy || !addEmail.trim()}>
 					{t('aud.addMember')}
-				</button>
-			</form>
-
-			{#if membersLoading}
-				<p class="muted">{t('common.loading')}</p>
-			{:else if members.length === 0}
-				<p class="muted">{t('aud.emptyMembers')}</p>
-			{:else}
-				<ul class="members">
-					{#each members as m (m.id || m.email)}
-						<li class="member" class:off={m.status !== 'subscribed'}>
-							<span class="m-main">
-								<span class="m-email">{m.email}</span>
-								{#if m.name}
-									<span class="m-name">{m.name}</span>
-								{/if}
-							</span>
-							<span class="m-meta">
-								{m.source || ' - '}
-								· {m.status}
-							</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-	{/if}
-
-	<section class="publishers">
-		<span class="eyebrow">{t('aud.publishers')}</span>
-		<p class="hint">{t('aud.publishersHint')}</p>
-		<form
-			class="add-row"
-			onsubmit={(e) => {
-				e.preventDefault();
-				void addPublisher();
-			}}
-		>
-			<input
-				type="email"
-				placeholder={t('aud.publisherPlaceholder')}
-				bind:value={publisherDraft}
-				disabled={busy}
-			/>
-			<button type="submit" class="pill" disabled={busy || !publisherDraft.trim()}>
-				{t('aud.addPublisher')}
-			</button>
+				</PrimaryButton>
+			</FieldShell>
 		</form>
-		{#if mailSettings.publishers.length === 0}
-			<p class="muted">{t('aud.noPublishers')}</p>
+
+		{#if membersLoading}
+			<p class="muted">{t('common.loading')}</p>
+		{:else if members.length === 0}
+			<FeedEmpty title={t('aud.emptyMembersTitle')} body={t('aud.emptyMembers')} />
 		{:else}
-			<ul class="members">
+			<div class="card-stack">
+				{#each members as m (m.id || m.email)}
+					{@const parts = splitEmail(m.email)}
+					<button
+						type="button"
+						class="row"
+						class:off={m.status !== 'subscribed'}
+						onclick={(e) => openMemberMenu(m, e)}
+						oncontextmenu={(e) => openMemberMenu(m, e)}
+					>
+						<ProfilePic
+							name={m.name || displayNameFromEmail(m.email) || m.email}
+							email={m.email}
+							pictureUrl={pictureUrlFor(m.email)}
+							size={28}
+						/>
+						<span class="name-line">
+							<span class="local">{parts.local}</span>{#if parts.domain}<span class="domain"
+									>{parts.domain}</span
+								>{/if}
+						</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+	{/if}
+</div>
+
+<DropdownMenu
+	open={memberMenuOpen}
+	point={memberMenuPoint}
+	placement="below"
+	align="start"
+	width={220}
+	onclose={closeMemberMenu}
+>
+	<div class="alpha-popover-list" role="menu">
+		{#if memberMenuTarget?.name}
+			<div class="alpha-popover-eyebrow" style="padding-left: 12px">{memberMenuTarget.name}</div>
+		{/if}
+		<button type="button" class="alpha-popover-item" role="menuitem" onclick={() => void copyMemberEmail()}>
+			<span class="alpha-popover-ico"><Copy size={14} /></span>
+			<span class="alpha-popover-label">{t('aud.copyEmail')}</span>
+		</button>
+		<button
+			type="button"
+			class="alpha-popover-item danger"
+			role="menuitem"
+			onclick={() => void removeMember()}
+		>
+			<span class="alpha-popover-ico"><Trash size={15} /></span>
+			<span class="alpha-popover-label">{t('aud.removeMember')}</span>
+		</button>
+	</div>
+</DropdownMenu>
+
+<DropdownMenu
+	open={pubInfoOpen}
+	anchor={pubInfoAnchor}
+	placement="below"
+	align="start"
+	width={280}
+	onclose={() => (pubInfoOpen = false)}
+>
+	<div class="pub-info">
+		<p class="pub-info-title">{t('aud.publishers')}</p>
+		<p class="pub-info-body">{t('aud.publishersHint', { addr: publishAddr })}</p>
+		{#if mailSettings.publishers.length}
+			<ul class="pub-info-list">
 				{#each mailSettings.publishers as p (p.email)}
-					<li class="member">
-						<span class="m-email">{p.email}</span>
-						<button
-							type="button"
-							class="pill quiet"
-							onclick={() => void removePublisher(p.email)}
-							disabled={busy}
-						>
-							{t('common.remove')}
-						</button>
-					</li>
+					<li>{p.name ? `${p.name} · ${p.email}` : p.email}</li>
 				{/each}
 			</ul>
+		{:else}
+			<p class="pub-info-empty">{t('aud.noPublishers')}</p>
 		{/if}
-	</section>
-</div>
+	</div>
+</DropdownMenu>
 
 <style>
 	.aud {
 		display: flex;
 		flex-direction: column;
-		gap: 28px;
-		padding: 8px 4px 32px;
 		min-height: 0;
+		flex: 1;
+		gap: 8px;
+		padding: 4px 0 32px;
+		box-sizing: border-box;
 	}
+
 	.banner {
-		margin: 0;
-		padding: 10px 14px;
-		border-radius: 12px;
+		margin: 0 0 4px;
+		padding: 10px 0;
 		font-size: 0.8125rem;
 		font-weight: 500;
 	}
+
 	.banner.bad {
-		background: var(--fg-8);
-		color: var(--fg);
+		color: var(--accent-3, var(--destructive, #c44));
 	}
+
 	.banner.ok {
-		background: var(--fg-4);
 		color: var(--fg-66);
 	}
-	.eyebrow {
-		display: block;
-		font-size: var(--eyebrow-size, 0.6875rem);
-		font-weight: var(--eyebrow-weight, 600);
-		letter-spacing: var(--eyebrow-tracking, 0.16em);
-		text-transform: uppercase;
-		color: var(--eyebrow-color, var(--fg-33));
-		margin-bottom: 10px;
+
+	.hero {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 4px 0 12px;
+		min-width: 0;
 	}
-	.add-row {
+
+	.hero-title {
+		margin: 0;
+		font-family: 'Inter', var(--font), system-ui, sans-serif;
+		font-size: 1.375rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		color: var(--fg);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.hero-meta {
+		margin: 0;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
 		align-items: center;
-		margin-top: 12px;
-	}
-	input[type='text'],
-	input[type='email'] {
-		border: none;
-		background: var(--fg-8);
-		border-radius: 999px;
-		padding: 8px 14px;
-		font: inherit;
+		gap: 6px;
 		font-size: 0.8125rem;
-		color: var(--fg);
-		min-width: 160px;
-	}
-	input:focus {
-		outline: 2px solid var(--fg-33);
-		outline-offset: 1px;
-	}
-	.pill {
-		border: none;
-		background: var(--fg-8);
-		color: var(--fg);
-		border-radius: 999px;
-		padding: 8px 14px;
-		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.pill:disabled {
-		opacity: 0.45;
-		cursor: default;
-	}
-	.pill.quiet {
 		font-weight: 500;
 		color: var(--fg-66);
+		line-height: 1.35;
 	}
-	.pill.file {
-		position: relative;
-		overflow: hidden;
+
+	.meta-sep {
+		color: var(--fg-33);
 	}
-	.pill.file input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
+
+	.meta-pub {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: inherit;
+		font-weight: 500;
+		color: var(--fg-66);
 		cursor: pointer;
 	}
+
+	.meta-pub:hover {
+		color: var(--fg);
+	}
+
+	.meta-chev {
+		display: inline-flex;
+		padding-top: 2px;
+		color: var(--fg-33);
+	}
+
+	.hero-desc {
+		margin: 4px 0 0;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		color: var(--fg-33);
+	}
+
+	.add {
+		margin: 0 0 8px;
+	}
+
 	.muted {
+		margin: 12px 0;
 		color: var(--fg-33);
 		font-size: 0.8125rem;
 	}
-	.muted.tight {
-		margin: 0 0 12px;
-	}
-	.hint {
-		margin: 0 0 12px;
-		font-size: 0.8125rem;
-		color: var(--fg-66);
-		line-height: 1.4;
-	}
-	.actions {
+
+	.card-stack {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
+		flex-direction: column;
+		padding: 0 0 16px;
+		margin: 0;
+		box-sizing: border-box;
 	}
-	.members {
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 40px;
+		padding: 6px 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		box-sizing: border-box;
+	}
+
+	.row:hover,
+	.row:focus-visible {
+		background: var(--fg-4);
+	}
+
+	.row.off {
+		opacity: 0.5;
+	}
+
+	.name-line {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: 'Inter', var(--font), system-ui, sans-serif;
+		font-size: 0.875rem;
+		font-weight: 400;
+		line-height: 1.3;
+	}
+
+	.local {
+		color: var(--fg);
+	}
+
+	.domain {
+		color: var(--fg-33);
+		font-weight: 450;
+	}
+
+	.pub-info {
+		padding: 12px 14px 14px;
+		box-sizing: border-box;
+	}
+
+	.pub-info-title {
+		margin: 0 0 6px;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--fg-66);
+	}
+
+	.pub-info-body {
+		margin: 0;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		color: var(--fg-66);
+	}
+
+	.pub-info-list {
 		list-style: none;
-		margin: 16px 0 0;
+		margin: 10px 0 0;
 		padding: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-	}
-	.member {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 10px 12px;
-		border-radius: 12px;
-		background: var(--fg-4);
-	}
-	.member.off {
-		opacity: 0.55;
-	}
-	.m-main {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		min-width: 0;
-	}
-	.m-email {
 		font-size: 0.8125rem;
-		font-weight: 600;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		color: var(--fg);
 	}
-	.m-name {
-		font-size: 0.75rem;
-		color: var(--fg-66);
-	}
-	.m-meta {
-		font-size: 0.6875rem;
-		font-weight: 500;
+
+	.pub-info-empty {
+		margin: 10px 0 0;
+		font-size: 0.8125rem;
 		color: var(--fg-33);
-		white-space: nowrap;
-	}
-	.publishers {
-		padding-top: 8px;
-		border-top: 1px solid var(--fg-8);
 	}
 </style>

@@ -366,6 +366,17 @@ export function importAudienceCsv(id, csv) {
 }
 
 /**
+ * @param {string} id
+ * @param {string} email
+ */
+export function removeAudienceMember(id, email) {
+	return api(
+		`/v1/projects/${project()}/audiences/${encodeURIComponent(id)}/subscribers/${encodeURIComponent(email)}`,
+		{ method: 'DELETE' }
+	);
+}
+
+/**
  * First-party cookieless analytics summary (chart-ready series).
  * @param {number} [days=30]
  */

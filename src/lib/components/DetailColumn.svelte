@@ -23,8 +23,10 @@
 		audiences,
 		campaigns,
 		mailSettings,
+		persistDeleteAudience,
 		persistDeleteCampaign,
 		persistDeletePost,
+		persistImportAudienceCsv,
 		persistPinnedPost,
 		persistSendCampaign,
 		pinnedSlug,
@@ -437,8 +439,13 @@
 	const canPin = $derived(Boolean(pinTargetSlug));
 	const isPinned = $derived(Boolean(pinTargetSlug && pinnedSlug.value === pinTargetSlug));
 	const showMoreMenu = $derived(
-		Boolean(canDelete || canShare || canComposerEdit || canPin || mailMsg)
+		Boolean(canDelete || canShare || canComposerEdit || canPin || mailMsg || audienceId)
 	);
+
+	/** Bumps AudiencesPanel member reload after CSV import / list delete. */
+	let audienceRefresh = $state(0);
+	/** @type {HTMLInputElement | undefined} */
+	let audienceCsvInput = $state();
 
 	const typeLabel = $derived.by(() => {
 		locale.value;
@@ -463,7 +470,7 @@
 		}
 		if (welcomeSelected) return t('detail.welcome');
 		if (pubsDashboard) return t('nav.dashboard');
-		if (audienceId) return audienceDoc?.title || t('nav.audiences');
+		if (audienceId) return t('aud.list');
 		if (pubsAudiences) return t('nav.audiences');
 		if (pubsShop) return t('nav.shop');
 		if (contentPageId)
@@ -732,6 +739,45 @@
 		if (!pinTargetSlug) return;
 		try {
 			await persistPinnedPost(isPinned ? null : pinTargetSlug);
+		} catch (e) {
+			alert(e instanceof Error ? e.message : String(e));
+		}
+	}
+
+	function importAudienceCsvPick() {
+		menuOpen = false;
+		audienceCsvInput?.click();
+	}
+
+	/** @param {Event} ev */
+	async function onAudienceCsv(ev) {
+		const input = /** @type {HTMLInputElement} */ (ev.currentTarget);
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file || !audienceId) return;
+		try {
+			const text = await file.text();
+			const result = await persistImportAudienceCsv(audienceId, text);
+			audienceRefresh += 1;
+			alert(
+				t('aud.importDone', {
+					n: String(result.imported ?? 0),
+					skip: String(result.skipped ?? 0),
+					bad: String(result.invalid ?? 0)
+				})
+			);
+		} catch (e) {
+			alert(e instanceof Error ? e.message : String(e));
+		}
+	}
+
+	async function deleteAudienceList() {
+		menuOpen = false;
+		if (!audienceDoc || audienceDoc.is_default) return;
+		if (!confirm(t('aud.deleteConfirm', { title: audienceDoc.title || '' }))) return;
+		try {
+			await persistDeleteAudience(audienceDoc.id);
+			selectEntity('pubs', 'audiences');
 		} catch (e) {
 			alert(e instanceof Error ? e.message : String(e));
 		}
@@ -1104,9 +1150,40 @@
 							<span class="alpha-popover-label">{t('common.delete')}</span>
 						</button>
 					{/if}
+					{#if audienceId}
+						<button
+							type="button"
+							class="alpha-popover-item dropdown-item"
+							role="menuitem"
+							onclick={importAudienceCsvPick}
+						>
+							<span class="alpha-popover-label">{t('aud.importCsv')}</span>
+						</button>
+						{#if audienceDoc && !audienceDoc.is_default}
+							<button
+								type="button"
+								class="alpha-popover-item dropdown-item danger"
+								role="menuitem"
+								onclick={() => void deleteAudienceList()}
+							>
+								<span class="alpha-popover-ico"><Trash size={15} /></span>
+								<span class="alpha-popover-label">{t('common.delete')}</span>
+							</button>
+						{/if}
+					{/if}
 				{/if}
 			</div>
 		</DropdownMenu>
+
+		{#if audienceId}
+			<input
+				bind:this={audienceCsvInput}
+				type="file"
+				accept=".csv,text/csv,text/plain"
+				hidden
+				onchange={(e) => void onAudienceCsv(e)}
+			/>
+		{/if}
 
 	{#key `${selection?.kind ?? 'none'}:${selection?.id ?? 'none'}`}
 	<div class="detail-page">
@@ -1447,14 +1524,25 @@
 						/>
 					</svg>
 				</button>
-				<span class="detail-top-label">{audienceDoc?.title || t('nav.audiences')}</span>
+				<span class="detail-top-label">{t('aud.list')}</span>
 				{#if detailSyncing}
 					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
 				{/if}
 			</div>
+			<div class="detail-top-actions">
+				<button
+					type="button"
+					class="icon-hit more-desktop"
+					aria-label={t('common.more')}
+					aria-expanded={menuOpen}
+					onclick={toggleMoreMenu}
+				>
+					<MoreDots size={15} />
+				</button>
+			</div>
 		</header>
 		<div class="body">
-			<AudiencesPanel audienceId={audienceId} />
+			<AudiencesPanel audienceId={audienceId} refreshToken={audienceRefresh} />
 		</div>
 	{:else if pubsAudiences}
 		<header class="detail-top desktop-head">
