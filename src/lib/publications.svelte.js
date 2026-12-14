@@ -454,7 +454,7 @@ export async function persistCreatePost(input) {
 /**
  * Update the public website post (no subscriber re-mail).
  * @param {string} idOrSlug
- * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, published_at?: string, clear_summary?: boolean }} patch
+ * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, published_at?: string, clear_summary?: boolean, image_url?: string, clear_image?: boolean }} patch
  */
 export async function persistUpdatePost(idOrSlug, patch) {
 	const detail = await updatePost(idOrSlug, patch);

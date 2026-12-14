@@ -229,6 +229,12 @@
 							detail?.body ||
 							''
 					);
+					/* Cover is meta.image_url (or a leading body image) — never mid-article media. */
+					const leading = String(body).match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)/);
+					imageUrl =
+						String(meta?.image_url || meta?.imageUrl || editingPostMeta?.image_url || '').trim() ||
+						leading?.[2] ||
+						null;
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
@@ -289,13 +295,18 @@
 		const nextBody = body.trim();
 		if (!slug || !nextSubject || !hasBody(nextBody)) return false;
 		const publishedAt = fromLocalInput(publishDateLocal);
+		const md = htmlToMarkdown(nextBody);
+		const leading = md.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)/);
+		const cover = String(imageUrl || leading?.[2] || '').trim() || undefined;
 		await persistUpdatePost(slug, {
 			title: nextSubject,
 			summary: description.trim() || undefined,
 			clear_summary: !description.trim(),
 			/* Store Markdown directly — avoids API whitespace-crushing HTML→MD. */
-			body_markdown: htmlToMarkdown(nextBody),
+			body_markdown: md,
 			kind: activeKind || 'blog',
+			/* Persist cover separately so mid-body images never become the hero. */
+			...(cover ? { image_url: cover } : {}),
 			...(publishedAt ? { published_at: publishedAt } : {})
 		});
 		if (editingCampaign && editingCampaign.status !== 'sent') {

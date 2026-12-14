@@ -127,6 +127,34 @@ export function fetchPosts() {
 	return api(`/v1/projects/${project()}/posts`);
 }
 
+/** Site content schema + values (public GET; admin for writes). */
+export function fetchContent() {
+	return api(`/v1/projects/${project()}/content`);
+}
+
+/**
+ * Merge field values (live on save).
+ * @param {{ pages: Record<string, Record<string, unknown>> }} patch
+ */
+export function patchContent(patch) {
+	return api(`/v1/projects/${project()}/content`, {
+		method: 'PATCH',
+		body: JSON.stringify(patch)
+	});
+}
+
+/**
+ * Replace all fields for one content page (live on save).
+ * @param {string} pageId
+ * @param {Record<string, unknown>} fields
+ */
+export function putContentPage(pageId, fields) {
+	return api(`/v1/projects/${project()}/content/pages/${encodeURIComponent(pageId)}`, {
+		method: 'PUT',
+		body: JSON.stringify({ fields })
+	});
+}
+
 /**
  * Create a public site post without mailing subscribers.
  * @param {{
@@ -168,7 +196,7 @@ export function uploadMediaDataUrl(dataUrl) {
  * Update website post (sets updated_at). Does not re-email subscribers.
  * Pass `published_at` to edit the public ordering / display date.
  * @param {string} idOrSlug
- * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, clear_summary?: boolean, published_at?: string }} patch
+ * @param {{ title?: string, summary?: string, body_html?: string, body_markdown?: string, kind?: string, clear_summary?: boolean, image_url?: string, clear_image?: boolean, published_at?: string }} patch
  */
 export function updatePost(idOrSlug, patch) {
 	return api(`/v1/projects/${project()}/posts/${encodeURIComponent(idOrSlug)}`, {
