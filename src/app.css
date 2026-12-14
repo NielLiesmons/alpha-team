@@ -409,7 +409,7 @@ textarea.body {
 
 textarea.body {
 	min-height: 240px;
-	resize: vertical;
+	resize: none;
 	line-height: 1.5;
 }
 
@@ -608,11 +608,18 @@ table.data tr.selected td {
 	background: transparent;
 	border: 0;
 	outline: none;
-	resize: vertical;
+	resize: none;
 	color: var(--white);
 	font-size: 1rem;
 	font-weight: 400;
 	line-height: 1.45;
+}
+
+/* Design system: never show the corner resize triangle on product textareas */
+.detail textarea,
+.sheet textarea,
+.compose textarea {
+	resize: none;
 }
 
 .sheet-body::placeholder {

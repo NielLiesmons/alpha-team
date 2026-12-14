@@ -280,6 +280,10 @@
 		selection?.kind === 'content-page' ? String(selection.id || '') : ''
 	);
 	const contentPage = $derived(contentPageId ? contentPageById(contentPageId) : null);
+	/** Open-on-site URL for content deeper pages — same action desktop + mobile. */
+	const contentSiteUrl = $derived(
+		contentPageId ? contentPageSiteUrl(contentPage?.path) || '' : ''
+	);
 	const mailMsg = $derived(selection?.kind === 'mail' ? findMailOrTip(selection.id) : null);
 	const settingsSectionId = $derived(
 		selection?.kind === 'settings' ? String(selection.id || '') : ''
@@ -958,9 +962,21 @@
 			Boolean(mailContactEmail) &&
 			!isCategorizedContact(mailContactEmail) &&
 			mailCategoryFor(mailMsg) === 'new'}
-		{#if showMoreMenu || mailNeedsTriage || chatNotifsOpen}
+		{#snippet detailOpenSite()}
+			{#if contentSiteUrl}
+				<button
+					type="button"
+					class="detail-action-pill"
+					onclick={() => window.open(contentSiteUrl, '_blank', 'noopener,noreferrer')}
+				>
+					{t('content.openSite')}
+				</button>
+			{/if}
+		{/snippet}
+		{#if showMoreMenu || mailNeedsTriage || chatNotifsOpen || contentSiteUrl}
 			<ChromeMobileBar title={typeLabel} syncing={detailSyncing} onBack={close}>
 				{#snippet trailing()}
+					{@render detailOpenSite()}
 					{#if chatNotifsOpen}
 						<NotifFilterButton
 							value={activityFilter}
@@ -1448,16 +1464,9 @@
 					<span class="title-loader"><MetaballLoader size="sm" label="Refreshing" /></span>
 				{/if}
 			</div>
-			{#if contentPageSiteUrl(contentPage?.path)}
+			{#if contentSiteUrl}
 				<div class="detail-top-actions">
-					<button
-						type="button"
-						class="content-open-site"
-						onclick={() =>
-							window.open(contentPageSiteUrl(contentPage?.path), '_blank', 'noopener,noreferrer')}
-					>
-						{t('content.openSite')}
-					</button>
+					{@render detailOpenSite()}
 				</div>
 			{/if}
 		</header>
@@ -2608,11 +2617,15 @@
 		gap: 6px;
 	}
 
-	.content-open-site {
+	/*
+	 * One detail action pill — desktop top bar (28) + mobile ChromeMobileBar (44).
+	 * Same markup both places; size follows the chrome host.
+	 */
+	.detail-action-pill {
 		border: 1px solid transparent;
 		border-radius: 999px;
 		padding: 0 12px;
-		height: 28px;
+		height: var(--chrome-desk, 1.75rem);
 		font: inherit;
 		font-size: 0.8125rem;
 		font-weight: 600;
@@ -2624,14 +2637,25 @@
 		backdrop-filter: blur(var(--glass-blur));
 		-webkit-backdrop-filter: blur(var(--glass-blur));
 		transition: transform 0.15s var(--ease);
+		box-sizing: border-box;
+		white-space: nowrap;
+		flex-shrink: 0;
 	}
 
-	.content-open-site:hover {
+	.detail-action-pill:hover {
 		transform: scale(1.06);
 	}
 
-	.content-open-site:active {
+	.detail-action-pill:active {
 		transform: scale(0.96);
+	}
+
+	@media (max-width: 767px) {
+		.detail-action-pill {
+			height: var(--chrome-mobile, 2.75rem);
+			padding: 0 14px;
+			font-size: 0.875rem;
+		}
 	}
 
 	/* Glass chrome only on detail top-bar hits - not status/priority pickers in the body */
