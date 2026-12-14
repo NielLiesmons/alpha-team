@@ -657,8 +657,8 @@
 		display: grid;
 		place-items: center;
 		transform: translateY(-50%);
-		background: var(--fg-8);
-		color: var(--fg-66);
+		background: color-mix(in srgb, var(--fg) 6%, transparent);
+		color: var(--fg-33);
 		line-height: 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
@@ -667,14 +667,13 @@
 
 	.line-plus-ico {
 		display: block;
-		width: 62%;
-		height: 62%;
-		/* Optical center — same chrome plus as list Create */
+		width: 58%;
+		height: 58%;
 	}
 
 	.line-plus:hover {
 		transform: translateY(-50%) scale(1.06);
-		color: var(--fg);
+		color: var(--fg-66);
 	}
 
 	.slash-menu {
