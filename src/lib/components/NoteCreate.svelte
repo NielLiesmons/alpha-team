@@ -217,11 +217,6 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
-	.editor-tools {
-		padding: 0 16px 10px;
-		flex-shrink: 0;
-	}
-
 	.task-bottom-row {
 		--ctrl-h: 36px;
 		display: flex;
