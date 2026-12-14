@@ -153,6 +153,18 @@ export function fetchPost(idOrSlug) {
 }
 
 /**
+ * Persist a data URL as project media; returns a public https URL.
+ * @param {string} dataUrl
+ * @returns {Promise<{ name: string, url: string }>}
+ */
+export function uploadMediaDataUrl(dataUrl) {
+	return api(`/v1/projects/${project()}/media`, {
+		method: 'POST',
+		body: JSON.stringify({ data_url: dataUrl })
+	});
+}
+
+/**
  * Update website post (sets updated_at). Does not re-email subscribers.
  * Pass `published_at` to edit the public ordering / display date.
  * @param {string} idOrSlug

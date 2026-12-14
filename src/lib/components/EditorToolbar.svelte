@@ -7,6 +7,7 @@
 	import Camera from './icons/Camera.svelte';
 	import EditorGlyph from './icons/EditorGlyph.svelte';
 	import { t } from '$lib/i18n.svelte.js';
+	import { persistEditorMedia } from '$lib/pub-media.js';
 
 	/** @type {{
 	 *   editor?: import('@tiptap/core').Editor | null,
@@ -50,14 +51,18 @@
 		const input = /** @type {HTMLInputElement} */ (e.currentTarget);
 		const file = input.files?.[0];
 		if (!file || !editor) return;
-		const reader = new FileReader();
-		reader.onload = () => {
-			const src = String(reader.result || '');
-			if (src) editor?.chain().focus().setImage({ src }).run();
-		};
-		reader.readAsDataURL(file);
 		input.value = '';
 		onMedia?.();
+		void (async () => {
+			try {
+				const { src, video } = await persistEditorMedia(file);
+				if (!src || !editor || editor.isDestroyed) return;
+				if (video) editor.chain().focus().insertContent({ type: 'video', attrs: { src } }).run();
+				else editor.chain().focus().setImage({ src }).run();
+			} catch (err) {
+				console.warn('[EditorToolbar] media insert failed', err);
+			}
+		})();
 	}
 </script>
 
@@ -153,7 +158,13 @@
 		<EditorGlyph name="attach" size={15} />
 	</button>
 
-	<input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onFile} />
+	<input
+		bind:this={fileInput}
+		type="file"
+		accept="image/*,video/mp4,video/webm,video/quicktime"
+		hidden
+		onchange={onFile}
+	/>
 </div>
 
 <DropdownMenu

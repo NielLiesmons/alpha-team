@@ -225,8 +225,17 @@ export function markdownToHtml(raw) {
 			flushPara();
 			closeList();
 			const alt = escapeHtml(imgOnly[1] || '');
-			const src = escapeHtml(imgOnly[2]);
-			html.push(`<p><img src="${src}" alt="${alt}"></p>`);
+			const srcRaw = imgOnly[2];
+			const src = escapeHtml(srcRaw);
+			const video =
+				/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(srcRaw) || srcRaw.startsWith('data:video/');
+			if (video) {
+				html.push(
+					`<video class="editor-video" src="${src}" controls playsinline preload="metadata" title="${alt}"></video>`
+				);
+			} else {
+				html.push(`<p><img class="editor-img" src="${src}" alt="${alt}"></p>`);
+			}
 			continue;
 		}
 
@@ -235,8 +244,17 @@ export function markdownToHtml(raw) {
 			flushPara();
 			closeList();
 			const alt = escapeHtml(imgLead[1] || '');
-			const src = escapeHtml(imgLead[2]);
-			html.push(`<p><img src="${src}" alt="${alt}"></p>`);
+			const srcRaw = imgLead[2];
+			const src = escapeHtml(srcRaw);
+			const video =
+				/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(srcRaw) || srcRaw.startsWith('data:video/');
+			if (video) {
+				html.push(
+					`<video class="editor-video" src="${src}" controls playsinline preload="metadata" title="${alt}"></video>`
+				);
+			} else {
+				html.push(`<p><img class="editor-img" src="${src}" alt="${alt}"></p>`);
+			}
 			para.push(imgLead[3]);
 			continue;
 		}
@@ -401,6 +419,19 @@ export function htmlToMarkdown(html) {
 			const src = el.getAttribute('src') || '';
 			const alt = el.getAttribute('alt') || '';
 			return src ? `![${alt}](${src})\n\n` : '';
+		}
+		if (tag === 'video') {
+			const src = el.getAttribute('src') || '';
+			const alt = el.getAttribute('title') || el.getAttribute('alt') || '';
+			return src ? `![${alt}](${src})\n\n` : '';
+		}
+		if (tag === 'figure') {
+			return [...el.childNodes]
+				.map((n) => {
+					if (n.nodeType === Node.ELEMENT_NODE) return block(/** @type {Element} */ (n));
+					return '';
+				})
+				.join('');
 		}
 		if (tag === 'div' || tag === 'section' || tag === 'article') {
 			return [...el.childNodes]

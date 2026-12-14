@@ -33,6 +33,7 @@
 	import { members } from '$lib/members.svelte.js';
 	import { pictureUrlFor } from '$lib/avatar.svelte.js';
 	import { htmlToMarkdown } from '$lib/note-text.js';
+	import { absolutizeSiteMedia } from '$lib/pub-media.js';
 	import { closeComposer, ui } from '$lib/workspace.svelte.js';
 	import { locale, t } from '$lib/i18n.svelte.js';
 
@@ -220,12 +221,14 @@
 					/* Prefer EN fields — live Niel (and EN locales) read summary_en / body_en. */
 					description = meta?.summary_en || meta?.summary || description || '';
 					/* Raw MD/HTML — NoteEditor.toEditorDoc parses ## / lists / paste MD. */
-					body =
+					/* Absolutize /media/… so images render on team.* (not the SPA 200.html). */
+					body = absolutizeSiteMedia(
 						detail?.body_markdown_en ||
-						detail?.body_markdown ||
-						detail?.body_html ||
-						detail?.body ||
-						'';
+							detail?.body_markdown ||
+							detail?.body_html ||
+							detail?.body ||
+							''
+					);
 					const kind = String(meta?.kind || pubKind || 'blog');
 					pubKind = kind === 'post' || kind === 'event' ? kind : 'blog';
 					publishDateLocal = toLocalInput(meta?.published_at || editingPostMeta?.published_at);
@@ -241,7 +244,7 @@
 		pubKind = 'blog';
 		subject = editingCampaign?.subject ?? '';
 		description = editingCampaign?.description ?? '';
-		body = editingCampaign?.body ?? '';
+		body = absolutizeSiteMedia(editingCampaign?.body ?? '');
 		imageUrl = editingCampaign?.image_url || null;
 		publisherEmail = editingCampaign?.publisher_email || me.email || '';
 		publisherName =

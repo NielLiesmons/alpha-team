@@ -17,6 +17,8 @@
 		markdownToHtml,
 		toEditorDoc
 	} from '$lib/note-text.js';
+	import { persistEditorMedia } from '$lib/pub-media.js';
+	import { Video } from '$lib/tiptap-video.js';
 
 	/** @typedef {{ id: string, label: string, group?: string, run: (ed: Editor) => void }} SlashItem */
 
@@ -210,14 +212,17 @@
 		const input = /** @type {HTMLInputElement} */ (e.currentTarget);
 		const file = input.files?.[0];
 		if (!file || !editor) return;
-		const reader = new FileReader();
-		reader.onload = () => {
-			const src = String(reader.result || '');
-			if (!src) return;
-			editor?.chain().focus().setImage({ src }).run();
-		};
-		reader.readAsDataURL(file);
 		input.value = '';
+		void (async () => {
+			try {
+				const { src, video } = await persistEditorMedia(file);
+				if (!src || !editor || editor.isDestroyed) return;
+				if (video) editor.chain().focus().insertContent({ type: 'video', attrs: { src } }).run();
+				else editor.chain().focus().setImage({ src }).run();
+			} catch (err) {
+				console.warn('[NoteEditor] media insert failed', err);
+			}
+		})();
 	}
 
 	onMount(() => {
@@ -246,6 +251,7 @@
 					allowBase64: true,
 					HTMLAttributes: { class: 'editor-img' }
 				}),
+				Video,
 				Placeholder.configure({
 					placeholder,
 					showOnlyWhenEditable: true,
@@ -347,7 +353,13 @@
 			</div>
 		{/if}
 	</div>
-	<input bind:this={mediaInput} type="file" accept="image/*" hidden onchange={onMediaFile} />
+	<input
+		bind:this={mediaInput}
+		type="file"
+		accept="image/*,video/mp4,video/webm,video/quicktime"
+		hidden
+		onchange={onMediaFile}
+	/>
 </div>
 
 <style>
@@ -535,10 +547,18 @@
 		color: var(--link-hover);
 	}
 
-	.note-editor :global(.note-prose .editor-img) {
+	.note-editor :global(.note-prose .editor-img),
+	.note-editor :global(.note-prose .editor-video),
+	.note-editor :global(.note-prose video) {
 		display: block;
 		max-width: 100%;
 		border-radius: 12px;
 		margin: 0.5em 0;
+	}
+
+	.note-editor :global(.note-prose .editor-video),
+	.note-editor :global(.note-prose video) {
+		background: #0a0a0a;
+		max-height: min(50vh, 480px);
 	}
 </style>
