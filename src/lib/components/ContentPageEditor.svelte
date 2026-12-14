@@ -245,6 +245,28 @@
 	}
 
 	/**
+	 * @param {string} listKey
+	 * @param {number} index
+	 * @param {string} itemKey
+	 * @param {FileList | null} files
+	 */
+	async function onListImagePick(listKey, index, itemKey, files) {
+		const file = files?.[0];
+		if (!file) return;
+		const busyKey = `${listKey}:${index}:${itemKey}`;
+		busyMap = { ...busyMap, [busyKey]: true, [listKey]: true };
+		errMap = { ...errMap, [listKey]: '' };
+		try {
+			const { src } = await persistEditorMedia(file);
+			writeListCell(listKey, index, itemKey, src, false, 'text');
+		} catch (e) {
+			errMap = { ...errMap, [listKey]: e instanceof Error ? e.message : String(e) };
+		} finally {
+			busyMap = { ...busyMap, [busyKey]: false, [listKey]: false };
+		}
+	}
+
+	/**
 	 * @param {string} groupId
 	 * @param {string[]} keys
 	 */
@@ -402,56 +424,99 @@
 										>
 									</div>
 									{#each field.item_fields || [] as item (item.key)}
-										<label class="row">
-											<span>{localizedLabel(item.label, locale.value) || item.key}</span>
-											{#if item.type === 'textarea'}
-												<textarea
-													rows="3"
-													disabled={busyMap[group.id]}
-													value={readScalar(row[item.key], !!item.localized)}
-													oninput={(e) =>
-														writeListCell(
-															field.key,
-															index,
-															item.key,
-															e.currentTarget.value,
-															!!item.localized,
-															'text'
-														)}
-												></textarea>
-											{:else if item.type === 'number'}
-												<input
-													type="number"
-													step="any"
-													disabled={busyMap[group.id]}
-													value={row[item.key] ?? ''}
-													oninput={(e) =>
-														writeListCell(
-															field.key,
-															index,
-															item.key,
-															e.currentTarget.value,
-															false,
-															'number'
-														)}
-												/>
-											{:else}
-												<input
-													type="text"
-													disabled={busyMap[group.id]}
-													value={readScalar(row[item.key], !!item.localized)}
-													oninput={(e) =>
-														writeListCell(
-															field.key,
-															index,
-															item.key,
-															e.currentTarget.value,
-															!!item.localized,
-															'text'
-														)}
-												/>
-											{/if}
-										</label>
+										{#if item.type === 'image'}
+											<div class="row image-row">
+												<span>{localizedLabel(item.label, locale.value) || item.key}</span>
+												<div class="image-field">
+													{#if row[item.key]}
+														<img class="preview" src={String(row[item.key])} alt="" />
+													{:else}
+														<div class="preview empty" aria-hidden="true"></div>
+													{/if}
+													<div class="image-actions">
+														<PrimaryButton
+															size="sm"
+															disabled={busyMap[group.id]}
+															onclick={() =>
+																document.getElementById(`img-${group.id}-${index}-${item.key}`)?.click()}
+														>
+															{row[item.key] ? t('content.replaceImage') : t('content.pickImage')}
+														</PrimaryButton>
+														{#if row[item.key]}
+															<button
+																type="button"
+																class="pill quiet"
+																disabled={busyMap[group.id]}
+																onclick={() =>
+																	writeListCell(field.key, index, item.key, '', false, 'text')}
+															>
+																{t('content.clearImage')}
+															</button>
+														{/if}
+													</div>
+													<input
+														id={`img-${group.id}-${index}-${item.key}`}
+														type="file"
+														accept="image/jpeg,image/png,image/webp,image/*"
+														hidden
+														disabled={busyMap[group.id]}
+														onchange={(e) =>
+															void onListImagePick(field.key, index, item.key, e.currentTarget.files)}
+													/>
+												</div>
+											</div>
+										{:else}
+											<label class="row">
+												<span>{localizedLabel(item.label, locale.value) || item.key}</span>
+												{#if item.type === 'textarea'}
+													<textarea
+														rows="3"
+														disabled={busyMap[group.id]}
+														value={readScalar(row[item.key], !!item.localized)}
+														oninput={(e) =>
+															writeListCell(
+																field.key,
+																index,
+																item.key,
+																e.currentTarget.value,
+																!!item.localized,
+																'text'
+															)}
+													></textarea>
+												{:else if item.type === 'number'}
+													<input
+														type="number"
+														step="any"
+														disabled={busyMap[group.id]}
+														value={row[item.key] ?? ''}
+														oninput={(e) =>
+															writeListCell(
+																field.key,
+																index,
+																item.key,
+																e.currentTarget.value,
+																false,
+																'number'
+															)}
+													/>
+												{:else}
+													<input
+														type="text"
+														disabled={busyMap[group.id]}
+														value={readScalar(row[item.key], !!item.localized)}
+														oninput={(e) =>
+															writeListCell(
+																field.key,
+																index,
+																item.key,
+																e.currentTarget.value,
+																!!item.localized,
+																'text'
+															)}
+													/>
+												{/if}
+											</label>
+										{/if}
 									{/each}
 								</li>
 							{/each}
@@ -481,27 +546,41 @@
 					{#if field.type === 'image'}
 						<div class="image-field">
 							{#if rawField(field.key)}
-								<img class="preview" src={String(rawField(field.key))} alt="" />
+								<img class="preview lg" src={String(rawField(field.key))} alt="" />
+							{:else}
+								<div class="preview lg empty" aria-hidden="true"></div>
 							{/if}
-							<label class="pill file">
-								{rawField(field.key) ? t('content.replaceImage') : t('content.pickImage')}
-								<input
-									type="file"
-									accept="image/*"
+							<div class="image-actions">
+								<PrimaryButton
+									size="sm"
 									disabled={busyMap[group.id]}
-									onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
-								/>
-							</label>
-							{#if rawField(field.key)}
-								<button
-									type="button"
-									class="pill quiet"
-									disabled={busyMap[group.id]}
-									onclick={() => (dirty = { ...dirty, [field.key]: '' })}
+									onclick={() => document.getElementById(`img-${group.id}`)?.click()}
 								>
-									{t('content.clearImage')}
-								</button>
-							{/if}
+									{busyMap[group.id]
+										? t('common.uploading')
+										: rawField(field.key)
+											? t('content.replaceImage')
+											: t('content.pickImage')}
+								</PrimaryButton>
+								{#if rawField(field.key)}
+									<button
+										type="button"
+										class="pill quiet"
+										disabled={busyMap[group.id]}
+										onclick={() => (dirty = { ...dirty, [field.key]: '' })}
+									>
+										{t('content.clearImage')}
+									</button>
+								{/if}
+							</div>
+							<input
+								id={`img-${group.id}`}
+								type="file"
+								accept="image/jpeg,image/png,image/webp,image/*"
+								hidden
+								disabled={busyMap[group.id]}
+								onchange={(e) => void onImagePick(field.key, e.currentTarget.files)}
+							/>
 						</div>
 						<div class="block-foot">
 							{#if savedMap[group.id]}
@@ -750,19 +829,42 @@
 		border: 0;
 	}
 
+	.image-row {
+		gap: 0.5rem;
+	}
+
 	.image-field {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
+	}
+
+	.image-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
 	}
 
 	.preview {
 		width: 96px;
 		height: 64px;
 		object-fit: cover;
-		border-radius: 10px;
+		border-radius: 12px;
 		background: var(--fg-8);
+		border: 1px solid var(--fg-8);
+		box-sizing: border-box;
+	}
+
+	.preview.lg {
+		width: 160px;
+		height: 104px;
+		border-radius: 14px;
+	}
+
+	.preview.empty {
+		background: color-mix(in srgb, var(--fg) 4%, transparent);
 	}
 
 	.pill {
