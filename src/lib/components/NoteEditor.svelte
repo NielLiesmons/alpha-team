@@ -94,24 +94,25 @@
 			plusPos = null;
 			return;
 		}
-		const { $from, empty } = ed.state.selection;
+		const { empty } = ed.state.selection;
+		const fromPos = ed.state.selection.$from;
 		if (!empty) {
 			plusPos = null;
 			return;
 		}
-		const parent = $from.parent;
+		const parent = fromPos.parent;
 		if (!parent.isTextblock || parent.content.size > 0) {
 			plusPos = null;
 			return;
 		}
 		/* Don’t stack + over an open slash menu. */
-		const textBefore = ed.state.doc.textBetween(Math.max(0, $from.pos - 64), $from.pos, '\n', '\0');
+		const textBefore = ed.state.doc.textBetween(Math.max(0, fromPos.pos - 64), fromPos.pos, '\n', '\0');
 		if (/(?:^|\n)\/([^\n]*)$/.test(textBefore)) {
 			plusPos = null;
 			return;
 		}
 		try {
-			const coords = ed.view.coordsAtPos($from.pos);
+			const coords = ed.view.coordsAtPos(fromPos.pos);
 			const hostRect = wrapEl?.getBoundingClientRect();
 			if (!hostRect) {
 				plusPos = null;
