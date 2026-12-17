@@ -51,14 +51,22 @@ export const defaultMailBranding = {
 	font_display: "'Ovo', Georgia, 'Times New Roman', serif",
 	font_body: 'Inter, Helvetica, Arial, sans-serif',
 	font_css_url: 'https://fonts.bunny.net/css?family=inter:400,500,600,700|ovo:400&display=swap',
-	accent: '#dd8f87',
+	accent: '#5B56FF',
 	page_bg: '#f7f3f1',
 	ink: '#160b0f',
+	page_bg_dark: '#0c0c0c',
+	ink_dark: '#f5f5f5',
 	logo_url: '',
+	logo_url_dark: '',
+	show_brand_name: true,
+	button_primary_bg: '#242424',
+	button_primary_fg: '#f8f8f8',
+	button_primary_bg_dark: '#ebebeb',
+	button_primary_fg_dark: '#121212',
 	eyebrow_fr: 'Blog',
 	eyebrow_en: 'Blog',
-	read_cta_fr: 'Open Online',
-	read_cta_en: 'Open Online'
+	read_cta_fr: 'Open on site',
+	read_cta_en: 'Open on site'
 };
 
 /** @type {{
@@ -78,7 +86,7 @@ export const defaultMailBranding = {
  * }} */
 export const mailSettings = $state({
 	from: '',
-	brand_name: 'Space',
+	brand_name: '',
 	footer_html: '',
 	branding: { ...defaultMailBranding },
 	welcome: {
@@ -97,7 +105,7 @@ export const mailSettings = $state({
  */
 function applyMailSettings(raw) {
 	mailSettings.from = raw?.from || '';
-	mailSettings.brand_name = raw?.brand_name || 'Space';
+	mailSettings.brand_name = raw?.brand_name || '';
 	mailSettings.footer_html = raw?.footer_html || '';
 	mailSettings.branding = {
 		...defaultMailBranding,
